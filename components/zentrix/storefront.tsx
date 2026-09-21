@@ -456,7 +456,8 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
         : Number(b.featured) - Number(a.featured)
     );
 
-  const pages = Math.max(1, Math.ceil(filtered.length / 9));
+  const pageSize = 12;
+  const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
 
   function Card({p}: {p: Product}) {
     const discount = p.originalPrice > p.price ? Math.round((1 - p.price / p.originalPrice) * 100) : 0;
@@ -888,7 +889,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                     ? 'Formación, Cursos y Habilidades'
                     : view === 'favorites'
                     ? 'Tus Productos Favoritos'
-                    : 'Explora Nuestro Catálogo'}
+                    : 'Catálogo de Productos'}
                 </h1>
               </div>
               {view === 'home' && (
@@ -904,98 +905,99 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
               </div>
             )}
 
-            <div className="catalog-layout">
-              <aside className="catalog-filters">
-                <FilterContent />
-              </aside>
-
-              <div className="catalog-results">
-                <div className="catalog-toolbar">
-                  <div className="filter-chips">
-                    <button className="mobile-filter" onClick={() => setFilterOpen(true)}>
-                      <SlidersHorizontal size={15} /> Filtros
+            {/* Exclusive Full-Width Products Catalog */}
+            <div className="w-full">
+              <div className="catalog-toolbar">
+                <div className="filter-chips flex items-center gap-3">
+                  <span className="font-semibold text-slate-200 flex items-center gap-2 text-sm">
+                    <span>{query ? 'Resultados para “' + query + '”' : category === 'all' ? 'Todos los productos' : categoryName(category)}</span>
+                    <span className="px-2 py-0.5 rounded-full bg-blue-600/20 text-blue-400 font-bold text-xs">{filtered.length}</span>
+                  </span>
+                  {(query || category !== 'all' || stockOnly) && (
+                    <button
+                      className="icon-button"
+                      aria-label="Limpiar filtros"
+                      onClick={() => {
+                        setCategory(view === 'cursos' ? 'cursos' : 'all');
+                        setQuery('');
+                        setSearchInput('');
+                        setStockOnly(false);
+                      }}
+                    >
+                      <X size={15} />
                     </button>
-                    <span>
-                      {query ? 'Resultados para “' + query + '”' : category === 'all' ? 'Todos los productos' : categoryName(category)}{' '}
-                      <small>{filtered.length}</small>
-                    </span>
-                    {(query || category !== 'all' || stockOnly) && (
-                      <button
-                        className="icon-button"
-                        aria-label="Limpiar filtros"
-                        onClick={() => {
-                          setCategory(view === 'cursos' ? 'cursos' : 'all');
-                          setQuery('');
-                          setSearchInput('');
-                          setStockOnly(false);
-                        }}
-                      >
-                        <X size={15} />
-                      </button>
-                    )}
-                  </div>
-                  <Picker
-                    value={sort}
-                    onChange={setSort}
-                    label="Ordenar productos"
-                    options={[
-                      {value: 'featured', label: 'Destacados primero'},
-                      {value: 'low', label: 'Menor precio'},
-                      {value: 'high', label: 'Mayor precio'},
-                      {value: 'new', label: 'Más recientes'},
-                      {value: 'name', label: 'Nombre: A–Z'},
-                    ]}
-                  />
+                  )}
+                  <label className="inline-flex items-center gap-2 ml-2 text-xs text-slate-400 hover:text-slate-200 cursor-pointer select-none transition-colors">
+                    <input
+                      type="checkbox"
+                      checked={stockOnly}
+                      onChange={(e) => setStockOnly(e.target.checked)}
+                      className="rounded border-slate-700 bg-slate-800 text-blue-600 focus:ring-blue-500 size-3.5"
+                    />
+                    <span>Solo en stock</span>
+                  </label>
                 </div>
+                <Picker
+                  value={sort}
+                  onChange={setSort}
+                  label="Ordenar productos"
+                  options={[
+                    {value: 'featured', label: 'Destacados primero'},
+                    {value: 'low', label: 'Menor precio'},
+                    {value: 'high', label: 'Mayor precio'},
+                    {value: 'new', label: 'Más recientes'},
+                    {value: 'name', label: 'Nombre: A–Z'},
+                  ]}
+                />
+              </div>
 
-                {error ? (
-                  <div className="error-box">
-                    <p>{error}</p>
-                    <button className="button secondary" onClick={() => location.reload()}>
-                      <RotateCcw size={16} /> Reintentar
-                    </button>
-                  </div>
-                ) : !data ? (
-                  <div className="product-grid">
-                    {[1, 2, 3, 4, 5, 6].map((n) => (
-                      <Skeleton key={n} className="h-80 rounded-xl" />
+              {error ? (
+                <div className="error-box">
+                  <p>{error}</p>
+                  <button className="button secondary" onClick={() => location.reload()}>
+                    <RotateCcw size={16} /> Reintentar
+                  </button>
+                </div>
+              ) : !data ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                    <Skeleton key={n} className="h-80 rounded-xl" />
+                  ))}
+                </div>
+              ) : filtered.length ? (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+                    {filtered.slice((Math.min(page, pages) - 1) * pageSize, Math.min(page, pages) * pageSize).map((p) => (
+                      <Card p={p} key={p.id} />
                     ))}
                   </div>
-                ) : filtered.length ? (
-                  <>
-                    <div className="product-grid">
-                      {filtered.slice((Math.min(page, pages) - 1) * 9, Math.min(page, pages) * 9).map((p) => (
-                        <Card p={p} key={p.id} />
-                      ))}
-                    </div>
-                    <div className="pagination-row">
-                      <small>
-                        Mostrando {Math.min(9, filtered.length - (Math.min(page, pages) - 1) * 9)} de {filtered.length} productos
-                      </small>
-                      <Pagination>
-                        <PaginationContent>
-                          {Array.from({length: pages}, (_, i) => (
-                            <PaginationItem key={i}>
-                              <PaginationLink href="#catalogo" isActive={page === i + 1} onClick={() => setPage(i + 1)}>
-                                {i + 1}
-                              </PaginationLink>
-                            </PaginationItem>
-                          ))}
-                        </PaginationContent>
-                      </Pagination>
-                    </div>
-                  </>
-                ) : (
-                  <EmptyState
-                    title={view === 'favorites' ? 'No tienes productos en favoritos' : 'No se encontraron productos'}
-                    text={
-                      view === 'favorites'
-                        ? 'Toca el icono de corazón en cualquier tarjeta para guardarlo aquí.'
-                        : 'Intenta con otro término de búsqueda o selecciona otra categoría.'
-                    }
-                  />
-                )}
-              </div>
+                  <div className="pagination-row">
+                    <small>
+                      Mostrando {Math.min(pageSize, filtered.length - (Math.min(page, pages) - 1) * pageSize)} de {filtered.length} productos
+                    </small>
+                    <Pagination>
+                      <PaginationContent>
+                        {Array.from({length: pages}, (_, i) => (
+                          <PaginationItem key={i}>
+                            <PaginationLink href="#catalogo" isActive={page === i + 1} onClick={() => setPage(i + 1)}>
+                              {i + 1}
+                            </PaginationLink>
+                          </PaginationItem>
+                        ))}
+                      </PaginationContent>
+                    </Pagination>
+                  </div>
+                </>
+              ) : (
+                <EmptyState
+                  title={view === 'favorites' ? 'No tienes productos en favoritos' : 'No se encontraron productos'}
+                  text={
+                    view === 'favorites'
+                      ? 'Toca el icono de corazón en cualquier tarjeta para guardarlo aquí.'
+                      : 'Intenta con otro término de búsqueda o selecciona otra categoría.'
+                  }
+                />
+              )}
             </div>
 
             {currency === 'USD' && (
