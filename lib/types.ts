@@ -1,0 +1,10 @@
+export type Category = { id:string; name:string; icon:string };
+export type Product = {id:string;slug:string;name:string;category:string;subtitle:string;description:string;price:number;originalPrice:number;stock:number;duration:string;region:string;delivery:string;warranty:string;features:string[];gallery:string[];icon:string;color:string;badge:string;featured:boolean;demo:boolean;status:'published'|'draft'|'archived';authorized:boolean;updatedAt:string};
+export type Banner = {eyebrow:string;title:string;accent:string;description:string;category:string;button:string};
+export type Settings = {brand:string;tagline:string;whatsapp:string;email:string;businessName:string;country:string;hours:string;announcement:string;demoMode:boolean;usdRate:number;rateDate:string;categories:Category[];banners:Banner[];privacy:string;terms:string;returns:string;newsletterEnabled:boolean};
+export type Coupon = {code:string;percent:number;active:boolean;minimum:number;expires:string};
+export type CartItem={id:string;quantity:number};
+export type OrderItem={id:string;name:string;sku:string;quantity:number;price:number;demo:boolean};
+export type Order={id:string;name:string;phone:string;email:string;note:string;method:string;items:OrderItem[];subtotal:number;discount:number;total:number;coupon:string;status:'new'|'pending'|'completed'|'cancelled';demo:boolean;createdAt:string};
+export type Catalog={products:Product[];settings:Settings;coupons:Coupon[]};
+export type AdminData=Catalog & {orders:Order[];subscribers:{email:string;created_at:string}[];audit:{id:string;action:string;target:string;created_at:string}[];security:{username:string;mfa:boolean;mustChange:boolean}};

@@ -1,0 +1,3 @@
+# Ejecuta npm run setup:ceo para crear .dev.vars de forma segura.
+CEO_USERNAME=ceo
+CEO_PASSWORD_HASH=

@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {mkdir} from 'node:fs/promises';
+await mkdir('.test-output',{recursive:true});
+await build({entryPoints:['lib/commerce.ts'],bundle:true,format:'esm',platform:'node',outfile:'.test-output/commerce.mjs'});
+await build({entryPoints:['lib/server/crypto.ts'],bundle:true,format:'esm',platform:'node',outfile:'.test-output/crypto.mjs'});
+const {quote,whatsappLink}=await import('../.test-output/commerce.mjs');
+const {passwordHash,verifyPassword,totpCode,verifyTotp}=await import('../.test-output/crypto.mjs');
+const p={id:'p1',name:'Curso',price:39.9,stock:3,status:'published',demo:false};
+test('Consolida duplicados y calcula importes en céntimos',()=>{const q=quote([p],[{id:'p1',quantity:1},{id:'p1',quantity:2}],[],'');assert.equal(q.total,119.7);assert.equal(q.items.length,1);assert.equal(q.items[0].quantity,3);});
+test('No permite sobreventa ni productos ocultos',()=>{assert.throws(()=>quote([p],[{id:'p1',quantity:4}],[],''),/Stock/);assert.throws(()=>quote([{...p,status:'draft'}],[{id:'p1',quantity:1}],[],''),/disponible/);});
+test('Comprueba mínimo, vencimiento y descuento del cupón',()=>{const coupons=[{code:'PROMO',percent:10,minimum:50,active:true,expires:'2099-01-01'}];assert.throws(()=>quote([p],[{id:'p1',quantity:1}],coupons,'PROMO'),/mínimo/);assert.equal(quote([p],[{id:'p1',quantity:2}],coupons,'PROMO').total,71.82);assert.throws(()=>quote([p],[{id:'p1',quantity:2}],coupons,'PROMO',Date.parse('2100-01-01')),/vencido/);});
+test('WhatsApp usa exclusivamente un teléfono internacional y texto codificado',()=>{assert.equal(whatsappLink('javascript:alert(1)','x'),null);assert.equal(whatsappLink('51999111222','Hola & curso #1'),'https://wa.me/51999111222?text=Hola%20%26%20curso%20%231');});
+test('Hash con sal aleatoria, verificación y contraseña incorrecta',async()=>{const hash=await passwordHash('una-frase-de-prueba-123');assert.ok(await verifyPassword('una-frase-de-prueba-123',hash));assert.equal(await verifyPassword('incorrecta',hash),false);assert.notEqual(hash,await passwordHash('una-frase-de-prueba-123'));});
+test('TOTP reproduce el vector RFC 6238 y bloquea el uso repetido',async()=>{const secret='GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';assert.equal(await totpCode(secret,1),'287082');const step=Math.floor(Date.now()/30000),code=await totpCode(secret,step);assert.equal(await verifyTotp(secret,code),step);assert.equal(await verifyTotp(secret,code,step),0);});
