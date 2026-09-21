@@ -968,29 +968,8 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
             {/* Logo Brand */}
             <Logo />
 
-            {/* Header Search Bar (Center, White Pill) */}
-            <div className="flex-1 max-w-xl hidden lg:block mx-4">
-              <form
-                className="relative"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (['home', 'market', 'promos', 'cursos', 'favorites'].includes(view)) {
-                    setQuery(searchInput);
-                    document.getElementById('catalogo')?.scrollIntoView({behavior: 'smooth'});
-                  } else location.href = '/market?q=' + encodeURIComponent(searchInput);
-                }}
-              >
-                <input
-                  type="text"
-                  id="header-search-input"
-                  placeholder="Buscar cuentas, software, licencias, cursos..."
-                  value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
-                  className="w-full bg-white text-slate-900 placeholder-slate-400 text-sm rounded-xl pl-10 pr-4 py-2.5 font-medium border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
-                />
-                <Search size={16} className="text-slate-400 absolute left-3.5 top-3" />
-              </form>
-            </div>
+            {/* Spacer */}
+            <div className="flex-1" />
 
             {/* Header Actions: Explorar, Panel CEO, Carrito */}
             <div className="flex items-center gap-2 sm:gap-3">
@@ -1151,34 +1130,93 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                 Streaming premium, licencias de software original, cursos de formación, herramientas de inteligencia artificial y combos al mejor precio verificado.
               </p>
 
-              {/* Big Centered Search Box */}
-              <div className="max-w-2xl w-full mx-auto">
+              {/* Animated Centered Search Box (Uiverse #poda by Lakshay-art) */}
+              <div id="poda-wrapper" className="my-2">
+                <div className="poda-grid" aria-hidden="true" />
                 <form
+                  id="poda"
                   onSubmit={(e) => {
                     e.preventDefault();
                     setQuery(searchInput);
-                    document.getElementById('catalogo')?.scrollIntoView({behavior: 'smooth'});
+                    document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="p-1.5 sm:p-2 bg-white rounded-2xl shadow-2xl shadow-slate-950/60 border-2 border-white/90 flex items-center gap-2 transition-all focus-within:ring-4 focus-within:ring-blue-500/40"
                 >
-                  <div className="pl-3 text-slate-400">
-                    <Search size={20} className="text-blue-600" />
+                  <div className="glow" aria-hidden="true" />
+                  <div className="darkBorderBg" aria-hidden="true" />
+                  <div className="darkBorderBg" aria-hidden="true" />
+                  <div className="darkBorderBg" aria-hidden="true" />
+                  <div className="white" aria-hidden="true" />
+                  <div className="border" aria-hidden="true" />
+
+                  <div id="main">
+                    <input
+                      placeholder="¿Qué servicio o cuenta estás buscando hoy? Ej: Netflix, Chat..."
+                      type="text"
+                      name="text"
+                      id="hero-search-input"
+                      className="input"
+                      value={searchInput}
+                      onChange={(e) => setSearchInput(e.target.value)}
+                    />
+                    <div id="input-mask" aria-hidden="true" />
+                    <div id="pink-mask" aria-hidden="true" />
+                    <div className="filterBorder" aria-hidden="true" />
+                    <button
+                      type="submit"
+                      id="filter-icon"
+                      title="Buscar"
+                      aria-label="Buscar"
+                    >
+                      <svg
+                        preserveAspectRatio="none"
+                        height="24"
+                        width="24"
+                        viewBox="4.8 4.56 14.832 15.408"
+                        fill="none"
+                      >
+                        <path
+                          d="M8.16 6.65002H15.83C16.47 6.65002 16.99 7.17002 16.99 7.81002V9.09002C16.99 9.56002 16.7 10.14 16.41 10.43L13.91 12.64C13.56 12.93 13.33 13.51 13.33 13.98V16.48C13.33 16.83 13.1 17.29 12.81 17.47L12 17.98C11.24 18.45 10.2 17.92 10.2 16.99V13.91C10.2 13.5 9.97 12.98 9.73 12.69L7.52 10.36C7.23 10.08 7 9.55002 7 9.20002V7.87002C7 7.17002 7.52 6.65002 8.16 6.65002Z"
+                          stroke="#d6d6e6"
+                          strokeWidth="1"
+                          strokeMiterlimit="10"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                    <div id="search-icon" aria-hidden="true">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="22"
+                        viewBox="0 0 24 24"
+                        strokeWidth="2"
+                        strokeLinejoin="round"
+                        strokeLinecap="round"
+                        height="22"
+                        fill="none"
+                        className="feather feather-search"
+                      >
+                        <circle stroke="url(#search-grad)" r="8" cy="11" cx="11" />
+                        <line
+                          stroke="url(#searchl-grad)"
+                          y2="16.65"
+                          y1="22"
+                          x2="16.65"
+                          x1="22"
+                        />
+                        <defs>
+                          <linearGradient gradientTransform="rotate(50)" id="search-grad">
+                            <stop stopColor="#f8e7f8" offset="0%" />
+                            <stop stopColor="#b6a9b7" offset="50%" />
+                          </linearGradient>
+                          <linearGradient id="searchl-grad">
+                            <stop stopColor="#b6a9b7" offset="0%" />
+                            <stop stopColor="#837484" offset="50%" />
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                    </div>
                   </div>
-                  <input
-                    type="text"
-                    id="hero-search-input"
-                    placeholder="¿Qué servicio o cuenta estás buscando hoy? Ej: Netflix, Chat..."
-                    value={searchInput}
-                    onChange={(e) => setSearchInput(e.target.value)}
-                    className="w-full bg-transparent text-slate-900 placeholder-slate-400 text-sm sm:text-base font-semibold focus:outline-none px-2 py-2 text-center sm:text-left"
-                  />
-                  <button
-                    type="submit"
-                    className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl transition-all shadow-md shrink-0 flex items-center gap-2"
-                  >
-                    <span>Buscar</span>
-                    <ArrowRight size={16} />
-                  </button>
                 </form>
               </div>
             </div>
