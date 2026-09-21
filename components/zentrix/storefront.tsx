@@ -155,14 +155,19 @@ function HeroParticles() {
 }
 
 const CYBER_CATEGORIES = [
-  { id: 'all', name: 'Todas las Categorías', keyword: '', cx: 8.62, width: 14.5, top: '12%', bottom: '22%' },
-  { id: 'disney', name: 'Disney+', keyword: 'Disney', cx: 22.24, width: 10.4, top: '14%', bottom: '24%' },
-  { id: 'netflix', name: 'Netflix', keyword: 'Netflix', cx: 34.54, width: 10.4, top: '14%', bottom: '24%' },
-  { id: 'prime', name: 'Prime Video', keyword: 'Prime', cx: 46.72, width: 10.4, top: '14%', bottom: '24%' },
-  { id: 'hbo', name: 'HBO Max', keyword: 'HBO', cx: 59.02, width: 10.4, top: '14%', bottom: '24%' },
-  { id: 'capcut', name: 'CapCut', keyword: 'CapCut', cx: 71.21, width: 10.4, top: '14%', bottom: '24%' },
-  { id: 'crunchyroll', name: 'Crunchyroll', keyword: 'Crunchyroll', cx: 83.51, width: 10.4, top: '14%', bottom: '24%' },
-  { id: 'chatgpt', name: 'ChatGPT', keyword: 'Chat', cx: 95.69, width: 8.4, top: '14%', bottom: '24%' },
+  { id: 'all', name: 'Todas las Categorías', keyword: '', img: '/images/categories/all.png' },
+  { id: 'disney', name: 'Disney+', keyword: 'Disney', img: '/images/categories/disney.png' },
+  { id: 'netflix', name: 'Netflix', keyword: 'Netflix', img: '/images/categories/netflix.png' },
+  { id: 'prime', name: 'Prime Video', keyword: 'Prime', img: '/images/categories/prime.png' },
+  { id: 'hbo', name: 'HBO Max', keyword: 'HBO', img: '/images/categories/hbo.png' },
+  { id: 'capcut', name: 'CapCut', keyword: 'CapCut', img: '/images/categories/capcut.png' },
+  { id: 'crunchyroll', name: 'Crunchyroll', keyword: 'Crunchyroll', img: '/images/categories/crunchyroll.png' },
+  { id: 'chatgpt', name: 'ChatGPT', keyword: 'Chat', img: '/images/categories/chatgpt.png' },
+  { id: 'spotify', name: 'Spotify', keyword: 'Spotify', img: '/images/categories/spotify.png' },
+  { id: 'youtube', name: 'YouTube', keyword: 'YouTube', img: '/images/categories/youtube.png' },
+  { id: 'canva', name: 'Canva Pro', keyword: 'Canva', img: '/images/categories/canva.png' },
+  { id: 'office', name: 'Windows / Office', keyword: 'Office', img: '/images/categories/office.png' },
+  { id: 'cursos', name: 'Cursos IA', keyword: 'Curso', img: '/images/categories/cursos.png' },
 ];
 
 function CategoriesBar({
@@ -173,49 +178,144 @@ function CategoriesBar({
   onSelectCategory: (id: string, keyword: string) => void;
 }) {
   const [selectedId, setSelectedId] = useState('all');
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [thumbWidthPct, setThumbWidthPct] = useState(45);
+
+  const updateScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (maxScroll <= 0) {
+      setScrollProgress(0);
+      setThumbWidthPct(100);
+    } else {
+      const ratio = el.clientWidth / el.scrollWidth;
+      const widthPct = Math.max(20, Math.min(80, ratio * 100));
+      setThumbWidthPct(widthPct);
+      setScrollProgress(el.scrollLeft / maxScroll);
+    }
+  };
+
+  useEffect(() => {
+    updateScroll();
+    window.addEventListener('resize', updateScroll);
+    return () => window.removeEventListener('resize', updateScroll);
+  }, []);
+
+  const handleScroll = () => {
+    updateScroll();
+  };
+
+  const scroll = (direction: 'left' | 'right') => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const amount = direction === 'left' ? -280 : 280;
+    el.scrollBy({ left: amount, behavior: 'smooth' });
+  };
+
+  const handleTrackClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const track = trackRef.current;
+    const el = scrollRef.current;
+    if (!track || !el) return;
+    const rect = track.getBoundingClientRect();
+    const clickX = e.clientX - rect.left;
+    const pct = Math.max(0, Math.min(1, clickX / rect.width));
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    el.scrollTo({ left: pct * maxScroll, behavior: 'smooth' });
+  };
 
   const handleClick = (id: string, keyword: string) => {
     setSelectedId(id);
     onSelectCategory(id, keyword);
   };
 
-  return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 my-6 sm:my-8 relative z-20 flex justify-center">
-      <div className="w-full max-w-[960px] overflow-x-auto scrollbar-none rounded-2xl">
-        <div className="min-w-[760px] sm:min-w-full relative rounded-2xl overflow-hidden shadow-[0_0_35px_rgba(139,92,246,0.25)] border border-[#8B5CF6]/40 bg-[#0B0A16] group">
-          {/* Authentic High-Resolution Category Banner (All Left Slider) */}
-          <img
-            src="/images/categories-banner.png"
-            alt="Categorías Zentrix Digital"
-            className="w-full h-auto block select-none pointer-events-none"
-          />
+  const thumbLeft = scrollProgress * (100 - thumbWidthPct);
 
-          {/* Interactive Clickable Hotspots precisely centered over each category */}
-          <div className="absolute inset-0 z-10 pointer-events-none">
-            {CYBER_CATEGORIES.map((cat) => {
-              const isCurrent = selectedId === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => handleClick(cat.id, cat.keyword)}
-                  aria-label={`Filtrar por ${cat.name}`}
-                  title={`Filtrar por ${cat.name}`}
-                  className={`absolute rounded-2xl cursor-pointer transition-all duration-200 focus:outline-none pointer-events-auto flex items-center justify-center ${
-                    isCurrent
-                      ? 'ring-2 ring-cyan-400 bg-cyan-400/10 shadow-[0_0_25px_rgba(0,212,255,0.4)]'
-                      : 'hover:bg-purple-500/15 hover:ring-2 hover:ring-purple-400/50 hover:shadow-[0_0_15px_rgba(168,85,247,0.35)]'
-                  }`}
-                  style={{
-                    left: `${cat.cx}%`,
-                    transform: 'translateX(-50%)',
-                    width: `${cat.width}%`,
-                    top: cat.top,
-                    bottom: cat.bottom,
-                  }}
-                />
-              );
-            })}
+  return (
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 my-6 sm:my-8 relative z-20">
+      <div className="w-full relative rounded-2xl overflow-hidden shadow-[0_0_35px_rgba(139,92,246,0.22)] border border-[#8B5CF6]/40 bg-gradient-to-b from-[#110E24]/90 via-[#0B0918]/95 to-[#080712] p-4 sm:p-5 flex flex-col gap-3">
+        {/* Header: Categorías & 13 disponibles */}
+        <div className="flex items-center justify-between px-2 pt-1">
+          <div className="flex items-center gap-2">
+            <h2 className="font-['Orbitron',sans-serif] font-black text-lg sm:text-xl text-white tracking-wider">
+              Categorías
+            </h2>
           </div>
+          <span className="text-xs font-semibold text-slate-400 tracking-wider">
+            13 disponibles
+          </span>
+        </div>
+
+        {/* Scrollable Track */}
+        <div
+          ref={scrollRef}
+          onScroll={handleScroll}
+          className="overflow-x-auto scrollbar-none flex items-center gap-2 sm:gap-3 py-2 px-1 scroll-smooth"
+        >
+          {CYBER_CATEGORIES.map((cat) => {
+            const isCurrent = selectedId === cat.id;
+            return (
+              <button
+                key={cat.id}
+                onClick={() => handleClick(cat.id, cat.keyword)}
+                aria-label={`Filtrar por ${cat.name}`}
+                title={`Filtrar por ${cat.name}`}
+                className={`flex-shrink-0 min-w-[100px] sm:min-w-[115px] flex flex-col items-center justify-center py-2 px-2 rounded-2xl cursor-pointer transition-all duration-200 focus:outline-none select-none group ${
+                  isCurrent
+                    ? 'ring-2 ring-cyan-400 bg-cyan-400/10 shadow-[0_0_20px_rgba(0,212,255,0.4)]'
+                    : 'hover:bg-purple-500/15 hover:ring-1 hover:ring-purple-400/50 hover:shadow-[0_0_15px_rgba(168,85,247,0.3)]'
+                }`}
+              >
+                <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] flex items-center justify-center">
+                  <img
+                    src={cat.img}
+                    alt={cat.name}
+                    className="w-full h-full object-contain filter drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)] group-hover:scale-105 transition-transform select-none pointer-events-none"
+                    loading="eager"
+                  />
+                </div>
+                <span className="mt-2 font-['Orbitron',sans-serif] text-[10px] sm:text-[11px] font-bold text-slate-200 tracking-wider text-center uppercase whitespace-nowrap">
+                  {cat.name}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Functional Slider and Left/Right Navigation */}
+        <div className="flex items-center gap-2.5 sm:gap-4 px-2 pt-2">
+          <button
+            onClick={() => scroll('left')}
+            aria-label="Desplazar a la izquierda"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-purple-300 hover:text-white hover:bg-purple-500/20 active:scale-95 transition-all focus:outline-none shrink-0"
+          >
+            <ChevronLeft size={20} />
+          </button>
+
+          <div
+            ref={trackRef}
+            onClick={handleTrackClick}
+            className="relative flex-1 h-2 bg-[#1C1830] rounded-full overflow-hidden cursor-pointer group/track"
+            title="Haz clic para deslizar"
+          >
+            <div
+              style={{
+                left: `${thumbLeft}%`,
+                width: `${thumbWidthPct}%`,
+              }}
+              className="absolute top-0 bottom-0 bg-gradient-to-r from-[#A78BFA] via-[#8B5CF6] to-[#7C3AED] rounded-full shadow-[0_0_12px_rgba(167,139,250,0.6)] transition-all duration-150 pointer-events-none"
+            />
+          </div>
+
+          <button
+            onClick={() => scroll('right')}
+            aria-label="Desplazar a la derecha"
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-purple-300 hover:text-white hover:bg-purple-500/20 active:scale-95 transition-all focus:outline-none shrink-0"
+          >
+            <ChevronRight size={20} />
+          </button>
         </div>
       </div>
     </section>
