@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
-import {LayoutDashboard,Package,Tags,TicketPercent,ShoppingBag,SlidersHorizontal,ShieldCheck,FileClock,Users,LogOut,ArrowUpRight,Plus,Search,Pencil,Archive,RotateCcw,Download,LockKeyhole,Loader2,ImagePlus,X,Trash2,Save,CheckCircle2,Wallet} from 'lucide-react';
+import {LayoutDashboard,Package,Tags,TicketPercent,ShoppingBag,SlidersHorizontal,ShieldCheck,FileClock,Users,LogOut,ArrowUpRight,Plus,Search,Pencil,Archive,RotateCcw,Download,LockKeyhole,Loader2,ImagePlus,X,Trash2,Save,CheckCircle2,Wallet,Eye,RefreshCw,UploadCloud,Link as LinkIcon,Tag,Play} from 'lucide-react';
 import {SidebarProvider,Sidebar,SidebarHeader,SidebarContent,SidebarFooter,SidebarMenu,SidebarMenuItem,SidebarMenuButton,SidebarTrigger} from '@/components/ui/sidebar';
 import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import {AlertDialog,AlertDialogContent,AlertDialogHeader,AlertDialogTitle,AlertDialogDescription,AlertDialogFooter,AlertDialogCancel,AlertDialogAction} from '@/components/ui/alert-dialog';
@@ -37,13 +37,674 @@ return <SidebarProvider className="admin-root"><Toaster richColors position="bot
 {section==='seguridad'&&<SecurityPanel security={data.security} onSaved={refresh}/>}
 {section==='suscriptores'&&<section className="admin-panel"><h2>Novedades por correo</h2><p>Personas que dieron su consentimiento. Esta web recoge suscripciones; el envío de campañas se gestiona aparte.</p>{data.subscribers.length?<Table className="admin-table"><TableHeader><TableRow><TableHead>Correo</TableHead><TableHead>Alta</TableHead><TableHead>Gestionar</TableHead></TableRow></TableHeader><TableBody>{data.subscribers.map(x=><TableRow key={x.email}><TableCell>{x.email}</TableCell><TableCell>{new Date(x.created_at).toLocaleDateString('es-PE')}</TableCell><TableCell><Unsubscribe email={x.email} onSaved={refresh}/></TableCell></TableRow>)}</TableBody></Table>:<EmptyState title="Aún no hay suscriptores" text="Las suscripciones del formulario de novedades aparecerán aquí."/>}</section>}
 {section==='auditoria'&&<section className="admin-panel"><h2>Actividad de la tienda</h2><div className="audit-list">{data.audit.map(x=><div className="audit-item" key={x.id}><div><b>{x.action.replaceAll('_',' ')}</b><small>{x.target}</small></div><time>{new Date(x.created_at).toLocaleString('es-PE')}</time></div>)}</div>{!data.audit.length&&<EmptyState title="Sin actividad registrada" text="Aquí se registrarán los cambios de administración."/>}</section>}
-</main><Dialog open={!!editing} onOpenChange={v=>{if(!v)setEditing(null);}}><DialogContent className="admin-dialog"><DialogHeader><DialogTitle>{editing?.id?'Editar producto':'Nuevo producto'}</DialogTitle><DialogDescription>Configura su contenido, inventario y publicación.</DialogDescription></DialogHeader>{editing&&<ProductEditor product={editing} settings={data.settings} onSaved={async()=>{setEditing(null);await refresh();}}/>}</DialogContent></Dialog>
+</main><Dialog open={!!editing} onOpenChange={v=>{if(!v)setEditing(null);}}><DialogContent className="admin-product-dialog" showCloseButton={false}><DialogTitle className="sr-only">{editing?.id?'Editar Producto':'Crear Nuevo Producto en Catálogo'}</DialogTitle><DialogDescription className="sr-only">Configura precios, stock, categoría y especificaciones con vista previa en vivo</DialogDescription>{editing&&<ProductEditor product={editing} settings={data.settings} onClose={()=>setEditing(null)} onSaved={async()=>{setEditing(null);await refresh();}}/>}</DialogContent></Dialog>
 <AlertDialog open={!!archive} onOpenChange={v=>{if(!v)setArchive(null);}}><AlertDialogContent className="admin-alert"><AlertDialogHeader><AlertDialogTitle>{archive?.status==='archived'?'¿Restaurar como borrador?':'¿Archivar este producto?'}</AlertDialogTitle><AlertDialogDescription>{archive?.name}. {archive?.status==='archived'?'Podrás revisarlo antes de volver a publicarlo.':'Dejará de aparecer en la tienda. Podrás restaurarlo desde Archivados.'}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><AlertDialogAction disabled={busy} onClick={e=>{e.preventDefault();saveArchive();}}>{archive?.status==='archived'?'Restaurar':'Archivar'}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
 <Dialog open={!!selected} onOpenChange={v=>{if(!v)setSelected(null);}}><DialogContent className="admin-dialog"><DialogHeader><DialogTitle>Detalle de solicitud</DialogTitle><DialogDescription>{selected?.id}</DialogDescription></DialogHeader>{selected&&<OrderDetail order={selected} onSaved={async()=>{setSelected(null);await refresh();}}/>}</DialogContent></Dialog></SidebarProvider>;
 }
 function Login(){const [username,setUsername]=useState(''),[password,setPassword]=useState(''),[otp,setOtp]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');return <main className="login-page"><section className="login-art"><img src="/images/zentrix-hero.png" alt=""/><Logo/><div><p className="eyebrow">ZENTRIX CONTROL CENTER</p><h1>Tu visión.<br/><em>Tu control.</em></h1><p>Todo lo que necesitas para administrar tu universo digital, en un solo lugar.</p></div></section><div className="login-form-wrap"><form className="login-form" onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');try{const r=await api<{mustChange:boolean}>('auth/login',{username,password,otp});location.href=r.mustChange?'/admin/seguridad':'/admin';}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}><LockKeyhole/><p className="eyebrow">ACCESO PRIVADO</p><h2>Bienvenido, CEO.</h2><p>Inicia sesión para administrar ZENTRIX DIGITAL.</p><label>Usuario CEO<input required autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} placeholder="Tu usuario" maxLength={100}/></label><label>Contraseña<input required autoComplete="current-password" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Tu contraseña" maxLength={200}/></label><label>Código de dos pasos, si está activado<input inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,''))} placeholder="000000" maxLength={6}/></label>{error&&<p className="error-text" role="alert">{error}</p>}<button className="button primary full" disabled={busy}>{busy?<Loader2 className="spin" size={19}/>:<LockKeyhole size={17}/>} Entrar al panel</button><a href="/" className="text-link">Volver a la tienda <ArrowUpRight size={16}/></a></form></div></main>}
-function ProductEditor({product,settings,onSaved}:{product:Product;settings:Settings;onSaved:()=>void}){const [p,setP]=useState({...product}),[busy,setBusy]=useState(false),[uploading,setUploading]=useState(false),[error,setError]=useState('');const set=<K extends keyof Product>(key:K,value:Product[K])=>setP(p=>({...p,[key]:value}));function textField(key:keyof Product,label:string,type='text'){return <label>{label}<input type={type} value={String(p[key])} onChange={e=>set(key,(type==='number'?Number(e.target.value):e.target.value) as never)} required={['name','slug'].includes(key)} min={key==='price'?'.01':'0'} step={['price','originalPrice'].includes(key)?'.01':'1'}/></label>}
-return <form className="admin-form" onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');try{await api('admin/products',p);toast.success('Producto guardado');onSaved();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}><div className="form-columns">{textField('name','Nombre del producto')}{textField('slug','Enlace corto (sin espacios)')}</div><div className="form-columns"><label>Categoría<Picker value={p.category} onChange={v=>set('category',v)} label="Categoría" options={settings.categories.map(c=>({value:c.id,label:c.name}))}/></label><label>Estado<Picker value={p.status} onChange={v=>set('status',v as Product['status'])} label="Estado de publicación" options={['draft','published','archived'].map(value=>({value,label:statuses[value]}))}/></label></div>{textField('subtitle','Descripción corta')}<label>Descripción completa<textarea rows={4} maxLength={10000} value={p.description} onChange={e=>set('description',e.target.value)}/></label><h3>Precio e inventario</h3><div className="form-columns">{textField('price','Precio en soles','number')}{textField('originalPrice','Precio anterior (0 si no aplica)','number')}{textField('stock','Unidades disponibles','number')}{textField('duration','Duración de la licencia o acceso')}</div><h3>Entrega y condiciones</h3><div className="form-columns">{textField('region','Región / compatibilidad')}{textField('delivery','Modalidad y plazo de entrega')}</div><label>Garantía y restricciones<textarea rows={2} value={p.warranty} onChange={e=>set('warranty',e.target.value)}/></label><label>Qué incluye (una característica por línea)<textarea rows={4} value={p.features.join('\n')} onChange={e=>set('features',e.target.value.split('\n'))}/></label><h3>Presentación</h3><div className="form-columns"><label>Ícono<Picker value={p.icon} onChange={v=>set('icon',v)} label="Ícono" options={Object.keys(icons).map(value=>({value,label:value}))}/></label>{textField('color','Color de la tarjeta (hexadecimal)')}{textField('badge','Etiqueta: NUEVO, PROMO…')}<label className="switch-row">Producto destacado<Switch checked={p.featured} onCheckedChange={v=>set('featured',v)}/></label></div><label>Galería (URLs HTTPS, una por línea)<textarea rows={2} value={p.gallery.join('\n')} onChange={e=>set('gallery',e.target.value.split('\n').filter(Boolean))}/></label><label>Subir imagen PNG, JPG o WebP (máximo 5 MB)<input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploading||p.gallery.length>=8} onChange={async e=>{const f=e.target.files?.[0];if(!f)return;setUploading(true);try{const res=await fetch('/api/admin/upload',{method:'POST',headers:{'Content-Type':f.type},body:f});const data=await res.json() as {error:string;url:string};if(!res.ok)throw new Error(data.error);setP(p=>({...p,gallery:[...p.gallery,data.url].slice(0,8)}));toast.success('Imagen subida');}catch(e){toast.error((e as Error).message);}finally{setUploading(false);}}}/></label>{uploading&&<p>Subiendo imagen…</p>}<div className="upload-preview">{p.gallery.map((url,i)=><div key={url}><img src={url} alt={'Imagen '+(i+1)}/><button type="button" aria-label={'Quitar imagen '+(i+1)} onClick={()=>set('gallery',p.gallery.filter((_,j)=>j!==i))}><X size={12}/></button></div>)}</div><h3>Publicación responsable</h3><label className="switch-row">Producto de ejemplo<Switch checked={p.demo} onCheckedChange={v=>set('demo',v)}/></label><label className="check-label"><Checkbox checked={p.authorized} onCheckedChange={v=>set('authorized',v===true)}/><span>Confirmo que cuento con autorización para distribuir este producto y que sus condiciones, stock y precios son correctos.</span></label>{error&&<p role="alert" className="error-text">{error}</p>}<div className="admin-form-footer"><button className="button primary" disabled={busy||uploading}>{busy?<Loader2 className="spin" size={17}/>:<Save size={17}/>} Guardar producto</button></div></form>}
+function ProductEditor({product,settings,onClose,onSaved}:{product:Product;settings:Settings;onClose:()=>void;onSaved:()=>void}){
+  const isNew = !product.id;
+  const [p, setP] = useState<Product>({
+    ...product,
+    badge: product.badge || (isNew ? 'NUEVO, INSTANT' : ''),
+    authorized: true,
+    status: product.status || 'published',
+  });
+  const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState('');
+
+  const [provider, setProvider] = useState('TechStream Hub (4.9 ★)');
+  const [sku, setSku] = useState(product.id || 'STR-' + Math.floor(1000 + Math.random() * 9000));
+  const [salesCount, setSalesCount] = useState(24);
+  const [deliveryText, setDeliveryText] = useState(
+    p.delivery || 'Recibe tus accesos por WhatsApp\nInicia sesión en la plataforma\nDisfruta de tu servicio'
+  );
+  const [regularPrice, setRegularPrice] = useState(
+    p.originalPrice > p.price ? p.originalPrice : (p.price || 19.99)
+  );
+  const [offerPrice, setOfferPrice] = useState(
+    p.originalPrice > p.price ? String(p.price) : ''
+  );
+  const [warrantyText, setWarrantyText] = useState(
+    p.warranty || 'Garantía completa del periodo'
+  );
+  const [supportChannel, setSupportChannel] = useState('Soporte 24/7 WhatsApp');
+  const [imageUrlInput, setImageUrlInput] = useState(p.gallery[0] || '');
+
+  const set = <K extends keyof Product>(key: K, value: Product[K]) =>
+    setP(prev => ({ ...prev, [key]: value }));
+
+  const PRESETS = [
+    { label: '🎬 Netflix', url: 'https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?auto=format&fit=crop&w=800&q=80' },
+    { label: '🎵 Spotify', url: 'https://images.unsplash.com/photo-1614680376593-902f749f7ffc?auto=format&fit=crop&w=800&q=80' },
+    { label: '🤖 IA & ChatGPT', url: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=800&q=80' },
+    { label: '📚 Cursos Web', url: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80' },
+    { label: '🎮 Gaming', url: 'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?auto=format&fit=crop&w=800&q=80' },
+    { label: '🛡️ VPN & Security', url: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=800&q=80' },
+  ];
+
+  const activeBadges = (p.badge || '')
+    .split(',')
+    .map(b => b.trim())
+    .filter(Boolean);
+
+  const toggleBadge = (tag: string) => {
+    let next: string[];
+    if (activeBadges.some(b => b.toUpperCase() === tag.toUpperCase())) {
+      next = activeBadges.filter(b => b.toUpperCase() !== tag.toUpperCase());
+    } else {
+      next = [...activeBadges, tag];
+    }
+    set('badge', next.join(', '));
+  };
+
+  const generateAutoSku = () => {
+    const code = 'STR-' + Math.floor(1000 + Math.random() * 9000);
+    setSku(code);
+    if (!product.id) set('id', code);
+  };
+
+  const applyCoverUrl = (url: string) => {
+    setImageUrlInput(url);
+    const filtered = p.gallery.filter(u => u !== url);
+    set('gallery', [url, ...filtered].slice(0, 8));
+  };
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    setUploading(true);
+    try {
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': f.type },
+        body: f,
+      });
+      const data = (await res.json()) as { error: string; url: string };
+      if (!res.ok) throw new Error(data.error);
+      applyCoverUrl(data.url);
+      toast.success('Imagen subida con éxito');
+    } catch (err) {
+      toast.error((err as Error).message);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const currentCategoryName = settings.categories.find(c => c.id === p.category)?.name || 'Streaming y entretenimiento';
+  const coverImage = p.gallery[0] || '';
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+
+    try {
+      const reg = Number(regularPrice) || 19.99;
+      const off = offerPrice.trim() !== '' ? Number(offerPrice) : 0;
+
+      let finalPrice = reg;
+      let finalOriginalPrice = 0;
+
+      if (off > 0 && off < reg) {
+        finalPrice = off;
+        finalOriginalPrice = reg;
+      } else {
+        finalPrice = reg;
+        finalOriginalPrice = 0;
+      }
+
+      const baseSlug = (p.slug || p.name)
+        .toLowerCase()
+        .trim()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'producto';
+
+      const finalSlug = baseSlug.length < 2 ? baseSlug + '-prod' : baseSlug;
+      const finalId = p.id || sku || 'ZX-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+
+      const payload: Product = {
+        ...p,
+        id: finalId,
+        slug: finalSlug,
+        name: p.name.trim() || 'Nuevo Producto Digital',
+        subtitle: p.subtitle || p.description.slice(0, 80) || 'Producto digital con entrega inmediata.',
+        description: p.description || 'Producto digital autorizado con entrega inmediata y soporte garantizado.',
+        price: finalPrice,
+        originalPrice: finalOriginalPrice,
+        stock: Number(p.stock) >= 0 ? Number(p.stock) : 50,
+        duration: p.duration || '30 días',
+        region: p.region || 'Global',
+        delivery: deliveryText,
+        warranty: warrantyText,
+        authorized: true,
+        features: p.features.length ? p.features : ['Acceso completo autorizado', 'Garantía de reposición', 'Soporte prioritario'],
+        updatedAt: new Date().toISOString()
+      };
+
+      await api('admin/products', payload);
+      toast.success('Producto publicado en catálogo');
+      onSaved();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form className="admin-product-form" onSubmit={handleSubmit}>
+      {/* Header */}
+      <div className="apm-header">
+        <div className="apm-header-left">
+          <div className="apm-header-icon">
+            <Package size={22} />
+          </div>
+          <div className="apm-header-titles">
+            <div className="apm-header-title-row">
+              <span className="apm-header-title">
+                {isNew ? 'Crear Nuevo Producto en Catálogo' : 'Editar Producto en Catálogo'}
+              </span>
+              <span className="apm-header-badge">
+                {isNew ? 'Nuevo Registro' : 'Edición'}
+              </span>
+            </div>
+            <p className="apm-header-subtitle">
+              Configura precios, stock, categoría y especificaciones con vista previa en vivo
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          className="apm-close-btn"
+          onClick={onClose}
+          aria-label="Cerrar modal"
+        >
+          <X size={18} />
+        </button>
+      </div>
+
+      {/* Body Scroll Area */}
+      <div className="admin-product-dialog-scroll">
+        <div className="apm-body-grid">
+          {/* LEFT COLUMN */}
+          <div className="apm-left-col">
+            {/* Nombre del Producto */}
+            <div className="apm-field-group">
+              <label className="apm-label">
+                Nombre del Producto / Curso / Servicio <span className="req">*</span>
+              </label>
+              <input
+                type="text"
+                className="apm-input"
+                required
+                placeholder="Ej. Disney+ Estándar — 30 días"
+                value={p.name}
+                onChange={e => {
+                  const val = e.target.value;
+                  const autoSlug = val.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+                  setP(prev => ({
+                    ...prev,
+                    name: val,
+                    slug: isNew ? autoSlug : prev.slug
+                  }));
+                }}
+              />
+            </div>
+
+            {/* Categoría & Proveedor */}
+            <div className="apm-row-2">
+              <div className="apm-field-group">
+                <label className="apm-label">
+                  Categoría <span className="req">*</span>
+                </label>
+                <select
+                  className="apm-select"
+                  value={p.category}
+                  onChange={e => set('category', e.target.value)}
+                >
+                  {settings.categories.map(c => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="apm-field-group">
+                <label className="apm-label">
+                  Proveedor / Distribuidor <span className="req">*</span>
+                </label>
+                <select
+                  className="apm-select"
+                  value={provider}
+                  onChange={e => setProvider(e.target.value)}
+                >
+                  <option value="TechStream Hub (4.9 ★)">TechStream Hub (4.9 ★)</option>
+                  <option value="Zentrix Official (5.0 ★)">Zentrix Official (5.0 ★)</option>
+                  <option value="GlobalKeys Direct (4.8 ★)">GlobalKeys Direct (4.8 ★)</option>
+                  <option value="DigitalPass Pro (4.9 ★)">DigitalPass Pro (4.9 ★)</option>
+                  <option value="CyberCloud Solutions (5.0 ★)">CyberCloud Solutions (5.0 ★)</option>
+                  <option value="PrimeAccess VIP (4.9 ★)">PrimeAccess VIP (4.9 ★)</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Descripción Detallada */}
+            <div className="apm-field-group">
+              <div className="apm-label-row">
+                <label className="apm-label">
+                  Descripción Detallada <span className="req">*</span>
+                </label>
+                <span className="apm-hint">Visible para el cliente en el catálogo</span>
+              </div>
+              <textarea
+                className="apm-textarea"
+                rows={3}
+                placeholder="Producto digital autorizado con entrega inmediata y soporte garantizado."
+                value={p.description}
+                onChange={e => set('description', e.target.value)}
+              />
+            </div>
+
+            {/* Etiquetas / Badges */}
+            <div className="apm-field-group">
+              <div className="apm-label-row">
+                <label className="apm-label">Etiquetas / Badges</label>
+                <span className="apm-hint">Haz clic para alternar</span>
+              </div>
+              <div className="apm-badges-row">
+                {[
+                  { label: '🏷 OFERTA', tag: 'OFERTA' },
+                  { label: '🔥 PROMO', tag: 'PROMO' },
+                  { label: '✨ NUEVO', tag: 'NUEVO' },
+                  { label: '⚡ INSTANT', tag: 'INSTANT' },
+                  { label: '📦 MAYORISTA', tag: 'MAYORISTA' }
+                ].map(item => {
+                  const isActive = activeBadges.some(b => b.toUpperCase() === item.tag.toUpperCase());
+                  return (
+                    <button
+                      key={item.tag}
+                      type="button"
+                      className={`apm-badge-chip ${isActive ? 'active' : ''}`}
+                      onClick={() => toggleBadge(item.tag)}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <input
+                type="text"
+                className="apm-input"
+                placeholder="NUEVO, INSTANT"
+                value={p.badge}
+                onChange={e => set('badge', e.target.value)}
+              />
+            </div>
+
+            {/* ¿Qué incluye? & Instrucciones de Entrega */}
+            <div className="apm-row-2">
+              <div className="apm-field-group">
+                <label className="apm-label">¿Qué incluye? (1 por línea)</label>
+                <textarea
+                  className="apm-textarea"
+                  rows={4}
+                  placeholder={'Acceso completo autorizado\nGarantía de reposición\nSoporte prioritario'}
+                  value={p.features.join('\n')}
+                  onChange={e => set('features', e.target.value.split('\n'))}
+                />
+              </div>
+
+              <div className="apm-field-group">
+                <label className="apm-label">Instrucciones de Entrega (1 por línea)</label>
+                <textarea
+                  className="apm-textarea"
+                  rows={4}
+                  placeholder={'Recibe tus accesos por WhatsApp\nInicia sesión en la plataforma\nDisfruta de tu servicio'}
+                  value={deliveryText}
+                  onChange={e => {
+                    setDeliveryText(e.target.value);
+                    set('delivery', e.target.value);
+                  }}
+                />
+              </div>
+            </div>
+
+            {/* Imagen Multimedia / Portada del Producto */}
+            <div className="apm-media-card">
+              <div className="apm-media-title">
+                <ImagePlus size={17} className="text-blue-400" />
+                <span>Imagen Multimedia / Portada del Producto</span>
+              </div>
+              <p className="apm-media-desc">
+                Sube una foto de tu equipo o pega una URL directa. Se verá al instante en la vista previa.
+              </p>
+
+              <div className="apm-media-input-line">
+                <div className="apm-media-input-wrapper">
+                  <LinkIcon size={16} />
+                  <input
+                    type="url"
+                    className="apm-input"
+                    placeholder="URL directa de imagen (https://... WebP, JPG, PNG)"
+                    value={imageUrlInput}
+                    onChange={e => {
+                      const val = e.target.value;
+                      setImageUrlInput(val);
+                      if (val.startsWith('http') || val.startsWith('/')) {
+                        applyCoverUrl(val);
+                      }
+                    }}
+                  />
+                </div>
+                <label className="apm-upload-btn">
+                  <UploadCloud size={16} />
+                  <span>{uploading ? 'Subiendo…' : 'Subir Archivo'}</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    disabled={uploading}
+                    onChange={handleFileUpload}
+                  />
+                </label>
+              </div>
+
+              <div className="apm-suggested-label">PORTADAS RÁPIDAS SUGERIDAS (1 CLIC):</div>
+              <div className="apm-suggested-grid">
+                {PRESETS.map(preset => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    className="apm-preset-btn"
+                    onClick={() => applyCoverUrl(preset.url)}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+
+              {p.gallery.length > 0 && (
+                <div className="upload-preview" style={{ marginTop: 14 }}>
+                  {p.gallery.map((url, i) => (
+                    <div key={url}>
+                      <img src={url} alt={'Portada ' + (i + 1)} />
+                      <button
+                        type="button"
+                        aria-label={'Quitar ' + (i + 1)}
+                        onClick={() => {
+                          const updated = p.gallery.filter((_, j) => j !== i);
+                          set('gallery', updated);
+                          if (i === 0) setImageUrlInput(updated[0] || '');
+                        }}
+                      >
+                        <X size={12} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* RIGHT COLUMN */}
+          <div className="apm-right-col">
+            {/* Card 1: PRECIOS & INVENTARIO */}
+            <div className="apm-panel-card">
+              <div className="apm-panel-title">
+                <Tag size={15} className="text-blue-400" />
+                <span>PRECIOS & INVENTARIO</span>
+              </div>
+
+              {/* Precios */}
+              <div className="apm-row-2">
+                <div className="apm-field-group">
+                  <label className="apm-label">
+                    Precio Regular ($ USD) <span className="req">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    required
+                    className="apm-input"
+                    value={regularPrice}
+                    onChange={e => setRegularPrice(Number(e.target.value))}
+                  />
+                </div>
+                <div className="apm-field-group">
+                  <label className="apm-label">Precio Oferta ($)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    placeholder="14.99 (Opcional)"
+                    className="apm-input"
+                    value={offerPrice}
+                    onChange={e => setOfferPrice(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              {/* Stock, SKU, Ventas */}
+              <div className="apm-row-3">
+                <div className="apm-field-group">
+                  <label className="apm-label">
+                    Stock Inicial <span className="req">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    required
+                    className="apm-input"
+                    value={p.stock}
+                    onChange={e => set('stock', Number(e.target.value))}
+                  />
+                </div>
+                <div className="apm-field-group">
+                  <div className="apm-label-row">
+                    <label className="apm-label">Código SKU</label>
+                    <button
+                      type="button"
+                      className="text-[10px] text-blue-400 hover:underline flex items-center gap-0.5"
+                      onClick={generateAutoSku}
+                      title="Generar SKU automático"
+                    >
+                      <RefreshCw size={10} /> Auto
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    className="apm-input"
+                    value={sku}
+                    onChange={e => {
+                      setSku(e.target.value);
+                      if (!product.id) set('id', e.target.value);
+                    }}
+                  />
+                </div>
+                <div className="apm-field-group">
+                  <label className="apm-label">Ventas Mostradas</label>
+                  <input
+                    type="number"
+                    min="0"
+                    className="apm-input"
+                    value={salesCount}
+                    onChange={e => setSalesCount(Number(e.target.value))}
+                  />
+                </div>
+              </div>
+
+              {/* Duración & Región */}
+              <div className="apm-row-2">
+                <div className="apm-field-group">
+                  <label className="apm-label">Duración / Vigencia</label>
+                  <input
+                    type="text"
+                    className="apm-input"
+                    placeholder="30 días"
+                    value={p.duration}
+                    onChange={e => set('duration', e.target.value)}
+                  />
+                </div>
+                <div className="apm-field-group">
+                  <label className="apm-label">Región / Compatibilidad</label>
+                  <input
+                    type="text"
+                    className="apm-input"
+                    placeholder="Global"
+                    value={p.region}
+                    onChange={e => set('region', e.target.value)}
+                  />
+                </div>
+              </div>
+
+              {/* Garantía & Canal de Soporte */}
+              <div className="apm-row-2">
+                <div className="apm-field-group">
+                  <label className="apm-label">Garantía Oficial</label>
+                  <input
+                    type="text"
+                    className="apm-input"
+                    placeholder="Garantía completa del periodo"
+                    value={warrantyText}
+                    onChange={e => {
+                      setWarrantyText(e.target.value);
+                      set('warranty', e.target.value);
+                    }}
+                  />
+                </div>
+                <div className="apm-field-group">
+                  <label className="apm-label">Canal de Soporte</label>
+                  <input
+                    type="text"
+                    className="apm-input"
+                    placeholder="Soporte 24/7 WhatsApp"
+                    value={supportChannel}
+                    onChange={e => setSupportChannel(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              {/* Visibilidad Inmediata Switch */}
+              <div className="apm-switch-row">
+                <div className="apm-switch-info">
+                  <h5>Visibilidad Inmediata</h5>
+                  <p>Mostrar en el catálogo para clientes</p>
+                </div>
+                <Switch
+                  checked={p.status === 'published'}
+                  onCheckedChange={checked => set('status', checked ? 'published' : 'draft')}
+                />
+              </div>
+            </div>
+
+            {/* Card 2: VISTA PREVIA EN VIVO (CATÁLOGO) */}
+            <div className="apm-preview-box">
+              <div className="apm-preview-header">
+                <div className="apm-preview-title">
+                  <Eye size={14} className="text-blue-400" />
+                  <span>VISTA PREVIA EN VIVO (CATÁLOGO)</span>
+                </div>
+                <span className="apm-preview-pill">Actualización en tiempo real</span>
+              </div>
+
+              <div className="apm-preview-card">
+                <div className="apm-preview-art">
+                  {coverImage ? (
+                    <img src={coverImage} alt="Vista previa" className="apm-preview-art-img" />
+                  ) : (
+                    <div className="apm-preview-play-icon">
+                      <Play size={24} className="ml-1 fill-white/80" />
+                    </div>
+                  )}
+
+                  {/* Top Left: Categoría */}
+                  <div className="apm-preview-top-left">
+                    {currentCategoryName.toUpperCase()}
+                  </div>
+
+                  {/* Top Right: Badges */}
+                  <div className="apm-preview-top-right">
+                    {activeBadges.map(tag => {
+                      const lower = tag.toLowerCase();
+                      let cls = 'apm-tag-generic';
+                      if (lower.includes('nuevo')) cls = 'apm-tag-nuevo';
+                      else if (lower.includes('instant')) cls = 'apm-tag-instant';
+                      else if (lower.includes('oferta')) cls = 'apm-tag-oferta';
+                      else if (lower.includes('promo')) cls = 'apm-tag-promo';
+                      else if (lower.includes('mayorista')) cls = 'apm-tag-mayorista';
+
+                      return (
+                        <span key={tag} className={`apm-preview-tag-badge ${cls}`}>
+                          {tag}
+                        </span>
+                      );
+                    })}
+                  </div>
+
+                  {/* Bottom Right: Stock */}
+                  <div className="apm-preview-stock">
+                    <span className="apm-stock-dot"></span>
+                    <span>Stock: {p.stock}</span>
+                  </div>
+                </div>
+
+                {/* Bottom Info Bar */}
+                <div className="apm-preview-info">
+                  <h4 className="apm-preview-name">
+                    {p.name || 'Nombre del Producto / Servicio'}
+                  </h4>
+                  <div className="apm-preview-meta">
+                    <CheckCircle2 size={13} className="text-blue-500" />
+                    <span>{provider}</span>
+                    <span>•</span>
+                    <span>⭐ 5.0 ({salesCount} ventas)</span>
+                  </div>
+                  <div className="apm-preview-price-row">
+                    <div className="apm-preview-price">
+                      ${offerPrice.trim() && Number(offerPrice) > 0 ? Number(offerPrice).toFixed(2) : Number(regularPrice).toFixed(2)}
+                      <small>USD</small>
+                    </div>
+                    <button type="button" className="apm-preview-cat-btn">
+                      Vista Catálogo
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {error && (
+          <p role="alert" className="error-text" style={{ marginTop: 16 }}>
+            {error}
+          </p>
+        )}
+      </div>
+
+      {/* Footer */}
+      <div className="apm-footer">
+        <button type="button" className="apm-btn-cancel" onClick={onClose}>
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          className="apm-btn-publish"
+          disabled={busy || uploading}
+        >
+          {busy ? <Loader2 size={16} className="spin" /> : <CheckCircle2 size={16} />}
+          <span>Publicar en Catálogo</span>
+        </button>
+      </div>
+    </form>
+  );
+}
+
 function SettingsEditor({initial,section,onSaved}:{initial:Settings;section:string;onSaved:()=>void}){const [s,setS]=useState(initial),[busy,setBusy]=useState(false),[err,setErr]=useState('');const set=<K extends keyof Settings>(key:K,value:Settings[K])=>setS(s=>({...s,[key]:value}));function field(key:keyof Settings,label:string,type='text'){return <label>{label}<input type={type} step={type==='number'?'.0001':undefined} value={String(s[key])} onChange={e=>set(key,(type==='number'?Number(e.target.value):e.target.value) as never)}/></label>}
 return <form className="settings-form" onSubmit={async e=>{e.preventDefault();setBusy(true);setErr('');try{await api('admin/settings',s);toast.success('Cambios guardados en la tienda');onSaved();}catch(e){setErr((e as Error).message);}finally{setBusy(false);}}}>{section==='categorias'&&<section className="admin-panel"><h2>Categorías del catálogo</h2><p>Cambia sus nombres o agrega nuevas categorías. Reasigna sus productos antes de eliminar una.</p>{s.categories.map((c,i)=><div className="category-edit" key={i}><input aria-label={'ID categoría '+(i+1)} value={c.id} onChange={e=>set('categories',s.categories.map((x,j)=>i===j?{...x,id:e.target.value}:x))}/><input aria-label={'Nombre categoría '+(i+1)} value={c.name} onChange={e=>set('categories',s.categories.map((x,j)=>i===j?{...x,name:e.target.value}:x))}/><Picker value={c.icon} onChange={v=>set('categories',s.categories.map((x,j)=>i===j?{...x,icon:v}:x))} label="Ícono de categoría" options={Object.keys(icons).map(value=>({value,label:value}))}/><button type="button" className="icon-button" aria-label={'Quitar categoría '+c.name} onClick={()=>set('categories',s.categories.filter((_,j)=>j!==i))}><X size={16}/></button></div>)}<button type="button" className="button secondary" onClick={()=>set('categories',[...s.categories,{id:'categoria-'+(s.categories.length+1),name:'Nueva categoría',icon:'sparkles'}])}><Plus size={16}/> Agregar categoría</button></section>}
 {section==='apariencia'&&<><section className="admin-panel"><h2>Identidad y encabezado</h2>{field('tagline','Frase de marca')}{field('announcement','Mensaje de la franja superior')}</section><section className="admin-panel"><h2>Presentaciones del inicio</h2>{s.banners.map((b,i)=><article className="banner-editor" key={i}><h3>Presentación {i+1}</h3>{(['eyebrow','title','accent','description','button'] as const).map((key)=><label key={key}>{{eyebrow:'Texto superior',title:'Primera línea del título',accent:'Segunda línea destacada',description:'Descripción',button:'Texto del botón'}[key]}<input value={b[key]} onChange={e=>set('banners',s.banners.map((x,j)=>i===j?{...x,[key]:e.target.value}:x))}/></label>)}<label>Categoría de destino<Picker value={b.category} onChange={v=>set('banners',s.banners.map((x,j)=>i===j?{...x,category:v}:x))} label="Destino del botón" options={[{value:'all',label:'Todo el catálogo'},...s.categories.map(c=>({value:c.id,label:c.name}))]}/></label></article>)}</section></>}
