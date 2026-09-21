@@ -155,14 +155,14 @@ function HeroParticles() {
 }
 
 const CYBER_CATEGORIES = [
-  { id: 'all', name: 'Todas las Categorías', keyword: '', left: '1.2%', width: '15.5%' },
-  { id: 'disney', name: 'Disney+', keyword: 'Disney', left: '17.2%', width: '12%' },
-  { id: 'netflix', name: 'Netflix', keyword: 'Netflix', left: '29.8%', width: '12%' },
-  { id: 'prime', name: 'Prime Video', keyword: 'Prime', left: '42.4%', width: '12.5%' },
-  { id: 'hbo', name: 'HBO Max', keyword: 'HBO', left: '55.5%', width: '12%' },
-  { id: 'capcut', name: 'CapCut', keyword: 'CapCut', left: '68.2%', width: '12%' },
-  { id: 'crunchyroll', name: 'Crunchyroll', keyword: 'Crunchyroll', left: '80.8%', width: '12.5%' },
-  { id: 'chatgpt', name: 'ChatGPT', keyword: 'Chat', left: '93.5%', width: '6%' },
+  { id: 'all', name: 'Todas las Categorías', keyword: '', cx: 8.62, width: 14.5, top: '12%', bottom: '22%' },
+  { id: 'disney', name: 'Disney+', keyword: 'Disney', cx: 22.24, width: 10.4, top: '14%', bottom: '24%' },
+  { id: 'netflix', name: 'Netflix', keyword: 'Netflix', cx: 34.54, width: 10.4, top: '14%', bottom: '24%' },
+  { id: 'prime', name: 'Prime Video', keyword: 'Prime', cx: 46.72, width: 10.4, top: '14%', bottom: '24%' },
+  { id: 'hbo', name: 'HBO Max', keyword: 'HBO', cx: 59.02, width: 10.4, top: '14%', bottom: '24%' },
+  { id: 'capcut', name: 'CapCut', keyword: 'CapCut', cx: 71.21, width: 10.4, top: '14%', bottom: '24%' },
+  { id: 'crunchyroll', name: 'Crunchyroll', keyword: 'Crunchyroll', cx: 83.51, width: 10.4, top: '14%', bottom: '24%' },
+  { id: 'chatgpt', name: 'ChatGPT', keyword: 'Chat', cx: 95.69, width: 8.4, top: '14%', bottom: '24%' },
 ];
 
 function CategoriesBar({
@@ -180,9 +180,9 @@ function CategoriesBar({
   };
 
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 my-6 sm:my-8 relative z-20">
-      <div className="overflow-x-auto scrollbar-none rounded-2xl">
-        <div className="min-w-[720px] sm:min-w-full relative rounded-2xl overflow-hidden shadow-[0_0_35px_rgba(139,92,246,0.25)] border border-[#8B5CF6]/40 bg-[#0B0A16] group">
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 my-6 sm:my-8 relative z-20 flex justify-center">
+      <div className="w-full max-w-[960px] overflow-x-auto scrollbar-none rounded-2xl">
+        <div className="min-w-[760px] sm:min-w-full relative rounded-2xl overflow-hidden shadow-[0_0_35px_rgba(139,92,246,0.25)] border border-[#8B5CF6]/40 bg-[#0B0A16] group">
           {/* Authentic High-Resolution Category Banner (All Left Slider) */}
           <img
             src="/images/categories-banner.png"
@@ -190,8 +190,8 @@ function CategoriesBar({
             className="w-full h-auto block select-none pointer-events-none"
           />
 
-          {/* Interactive Clickable Hotspots overlaying each category button */}
-          <div className="absolute inset-0 z-10" style={{ top: '18%', bottom: '15%' }}>
+          {/* Interactive Clickable Hotspots precisely centered over each category */}
+          <div className="absolute inset-0 z-10 pointer-events-none">
             {CYBER_CATEGORIES.map((cat) => {
               const isCurrent = selectedId === cat.id;
               return (
@@ -200,14 +200,17 @@ function CategoriesBar({
                   onClick={() => handleClick(cat.id, cat.keyword)}
                   aria-label={`Filtrar por ${cat.name}`}
                   title={`Filtrar por ${cat.name}`}
-                  className={`absolute top-0 bottom-0 rounded-2xl cursor-pointer transition-all duration-200 focus:outline-none flex items-center justify-center ${
+                  className={`absolute rounded-2xl cursor-pointer transition-all duration-200 focus:outline-none pointer-events-auto flex items-center justify-center ${
                     isCurrent
-                      ? 'ring-2 ring-cyan-400 bg-cyan-400/15 shadow-[0_0_20px_rgba(0,212,255,0.45)]'
-                      : 'hover:bg-purple-500/15 hover:ring-1 hover:ring-purple-400/40'
+                      ? 'ring-2 ring-cyan-400 bg-cyan-400/10 shadow-[0_0_25px_rgba(0,212,255,0.4)]'
+                      : 'hover:bg-purple-500/15 hover:ring-2 hover:ring-purple-400/50 hover:shadow-[0_0_15px_rgba(168,85,247,0.35)]'
                   }`}
                   style={{
-                    left: cat.left,
-                    width: cat.width,
+                    left: `${cat.cx}%`,
+                    transform: 'translateX(-50%)',
+                    width: `${cat.width}%`,
+                    top: cat.top,
+                    bottom: cat.bottom,
                   }}
                 />
               );
