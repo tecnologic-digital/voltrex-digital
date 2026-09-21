@@ -73,8 +73,24 @@
   --font-display: 'Orbitron', 'Inter', sans-serif;
 }
 
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/orbitron-700.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/fonts/orbitron-900.ttf') format('truetype');
+}
+
 .font-display {
-  font-family: 'Orbitron', system-ui, -apple-system, sans-serif !important;
+  font-family: 'Orbitron', 'Inter', system-ui, -apple-system, sans-serif !important;
 }
 .shadow-glow-blue {
   box-shadow: 0 0 25px -5px rgba(37, 99, 235, 0.45);

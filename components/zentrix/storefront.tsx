@@ -617,9 +617,9 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
             <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[750px] h-[350px] bg-blue-600/20 blur-[120px] rounded-full pointer-events-none" />
             <div className="absolute bottom-0 right-10 w-[420px] h-[260px] bg-cyan-400/15 blur-[100px] rounded-full pointer-events-none" />
 
-            <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div className="relative max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center text-center">
               {/* Category Pill Tag at Top */}
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-xs sm:text-sm font-semibold text-blue-200 mb-6 shadow-inner">
+              <div className="inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-xs sm:text-sm font-semibold text-blue-200 mb-6 shadow-inner mx-auto">
                 <span className="size-2 rounded-full bg-cyan-400 animate-ping" />
                 <span className="text-white">Catálogo Actualizado 2026</span>
                 <span className="text-slate-500">|</span>
@@ -627,22 +627,28 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
               </div>
 
               {/* Main Techno Display Title (Centered Orbitron Font) */}
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-display font-black tracking-tight leading-tight max-w-4xl mx-auto mb-5 text-white">
-                Productos Digitales
-                <br />
-                Autorizados con{' '}
-                <span className="bg-gradient-to-r from-blue-400 via-sky-300 to-cyan-400 bg-clip-text text-transparent">
-                  Garantía Inmediata
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-display font-black tracking-tight leading-[1.18] text-center w-full max-w-4xl mx-auto mb-6 text-white">
+                <span className="block text-center">Productos Digitales</span>
+                <span className="block text-center mt-1 sm:mt-2">
+                  Autorizados con{' '}
+                  <span className="bg-gradient-to-r from-blue-400 via-sky-300 to-cyan-400 bg-clip-text text-transparent">
+                    Garantía
+                  </span>
+                </span>
+                <span className="block text-center mt-1 sm:mt-2">
+                  <span className="bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-400 bg-clip-text text-transparent">
+                    Inmediata
+                  </span>
                 </span>
               </h1>
 
               {/* Subtitle */}
-              <p className="text-sm sm:text-base lg:text-lg text-slate-300 max-w-2xl mx-auto mb-8 font-normal leading-relaxed">
+              <p className="text-sm sm:text-base lg:text-lg text-slate-300 max-w-2xl w-full mx-auto mb-8 font-normal leading-relaxed text-center">
                 Streaming premium, licencias de software original, cursos de formación, herramientas de inteligencia artificial y combos al mejor precio verificado.
               </p>
 
               {/* Big Centered Search Box */}
-              <div className="max-w-2xl mx-auto">
+              <div className="max-w-2xl w-full mx-auto">
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -660,7 +666,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                     placeholder="¿Qué servicio o cuenta estás buscando hoy? Ej: Netflix, Chat..."
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
-                    className="w-full bg-transparent text-slate-900 placeholder-slate-400 text-sm sm:text-base font-semibold focus:outline-none px-2 py-2"
+                    className="w-full bg-transparent text-slate-900 placeholder-slate-400 text-sm sm:text-base font-semibold focus:outline-none px-2 py-2 text-center sm:text-left"
                   />
                   <button
                     type="submit"

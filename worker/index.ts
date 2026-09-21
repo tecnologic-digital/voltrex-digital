@@ -40,7 +40,7 @@ const worker = {
       }, allowedWidths);
     }
 
-    if (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/images/") || url.pathname === "/favicon.svg" || url.pathname === "/logo.png") {
+    if (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/images/") || url.pathname.startsWith("/fonts/") || url.pathname === "/favicon.svg" || url.pathname === "/logo.png") {
       return env.ASSETS.fetch(request);
     }
 
@@ -55,7 +55,7 @@ const worker = {
     response.headers.set('X-Content-Type-Options', 'nosniff');
     response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-    response.headers.set('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'");
+    response.headers.set('Content-Security-Policy', "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'");
     return response;
   },
 };
