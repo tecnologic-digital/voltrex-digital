@@ -1,57 +1,1434 @@
 'use client';
-import {useEffect,useState} from 'react';
-import {Search,ShoppingBag,Heart,ArrowUpRight,ArrowRight,ChevronLeft,ChevronRight,Check,Minus,Plus,Trash2,MessageCircle,Menu,SlidersHorizontal,X,ShieldCheck,Headphones,Globe,Mail,LockKeyhole,Copy,Package,Clock,CheckCircle2,RotateCcw,Wallet,Loader2} from 'lucide-react';
-import {Sheet,SheetContent,SheetHeader,SheetTitle,SheetDescription} from '@/components/ui/sheet';
+import {useEffect, useState, useRef} from 'react';
+import {
+  Search,
+  ShoppingBag,
+  Heart,
+  ArrowUpRight,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Check,
+  Minus,
+  Plus,
+  Trash2,
+  MessageCircle,
+  Menu,
+  SlidersHorizontal,
+  X,
+  ShieldCheck,
+  Headphones,
+  Globe,
+  Mail,
+  LockKeyhole,
+  Copy,
+  Package,
+  Clock,
+  CheckCircle2,
+  RotateCcw,
+  Wallet,
+  Loader2,
+  Zap,
+  Star,
+  Sparkles,
+} from 'lucide-react';
+import {Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription} from '@/components/ui/sheet';
 import {Checkbox} from '@/components/ui/checkbox';
-import {Accordion,AccordionItem,AccordionTrigger,AccordionContent} from '@/components/ui/accordion';
-import {Tabs,TabsList,TabsTrigger,TabsContent} from '@/components/ui/tabs';
-import {Pagination,PaginationContent,PaginationItem,PaginationLink} from '@/components/ui/pagination';
+import {Accordion, AccordionItem, AccordionTrigger, AccordionContent} from '@/components/ui/accordion';
+import {Tabs, TabsList, TabsTrigger, TabsContent} from '@/components/ui/tabs';
+import {Pagination, PaginationContent, PaginationItem, PaginationLink} from '@/components/ui/pagination';
 import {Skeleton} from '@/components/ui/skeleton';
 import {Toaster} from '@/components/ui/sonner';
 import {toast} from 'sonner';
-import {Logo,Icon,Picker,ProductArt,EmptyState,api} from './common';
+import {Logo, Icon, Picker, ProductArt, EmptyState, api} from './common';
 import {defaultSettings} from '@/lib/defaults';
-import {displayPrice,whatsappLink} from '@/lib/commerce';
-import type {Catalog,Product,CartItem,Settings} from '@/lib/types';
-type View='home'|'market'|'promos'|'cursos'|'favorites'|'product'|'checkout'|'help'|'contact'|'legal';
-const FAQs=[['¿Necesito crear una cuenta para comprar?','No. Explora el catálogo, agrega tus productos al carrito y completa tus datos de contacto al solicitar el pedido. No hay registro ni cuenta de cliente.'],['¿Cómo se completa mi pedido?','Revisa tu carrito y envía la solicitud por WhatsApp. Allí coordinamos disponibilidad, método de pago y entrega. Enviar la solicitud no realiza ningún cobro.'],['¿Cómo recibo mi producto?','La entrega es digital. Revisa la ficha del producto y confirma el plazo y el medio de entrega antes de pagar. No hay envío físico.'],['¿Qué métodos de pago puedo usar?','Puedes indicar tu preferencia por Yape, Plin o transferencia. La disponibilidad y los datos de pago se confirman directamente por WhatsApp.'],['¿Qué pasa si tengo un problema al activar?','Contacta a la tienda con tu número de pedido y una descripción del problema. Revisaremos las condiciones y compatibilidad de tu producto.'],['¿Por qué veo productos de ejemplo?','Mientras la tienda está en demostración, el catálogo sirve para probar la navegación y el carrito. Esos productos no se venden ni generan un cobro.']];
-export default function Storefront({view,slug}:{view:View;slug?:string}){
-const [data,setData]=useState<Catalog|null>(null),[error,setError]=useState(''),[cart,setCart]=useState<CartItem[]>([]),[favorites,setFavorites]=useState<string[]>([]),[currency,setCurrency]=useState('PEN'),[ready,setReady]=useState(false),[cartOpen,setCartOpen]=useState(false),[menuOpen,setMenuOpen]=useState(false),[filterOpen,setFilterOpen]=useState(false),[query,setQuery]=useState(''),[searchInput,setSearchInput]=useState(''),[category,setCategory]=useState(view==='cursos'?'cursos':'all'),[sort,setSort]=useState('featured'),[stockOnly,setStockOnly]=useState(false),[page,setPage]=useState(1),[slide,setSlide]=useState(0),[gallery,setGallery]=useState(0);
-const s=data?.settings||defaultSettings,products=data?.products||[];
-useEffect(()=>{api<Catalog>('catalog').then(setData).catch(e=>setError(e.message));try{const saved=JSON.parse(localStorage.getItem('zx-cart')||'[]');if(Array.isArray(saved))setCart(saved.filter(x=>typeof x.id==='string'&&Number.isInteger(x.quantity)&&x.quantity>0&&x.quantity<=50).slice(0,30));const f=JSON.parse(localStorage.getItem('zx-favorites')||'[]');if(Array.isArray(f))setFavorites(f.filter(x=>typeof x==='string'));const c=localStorage.getItem('zx-currency');if(c==='USD')setCurrency(c);}catch{}const params=new URLSearchParams(location.search);if(params.get('cat'))setCategory(params.get('cat')!);if(params.get('q')){setQuery(params.get('q')!);setSearchInput(params.get('q')!);}setReady(true);},[]);
-useEffect(()=>{if(!ready)return;try{localStorage.setItem('zx-cart',JSON.stringify(cart));localStorage.setItem('zx-favorites',JSON.stringify(favorites));localStorage.setItem('zx-currency',currency);}catch{}},[cart,favorites,currency,ready]);
-useEffect(()=>setPage(1),[query,category,sort,stockOnly]);
-const money=(n:number)=>displayPrice(n,currency,s),count=cart.reduce((n,c)=>n+c.quantity,0),subtotal=cart.reduce((n,c)=>n+(products.find(p=>p.id===c.id)?.price||0)*c.quantity,0);
-function add(p:Product){const q=cart.find(c=>c.id===p.id)?.quantity||0;if(q>=p.stock||q>=50){toast.error('No hay más unidades disponibles.');return;}setCart(c=>q?c.map(x=>x.id===p.id?{...x,quantity:x.quantity+1}:x):[...c,{id:p.id,quantity:1}]);toast.success(p.name+' agregado al carrito',{action:{label:'Ver carrito',onClick:()=>setCartOpen(true)}});}
-function favorite(p:Product){setFavorites(f=>f.includes(p.id)?f.filter(id=>id!==p.id):[...f,p.id]);}
-function quantity(id:string,delta:number){const p=products.find(x=>x.id===id);setCart(c=>c.map(x=>x.id===id?{...x,quantity:Math.max(1,Math.min(x.quantity+delta,p?.stock||1,50))}:x));}
-function selectCat(id:string){setCategory(id);setFilterOpen(false);document.getElementById('catalogo')?.scrollIntoView({behavior:'smooth',block:'start'});}
-const contact=whatsappLink(s.whatsapp,'Hola, ZENTRIX DIGITAL. Quisiera información sobre sus productos.');
-const categoryName=(id:string)=>s.categories.find(c=>c.id===id)?.name||id;
-const filtered=products.filter(p=>(category==='all'||p.category===category)&&(!stockOnly||p.stock>0)&&(view!=='favorites'||favorites.includes(p.id))&&(view!=='promos'||p.originalPrice>p.price)&&`${p.name} ${p.subtitle} ${categoryName(p.category)}`.toLocaleLowerCase('es').includes(query.toLocaleLowerCase('es'))).sort((a,b)=>sort==='low'?a.price-b.price:sort==='high'?b.price-a.price:sort==='name'?a.name.localeCompare(b.name):sort==='new'?b.updatedAt.localeCompare(a.updatedAt):Number(b.featured)-Number(a.featured));
-const pages=Math.max(1,Math.ceil(filtered.length/9));
-function Card({p}:{p:Product}){return <article className="product-card"><div className="card-image-wrap"><a href={'/producto/'+p.slug} tabIndex={-1} aria-hidden="true"><ProductArt product={p}/></a><button className={'favorite-button '+(favorites.includes(p.id)?'selected':'')} aria-label={(favorites.includes(p.id)?'Quitar de':'Agregar a')+' favoritos: '+p.name} aria-pressed={favorites.includes(p.id)} onClick={()=>favorite(p)}><Heart size={17} fill={favorites.includes(p.id)?'currentColor':'none'}/></button>{p.badge&&<span className={'card-badge '+(p.badge==='PROMO'?'promo':'')}>{p.badge}</span>}</div><div className="card-copy"><div className="card-category">{categoryName(p.category)}{p.demo&&<span>EJEMPLO</span>}</div><a href={'/producto/'+p.slug} className="card-title">{p.name}</a><p className="card-subtitle">{p.subtitle}</p><div className="card-price"><strong>{money(p.price)}</strong>{p.originalPrice>p.price&&<del>{money(p.originalPrice)}</del>}</div><div className="card-bottom"><span className={p.stock?'stock':'sold-out'}>{p.stock?<><Check size={13}/> Disponible</>:'Agotado'}</span><button className="add-button" disabled={!p.stock} onClick={()=>add(p)} aria-label={'Agregar '+p.name}><Plus size={16}/> Agregar</button></div></div></article>}
-const FilterContent=()=> <><div className="filter-title"><span>EXPLORAR</span><SlidersHorizontal size={15}/></div><button className={'category-filter '+(category==='all'?'active':'')} onClick={()=>selectCat('all')}><Package size={17}/><span>Todos los productos</span><small>{products.length}</small></button>{s.categories.map(c=><button key={c.id} className={'category-filter '+(category===c.id?'active':'')} onClick={()=>selectCat(c.id)}><Icon name={c.icon} size={17}/><span>{c.name}</span><small>{products.filter(p=>p.category===c.id).length}</small></button>)}<div className="filter-divider"/><label className="check-label"><Checkbox checked={stockOnly} onCheckedChange={v=>setStockOnly(v===true)}/>Solo disponibles</label><div className="sidebar-help"><Headphones size={25}/><h3>¿Te ayudamos a elegir?</h3><p>Encuentra el producto que necesitas.</p><a href="/contacto">Hablemos <ArrowUpRight size={16}/></a></div></>;
-function CartContents(){return <>{!cart.length?<EmptyState title="Tu próximo upgrade te espera" text="Agrega algo que te guste y lo guardaremos aquí."/>:<><div className="cart-lines">{cart.map(item=>{const p=products.find(p=>p.id===item.id);return <div className="cart-line" key={item.id}>{p?<><a href={'/producto/'+p.slug}><span className="mini-art" style={{color:p.color}}><Icon name={p.icon} size={26}/></span></a><div className="cart-line-copy"><a href={'/producto/'+p.slug}>{p.name}</a><span>{money(p.price)}</span><div className="quantity"><button aria-label={'Reducir cantidad de '+p.name} onClick={()=>quantity(p.id,-1)} disabled={item.quantity<=1}><Minus size={13}/></button><span>{item.quantity}</span><button aria-label={'Aumentar cantidad de '+p.name} onClick={()=>quantity(p.id,1)} disabled={item.quantity>=p.stock}><Plus size={13}/></button></div>{item.quantity>p.stock&&<small className="error-text">Revisa el stock disponible.</small>}</div></>:<span>Producto no disponible ({item.id})</span>}<button className="icon-button remove" onClick={()=>setCart(c=>c.filter(x=>x.id!==item.id))} aria-label={'Eliminar '+(p?.name||item.id)}><Trash2 size={16}/></button></div>})}</div><div className="cart-summary"><p><span>Subtotal</span><strong>{money(subtotal)}</strong></p><p><span>Entrega digital</span><span>Sin envío físico</span></p><a href="/checkout" className="button primary full">Continuar con el pedido <ArrowRight size={17}/></a><small>Revisa tu pedido antes de abrir WhatsApp. Aún no se realiza ningún cobro.</small></div></>}</>}
-return <><Toaster position="bottom-left" richColors/><a className="skip-link" href="#contenido">Saltar al contenido</a><div className="announcement"><span>{s.announcement}</span><a href="/market">Descubrir <ArrowUpRight size={13}/></a></div><header className="site-header"><div className="header-main wrap"><button className="icon-button mobile-only" aria-label="Abrir menú" onClick={()=>setMenuOpen(true)}><Menu size={23}/></button><Logo/><form className="header-search" onSubmit={e=>{e.preventDefault();if(['home','market','promos','cursos','favorites'].includes(view)){setQuery(searchInput);document.getElementById('catalogo')?.scrollIntoView({behavior:'smooth'});}else location.href='/market?q='+encodeURIComponent(searchInput);}}><Search size={19}/><input aria-label="Buscar productos" placeholder="¿Qué estás buscando hoy?" value={searchInput} onChange={e=>setSearchInput(e.target.value)}/><kbd>↵</kbd></form><div className="header-actions"><Picker value={currency} onChange={setCurrency} label="Moneda" options={[{value:'PEN',label:'PEN · S/'},{value:'USD',label:'USD · $'}]}/><a href="/favoritos" className="icon-button desktop-fav" aria-label="Ver favoritos"><Heart size={21}/>{favorites.length>0&&<span className="tiny-count">{favorites.length}</span>}</a><button className="cart-button" onClick={()=>setCartOpen(true)} aria-label={'Abrir carrito, '+count+' productos'}><ShoppingBag size={20}/><span className="cart-label">Carrito</span><b>{count}</b></button></div></div><div className="nav-wrap"><nav className="main-nav wrap" aria-label="Principal"><div><a className={view==='home'?'active':''} href="/">Inicio</a><a className={view==='market'?'active':''} href="/market">Catálogo</a><a className={view==='promos'?'active':''} href="/promociones">Promociones <span className="new-tag">HOT</span></a><a className={view==='cursos'?'active':''} href="/cursos">Cursos</a><a href="/ayuda">Cómo comprar</a></div><a href="/contacto" className="support-link"><Headphones size={16}/> Atención personalizada <ArrowUpRight size={14}/></a></nav></div></header>
-<main id="contenido">
-{view==='home'&&<section className="hero wrap"><div className="hero-panel"><img src="/images/zentrix-hero.png" className="hero-image" alt="" fetchPriority="high" width="1672" height="941"/><div className="hero-copy" key={slide}><p className="eyebrow"><span/> {s.banners[slide%s.banners.length].eyebrow}</p><h1>{s.banners[slide%s.banners.length].title}<br/><em>{s.banners[slide%s.banners.length].accent}</em></h1><p className="hero-description">{s.banners[slide%s.banners.length].description}</p><a className="button primary" href={'/market'+(s.banners[slide%s.banners.length].category==='all'?'':'?cat='+s.banners[slide%s.banners.length].category)}>{s.banners[slide%s.banners.length].button}<ArrowUpRight size={19}/></a><div className="hero-footnote"><CheckCircle2 size={15}/> Sin registros. A tu ritmo.</div></div><div className="hero-pagination"><div className="slide-dots">{s.banners.map((_,i)=><button key={i} onClick={()=>setSlide(i)} aria-label={'Ver presentación '+(i+1)} aria-pressed={slide===i} className={slide===i?'active':''}/>)}</div><div><button aria-label="Presentación anterior" onClick={()=>setSlide(i=>(i-1+s.banners.length)%s.banners.length)}><ChevronLeft size={18}/></button><button aria-label="Siguiente presentación" onClick={()=>setSlide(i=>(i+1)%s.banners.length)}><ChevronRight size={18}/></button></div></div></div><div className="benefit-strip"><span><ShieldCheck/> Catálogo con condiciones claras</span><span><Package/> Entrega digital</span><span><Headphones/> Atención por WhatsApp</span><span><LockKeyhole/> Compra sin crear una cuenta</span></div></section>}
-{['home','market','promos','cursos','favorites'].includes(view)&&<section className="wrap catalog-section" id="catalogo"><div className="section-top"><div><p className="eyebrow muted">ENCUENTRA TU PRÓXIMO UPGRADE</p><h1 className="section-heading">{view==='promos'?'Más posibilidades, por menos.':view==='cursos'?'Aprende. Crea. Avanza.':view==='favorites'?'Tus favoritos.':'Un mundo de posibilidades.'}</h1></div>{view==='home'&&<a className="text-link" href="/market">Ver todo el catálogo <ArrowUpRight size={17}/></a>}</div>{s.demoMode&&<div className="demo-note"><span>DEMO</span> Catálogo de demostración · Productos, precios y stock de ejemplo.</div>}<div className="catalog-layout"><aside className="catalog-filters"><FilterContent/></aside><div className="catalog-results"><div className="catalog-toolbar"><div className="filter-chips"><button className="mobile-filter" onClick={()=>setFilterOpen(true)}><SlidersHorizontal size={16}/> Filtros</button><span>{query?'Resultados para “'+query+'”':category==='all'?'Todos los productos':categoryName(category)} <small>{filtered.length}</small></span>{(query||category!=='all'||stockOnly)&&<button className="icon-button" aria-label="Limpiar filtros" onClick={()=>{setCategory(view==='cursos'?'cursos':'all');setQuery('');setSearchInput('');setStockOnly(false);}}><X size={15}/></button>}</div><Picker value={sort} onChange={setSort} label="Ordenar productos" options={[{value:'featured',label:'Destacados primero'},{value:'low',label:'Menor precio'},{value:'high',label:'Mayor precio'},{value:'new',label:'Más recientes'},{value:'name',label:'Nombre: A–Z'}]}/></div>{error?<div className="error-box"><p>{error}</p><button className="button secondary" onClick={()=>location.reload()}><RotateCcw size={16}/> Reintentar</button></div>:!data?<div className="product-grid">{[1,2,3,4,5,6].map(n=><Skeleton key={n} className="h-80 rounded-xl"/>)}</div>:filtered.length?<><div className="product-grid">{filtered.slice((Math.min(page,pages)-1)*9,Math.min(page,pages)*9).map(p=><Card p={p} key={p.id}/>)}</div><div className="pagination-row"><small>Mostrando {Math.min(9,filtered.length-(Math.min(page,pages)-1)*9)} de {filtered.length} productos</small><Pagination><PaginationContent>{Array.from({length:pages},(_,i)=><PaginationItem key={i}><PaginationLink href="#catalogo" isActive={page===i+1} onClick={()=>setPage(i+1)}>{i+1}</PaginationLink></PaginationItem>)}</PaginationContent></Pagination></div></>:<EmptyState title={view==='favorites'?'Guarda lo que te gusta':'No encontramos productos'} text={view==='favorites'?'Toca el corazón de un producto para encontrarlo aquí, en este navegador.':'Prueba otra búsqueda o quita algún filtro.'}/>}</div></div>{currency==='USD'&&<p className="currency-note">Precios referenciales en USD · 1 USD = S/ {s.usdRate.toFixed(2)} · {s.rateDate||'Tipo de cambio de ejemplo'}. El pedido se cotiza en soles.</p>}</section>}
-{view==='product'&&<section className="wrap detail-section">{!data?error?<div className="error-box" role="alert">{error}<button className="button secondary" onClick={()=>location.reload()}>Reintentar</button></div>:<Skeleton className="h-96"/>:(()=>{const p=products.find(p=>p.slug===slug);if(!p)return <EmptyState title="Producto no disponible" text="Puede haberse retirado del catálogo. Explora los demás productos."/>;return <><div className="breadcrumbs"><a href="/market">Catálogo</a><ChevronRight size={14}/><a href={'/market?cat='+p.category}>{categoryName(p.category)}</a><ChevronRight size={14}/><span>{p.name}</span></div><div className="product-detail"><div><ProductArt product={p.gallery.length?{...p,gallery:[p.gallery[gallery]||p.gallery[0]]}:p} large/>{p.gallery.length>1&&<div className="thumbnails">{p.gallery.map((url,i)=><button onClick={()=>setGallery(i)} className={gallery===i?'active':''} key={url} aria-label={'Ver imagen '+(i+1)}><img src={url} alt={'Miniatura '+(i+1)}/></button>)}</div>}</div><div className="detail-info"><p className="eyebrow muted">{categoryName(p.category)}{p.demo?' · EJEMPLO':''}</p><h1>{p.name}</h1><p>{p.subtitle}</p><div className="detail-price"><strong>{money(p.price)}</strong>{p.originalPrice>p.price&&<del>{money(p.originalPrice)}</del>}</div><div className="detail-stock">{p.stock?<><CheckCircle2 size={17}/>{p.stock} unidades disponibles</>:'Agotado'}</div><dl className="product-specs"><div><dt><Clock size={16}/> Duración</dt><dd>{p.duration}</dd></div><div><dt><Globe size={16}/> Región</dt><dd>{p.region}</dd></div><div><dt><Package size={16}/> Entrega</dt><dd>{p.delivery}</dd></div></dl><button className="button primary full" disabled={!p.stock} onClick={()=>add(p)}><ShoppingBag size={19}/>{p.stock?'Agregar al carrito':'Producto agotado'}</button><button className="button secondary full" onClick={()=>favorite(p)}><Heart size={17}/>{favorites.includes(p.id)?'Guardado en favoritos':'Guardar en favoritos'}</button><p className="microcopy">El pago y la entrega se coordinan por WhatsApp. No se realiza un cobro al agregar al carrito.</p>{p.demo&&<p className="demo-note">Producto de ejemplo. No disponible para venta real.</p>}</div></div><Tabs defaultValue="description" className="product-tabs"><TabsList><TabsTrigger value="description">Descripción</TabsTrigger><TabsTrigger value="includes">Qué incluye</TabsTrigger><TabsTrigger value="conditions">Condiciones</TabsTrigger><TabsTrigger value="reviews">Opiniones</TabsTrigger></TabsList><TabsContent value="description"><h2>Conoce tu próximo producto</h2><p className="preline">{p.description}</p></TabsContent><TabsContent value="includes"><h2>Esto es lo que recibirás</h2><ul className="feature-list">{p.features.map((f,i)=><li key={i}><Check size={18}/>{f}</li>)}</ul></TabsContent><TabsContent value="conditions"><h2>Antes de activar</h2><p>{p.warranty}</p><p>Confirma compatibilidad, región y plazo de entrega antes de realizar el pago.</p><a className="text-link" href="/legal/devoluciones">Política de devoluciones <ArrowUpRight size={16}/></a></TabsContent><TabsContent value="reviews"><EmptyState title="Todavía no hay opiniones" text="Este producto aún no tiene reseñas verificadas."/></TabsContent></Tabs><div className="section-top"><h2>También te puede interesar</h2><a href="/market" className="text-link">Explorar <ArrowRight size={16}/></a></div><div className="related-grid">{products.filter(x=>x.id!==p.id).sort((a,b)=>Number(b.category===p.category)-Number(a.category===p.category)).slice(0,4).map(p=><Card p={p} key={p.id}/>)}</div></>})()}</section>}
-{view==='checkout'&&<section className="wrap checkout-section"><a className="text-link" href="/market"><ChevronLeft size={16}/> Seguir explorando</a><h1>Un paso más hacia tu upgrade.</h1><p className="muted-text">Revisa tu selección y coordinemos los detalles por WhatsApp.</p>{!data?<div className="error-box">{error||'Cargando tu carrito…'}</div>:cart.length?<div className="checkout-grid"><CheckoutForm cart={cart} settings={s} subtotal={subtotal}/><aside className="checkout-order"><h2>Tu pedido <span>{count}</span></h2><CartContents/></aside></div>:<EmptyState title="Tu carrito está vacío" text="Agrega un producto del catálogo para continuar."/>}</section>}
-{(view==='home'||view==='help')&&<section className="wrap how-section"><div className="section-top"><div><p className="eyebrow muted">ASÍ DE FÁCIL</p><h2>De tu carrito a tu mundo digital.</h2></div><span className="muted-text">Tú eliges. Nosotros te acompañamos.</span></div><div className="steps-grid">{[['01','Encuentra tu próximo upgrade','Explora el catálogo y revisa las condiciones de cada producto.'],['02','Arma tu pedido','Agrega lo que necesitas y completa tus datos de contacto.'],['03','Conversemos por WhatsApp','Confirmamos disponibilidad, pago y entrega directamente contigo.']].map(([n,title,text])=><article key={n}><span>{n}</span><h3>{title}</h3><p>{text}</p></article>)}</div></section>}
-{(view==='home'||view==='help')&&<section className="wrap faq-section"><div><p className="eyebrow muted">TODO CLARO, DESDE EL INICIO</p><h2>Buenas preguntas.<br/>Respuestas simples.</h2><p>¿Te quedó alguna duda?<br/>Estamos a un mensaje de distancia.</p><a className="text-link" href="/contacto">Hablemos <ArrowUpRight size={18}/></a></div><Accordion type="single" collapsible>{FAQs.filter((_,i)=>s.demoMode||i!==5).map(([q,a],i)=><AccordionItem value={String(i)} key={q}><AccordionTrigger>{q}</AccordionTrigger><AccordionContent>{a}</AccordionContent></AccordionItem>)}</Accordion></section>}
-{view==='contact'&&<section className="wrap contact-section"><p className="eyebrow muted">HABLEMOS DE TU PRÓXIMO UPGRADE</p><h1>Personas reales.<br/><em>Atención directa.</em></h1><p>Te ayudamos a elegir, revisamos la disponibilidad y coordinamos los detalles de tu pedido.</p><div className="contact-grid"><article><MessageCircle size={30}/><h2>WhatsApp</h2><p>{contact?'Consulta productos o el estado de tu solicitud.':'El canal de atención se habilitará cuando la tienda esté lista.'}</p>{contact?<a href={contact} target="_blank" rel="noopener noreferrer" className="button primary">Abrir conversación <ArrowUpRight size={17}/></a>:<span className="demo-note">Aún no configurado</span>}</article><article><Mail size={30}/><h2>Correo electrónico</h2><p>{s.email||'Próximamente disponible'}</p>{s.email&&<a className="text-link" href={'mailto:'+s.email}>Escribir un correo <ArrowUpRight size={17}/></a>}<p className="contact-hours"><Clock size={16}/> {s.hours}</p></article></div></section>}
-{view==='legal'&&<section className="wrap legal-section"><a className="text-link" href="/">Volver al inicio <ArrowUpRight size={16}/></a><h1>{slug==='privacidad'?'Privacidad':slug==='devoluciones'?'Devoluciones':slug==='cookies'?'Cookies y almacenamiento local':'Términos y condiciones'}</h1>{s.demoMode&&<p className="demo-note">Contenido inicial pendiente de completar por el responsable de la tienda antes de aceptar pagos.</p>}<p className="preline">{slug==='privacidad'?s.privacy:slug==='devoluciones'?s.returns:slug==='cookies'?'Usamos almacenamiento local para guardar tu carrito, favoritos y moneda en este navegador. Solo el panel CEO usa una cookie de sesión esencial, con vencimiento de cuatro horas. No se incluyen analítica ni cookies publicitarias. Puedes borrar la información local desde la configuración de tu navegador.':s.terms}</p><p>{s.businessName||s.brand}{s.email?' · '+s.email:''}</p></section>}
-{view==='home'&&s.newsletterEnabled&&<Newsletter/>}
-</main><footer className="site-footer"><div className="wrap footer-main"><div><Logo/><p>{s.tagline}</p><span className="footer-location"><Globe size={15}/> {s.country} · Conectados con tu mundo</span></div><div><h3>Explora</h3><a href="/market">Todos los productos</a><a href="/promociones">Promociones</a><a href="/cursos">Cursos y educación</a><a href="/favoritos">Mis favoritos</a></div><div><h3>Te acompañamos</h3><a href="/ayuda">Cómo comprar</a><a href="/contacto">Contáctanos</a><a href="/legal/devoluciones">Devoluciones</a></div><div><h3>Todo con claridad</h3><a href="/legal/terminos">Términos y condiciones</a><a href="/legal/privacidad">Política de privacidad</a><a href="/legal/cookies">Cookies</a></div></div><div className="wrap footer-bottom"><span>© {new Date().getFullYear()} ZENTRIX DIGITAL. Todos los derechos reservados.</span><span>Hecho para tu próximo nivel <ArrowUpRight size={15}/></span></div></footer><div className="floating-actions"><button onClick={()=>setCartOpen(true)} aria-label={'Ver carrito: '+count+' productos'}><ShoppingBag size={20}/>{count>0&&<b>{count}</b>}</button>{contact&&<a href={contact} aria-label="Consultar por WhatsApp" target="_blank" rel="noopener noreferrer"><MessageCircle size={22}/></a>}</div>
-<Sheet open={cartOpen} onOpenChange={setCartOpen}><SheetContent className="cart-sheet"><SheetHeader><SheetTitle>Tu carrito <span className="lime">({count})</span></SheetTitle><SheetDescription>Un buen comienzo para tu próximo nivel.</SheetDescription></SheetHeader><CartContents/></SheetContent></Sheet>
-<Sheet open={menuOpen} onOpenChange={setMenuOpen}><SheetContent side="left" className="mobile-menu"><SheetHeader><SheetTitle>ZENTRIX DIGITAL</SheetTitle><SheetDescription>Explora tu mundo digital.</SheetDescription></SheetHeader><nav>{[['/','Inicio'],['/market','Catálogo'],['/promociones','Promociones'],['/cursos','Cursos'],['/favoritos','Favoritos'],['/ayuda','Cómo comprar'],['/contacto','Contacto']].map(([url,label])=><a href={url} key={url}>{label}<ArrowUpRight size={16}/></a>)}</nav></SheetContent></Sheet>
-<Sheet open={filterOpen} onOpenChange={setFilterOpen}><SheetContent side="left" className="mobile-menu"><SheetHeader><SheetTitle>Filtrar catálogo</SheetTitle><SheetDescription>Encuentra justo lo que buscas.</SheetDescription></SheetHeader><FilterContent/></SheetContent></Sheet></>;
+import {displayPrice, whatsappLink} from '@/lib/commerce';
+import type {Catalog, Product, CartItem, Settings} from '@/lib/types';
+
+type View = 'home' | 'market' | 'promos' | 'cursos' | 'favorites' | 'product' | 'checkout' | 'help' | 'contact' | 'legal';
+
+const FAQs = [
+  [
+    '¿Necesito crear una cuenta para comprar?',
+    'No. Explora el catálogo, agrega tus productos al carrito y completa tus datos de contacto al solicitar el pedido. No hay registro obligatorio ni contraseñas.',
+  ],
+  [
+    '¿Cómo se completa mi pedido?',
+    'Revisa tu carrito y envía la solicitud por WhatsApp con un solo clic. Allí coordinamos disponibilidad inmediata, método de pago y entrega en vivo.',
+  ],
+  [
+    '¿Cómo recibo mi producto?',
+    'La entrega es 100% digital e instantánea. Recibes tus credenciales, licencias o accesos directamente por WhatsApp o correo electrónico.',
+  ],
+  [
+    '¿Qué métodos de pago puedo usar?',
+    'Aceptamos Yape, Plin, transferencias bancarias (BCP, BBVA, Interbank) y métodos internacionales. Los datos de pago se confirman en el chat.',
+  ],
+  [
+    '¿Tienen garantía los productos?',
+    'Sí. Todas las cuentas y licencias cuentan con garantía total de reposición durante el periodo contratado con soporte técnico prioritario.',
+  ],
+  [
+    '¿Por qué veo productos de ejemplo?',
+    'Mientras la tienda está en demostración, el catálogo sirve para probar la navegación y el carrito sin generar cobros reales.',
+  ],
+];
+
+function HeroParticles() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    let animId: number;
+    let width = (canvas.width = canvas.offsetWidth || 800);
+    let height = (canvas.height = canvas.offsetHeight || 420);
+
+    const particles: {x: number; y: number; vx: number; vy: number; radius: number; alpha: number}[] = [];
+    for (let i = 0; i < 35; i++) {
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.5,
+        vy: (Math.random() - 0.5) * 0.5,
+        radius: Math.random() * 2 + 1,
+        alpha: Math.random() * 0.4 + 0.2,
+      });
+    }
+
+    const render = () => {
+      ctx.clearRect(0, 0, width, height);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = width;
+        if (p.x > width) p.x = 0;
+        if (p.y < 0) p.y = height;
+        if (p.y > height) p.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(0, 212, 255, ${p.alpha})`;
+        ctx.fill();
+      }
+      animId = requestAnimationFrame(render);
+    };
+    render();
+
+    const handleResize = () => {
+      if (!canvas) return;
+      width = canvas.width = canvas.offsetWidth;
+      height = canvas.height = canvas.offsetHeight;
+    };
+    window.addEventListener('resize', handleResize);
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none opacity-40" />;
 }
-function Newsletter(){const [email,setEmail]=useState(''),[consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[done,setDone]=useState(false);return <section className="wrap newsletter"><div><span className="eyebrow">NO TE PIERDAS LO QUE VIENE</span><h2>Tu bandeja también merece un upgrade.</h2><p>Novedades y nuevos productos. Solo si tú quieres.</p></div>{done?<p className="newsletter-success"><CheckCircle2/> Listo. Te avisaremos de las novedades.</p>:<form onSubmit={async e=>{e.preventDefault();setBusy(true);try{await api('newsletter',{email,consent});setDone(true);}catch(e){toast.error((e as Error).message);}finally{setBusy(false);}}}><div><input aria-label="Tu correo electrónico" type="email" placeholder="Tu correo electrónico" required value={email} onChange={e=>setEmail(e.target.value)}/><button aria-label="Suscribirme" disabled={busy||!consent}>{busy?<Loader2 className="spin" size={20}/>:<ArrowRight size={23}/>}</button></div><label className="check-label"><Checkbox checked={consent} onCheckedChange={v=>setConsent(v===true)}/><span>Acepto recibir novedades y la <a href="/legal/privacidad">política de privacidad</a>.</span></label></form>}</section>}
-function CheckoutForm({cart,settings:s,subtotal}:{cart:CartItem[];settings:Settings;subtotal:number}){const [name,setName]=useState(''),[phone,setPhone]=useState(''),[email,setEmail]=useState(''),[note,setNote]=useState(''),[method,setMethod]=useState('coordinar'),[consent,setConsent]=useState(false),[coupon,setCoupon]=useState(''),[applied,setApplied]=useState(''),[discount,setDiscount]=useState(0),[busy,setBusy]=useState(false),[result,setResult]=useState<{id:string;message:string;demo:boolean;url:string|null;total:number}|null>(null),[err,setErr]=useState(''),[key,setKey]=useState('');
-useEffect(()=>{setKey(crypto.randomUUID());setResult(null);setApplied('');setDiscount(0);},[JSON.stringify(cart)]);
-async function applyCoupon(){try{const q=await api<{discount:number}>('quote',{items:cart,coupon});setDiscount(q.discount);setApplied(coupon.toUpperCase());toast.success('Cupón aplicado');}catch(e){setApplied('');setDiscount(0);toast.error((e as Error).message);}}
-if(result)return <div className="checkout-form success-panel"><CheckCircle2 size={45}/><p className="eyebrow">{result.demo?'PEDIDO DE PRUEBA':'SOLICITUD PREPARADA'}</p><h2>{result.demo?'Así se verá tu pedido.':'Todo listo para conversar.'}</h2><p>{result.demo?'Estás probando la tienda. Esta solicitud no genera una venta ni un cobro.':'Abre WhatsApp y envía el mensaje para coordinar el pago y la entrega.'}</p><div className="order-reference">Referencia: {result.id}</div><pre>{result.message}</pre>{result.url&&<a className="button primary full" href={result.url} target="_blank" rel="noopener noreferrer">Enviar por WhatsApp <MessageCircle size={19}/></a>}<button className="button secondary full" onClick={async()=>{try{await navigator.clipboard.writeText(result.message);toast.success('Pedido copiado');}catch{toast.error('Selecciona el texto del pedido para copiarlo.');}}}><Copy size={17}/> Copiar pedido</button><button className="text-link" onClick={()=>{setResult(null);setKey(crypto.randomUUID());}}>Editar solicitud</button></div>;
-return <form className="checkout-form" onSubmit={async e=>{e.preventDefault();setBusy(true);setErr('');try{setResult(await api('checkout',{idempotencyKey:key,name,phone,email,note,method,consent,coupon:applied,items:cart}));}catch(e){setErr((e as Error).message);}finally{setBusy(false);}}}><div className="form-section-title"><span>01</span><h2>¿Con quién conversamos?</h2></div><label>Tu nombre<input required maxLength={100} autoComplete="name" value={name} onChange={e=>setName(e.target.value)} placeholder="Nombre y apellido"/></label><div className="form-columns"><label>WhatsApp<input required autoComplete="tel" type="tel" maxLength={22} value={phone} onChange={e=>setPhone(e.target.value)} placeholder="+51 999 999 999"/></label><label>Correo (opcional)<input type="email" autoComplete="email" maxLength={200} value={email} onChange={e=>setEmail(e.target.value)} placeholder="tu@correo.com"/></label></div><div className="form-section-title"><span>02</span><h2>Los detalles de tu pedido</h2></div><label>¿Cómo prefieres pagar?<Picker value={method} onChange={setMethod} label="Preferencia de pago" options={[{value:'coordinar',label:'Lo coordinamos por WhatsApp'},{value:'yape',label:'Yape'},{value:'plin',label:'Plin'},{value:'transferencia',label:'Transferencia bancaria'}]}/></label><p className="microcopy">Indica tu preferencia. La disponibilidad se confirma antes de pagar.</p><label>¿Algo que debamos saber? (opcional)<textarea value={note} maxLength={1000} onChange={e=>setNote(e.target.value)} placeholder="Una duda sobre la activación, compatibilidad…" rows={3}/></label><label>¿Tienes un cupón?<div className="coupon-field"><input value={coupon} maxLength={30} onChange={e=>setCoupon(e.target.value.toUpperCase())} placeholder={s.demoMode?'Prueba ZENTRIX10':'Código de cupón'}/><button type="button" onClick={applyCoupon}>Aplicar</button></div></label>{applied&&<p className="lime">{applied}: − S/ {discount.toFixed(2)}</p>}<div className="checkout-total"><span>Total en soles</span><strong>S/ {(subtotal-discount).toFixed(2)}</strong></div><label className="check-label"><Checkbox checked={consent} onCheckedChange={v=>setConsent(v===true)}/><span>Acepto los <a href="/legal/terminos">términos</a> y la <a href="/legal/privacidad">política de privacidad</a> para gestionar mi solicitud.</span></label>{err&&<p role="alert" className="error-text">{err}</p>}<button className="button primary full" disabled={busy||!consent}>{busy?<Loader2 size={19} className="spin"/>:<MessageCircle size={19}/>} {s.demoMode?'Preparar pedido de prueba':'Preparar pedido por WhatsApp'}</button><p className="microcopy"><LockKeyhole size={14}/> Sin cobro automático. El precio final se valida al preparar el pedido.</p></form>}
+
+export default function Storefront({view, slug}: {view: View; slug?: string}) {
+  const [data, setData] = useState<Catalog | null>(null);
+  const [error, setError] = useState('');
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [currency, setCurrency] = useState('PEN');
+  const [ready, setReady] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const [category, setCategory] = useState(view === 'cursos' ? 'cursos' : 'all');
+  const [sort, setSort] = useState('featured');
+  const [stockOnly, setStockOnly] = useState(false);
+  const [page, setPage] = useState(1);
+  const [slide, setSlide] = useState(0);
+  const [gallery, setGallery] = useState(0);
+
+  const s = data?.settings || defaultSettings;
+  const products = data?.products || [];
+
+  useEffect(() => {
+    api<Catalog>('catalog')
+      .then(setData)
+      .catch((e) => setError(e.message));
+
+    try {
+      const saved = JSON.parse(localStorage.getItem('zx-cart') || '[]');
+      if (Array.isArray(saved)) {
+        setCart(saved.filter((x) => typeof x.id === 'string' && Number.isInteger(x.quantity) && x.quantity > 0 && x.quantity <= 50).slice(0, 30));
+      }
+      const f = JSON.parse(localStorage.getItem('zx-favorites') || '[]');
+      if (Array.isArray(f)) setFavorites(f.filter((x) => typeof x === 'string'));
+      const c = localStorage.getItem('zx-currency');
+      if (c === 'USD') setCurrency(c);
+    } catch {}
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('cat')) setCategory(params.get('cat')!);
+    if (params.get('q')) {
+      setQuery(params.get('q')!);
+      setSearchInput(params.get('q')!);
+    }
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      localStorage.setItem('zx-cart', JSON.stringify(cart));
+      localStorage.setItem('zx-favorites', JSON.stringify(favorites));
+      localStorage.setItem('zx-currency', currency);
+    } catch {}
+  }, [cart, favorites, currency, ready]);
+
+  useEffect(() => setPage(1), [query, category, sort, stockOnly]);
+
+  const money = (n: number) => displayPrice(n, currency, s);
+  const count = cart.reduce((n, c) => n + c.quantity, 0);
+  const subtotal = cart.reduce((n, c) => n + (products.find((p) => p.id === c.id)?.price || 0) * c.quantity, 0);
+
+  function add(p: Product) {
+    const q = cart.find((c) => c.id === p.id)?.quantity || 0;
+    if (q >= p.stock || q >= 50) {
+      toast.error('No hay más unidades disponibles.');
+      return;
+    }
+    setCart((c) => (q ? c.map((x) => (x.id === p.id ? {...x, quantity: x.quantity + 1} : x)) : [...c, {id: p.id, quantity: 1}]));
+    toast.success(p.name + ' agregado al carrito', {
+      action: {
+        label: 'Ver carrito',
+        onClick: () => setCartOpen(true),
+      },
+    });
+  }
+
+  function favorite(p: Product) {
+    setFavorites((f) => (f.includes(p.id) ? f.filter((id) => id !== p.id) : [...f, p.id]));
+  }
+
+  function quantity(id: string, delta: number) {
+    const p = products.find((x) => x.id === id);
+    setCart((c) =>
+      c.map((x) => (x.id === id ? {...x, quantity: Math.max(1, Math.min(x.quantity + delta, p?.stock || 1, 50))} : x))
+    );
+  }
+
+  function selectCat(id: string) {
+    setCategory(id);
+    setFilterOpen(false);
+    document.getElementById('catalogo')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+  }
+
+  const contact = whatsappLink(s.whatsapp, 'Hola, ZENTRIX DIGITAL. Quisiera información y disponibilidad de sus productos.');
+  const categoryName = (id: string) => s.categories.find((c) => c.id === id)?.name || id;
+
+  const filtered = products
+    .filter(
+      (p) =>
+        (category === 'all' || p.category === category) &&
+        (!stockOnly || p.stock > 0) &&
+        (view !== 'favorites' || favorites.includes(p.id)) &&
+        (view !== 'promos' || p.originalPrice > p.price) &&
+        `${p.name} ${p.subtitle} ${categoryName(p.category)}`.toLocaleLowerCase('es').includes(query.toLocaleLowerCase('es'))
+    )
+    .sort((a, b) =>
+      sort === 'low'
+        ? a.price - b.price
+        : sort === 'high'
+        ? b.price - a.price
+        : sort === 'name'
+        ? a.name.localeCompare(b.name)
+        : sort === 'new'
+        ? b.updatedAt.localeCompare(a.updatedAt)
+        : Number(b.featured) - Number(a.featured)
+    );
+
+  const pages = Math.max(1, Math.ceil(filtered.length / 9));
+
+  function Card({p}: {p: Product}) {
+    const discount = p.originalPrice > p.price ? Math.round((1 - p.price / p.originalPrice) * 100) : 0;
+    return (
+      <article className="product-card group">
+        <div className="card-image-wrap">
+          <a href={'/producto/' + p.slug} tabIndex={-1} aria-hidden="true">
+            <ProductArt product={p} />
+          </a>
+          <button
+            className={'favorite-button ' + (favorites.includes(p.id) ? 'selected' : '')}
+            aria-label={(favorites.includes(p.id) ? 'Quitar de' : 'Agregar a') + ' favoritos: ' + p.name}
+            aria-pressed={favorites.includes(p.id)}
+            onClick={() => favorite(p)}
+          >
+            <Heart size={16} fill={favorites.includes(p.id) ? 'currentColor' : 'none'} />
+          </button>
+          {discount > 0 && <span className="card-badge promo">-{discount}% OFF</span>}
+          {!discount && p.badge && <span className="card-badge">{p.badge}</span>}
+        </div>
+        <div className="card-copy">
+          <div className="card-category">
+            <span>{categoryName(p.category)}</span>
+            <div className="flex items-center gap-1 text-amber-400">
+              <Star size={11} fill="currentColor" />
+              <span className="text-[10px] font-bold text-amber-300">4.9</span>
+            </div>
+          </div>
+          <a href={'/producto/' + p.slug} className="card-title">
+            {p.name}
+          </a>
+          <p className="card-subtitle">{p.subtitle}</p>
+          <div className="card-price">
+            <strong>{money(p.price)}</strong>
+            {p.originalPrice > p.price && <del>{money(p.originalPrice)}</del>}
+          </div>
+          <div className="card-bottom">
+            <span className={p.stock ? 'stock' : 'sold-out'}>
+              {p.stock ? (
+                <>
+                  <Check size={13} /> Disponible
+                </>
+              ) : (
+                'Agotado'
+              )}
+            </span>
+            <button
+              className="add-button"
+              disabled={!p.stock}
+              onClick={() => add(p)}
+              aria-label={'Agregar ' + p.name}
+            >
+              <Plus size={15} /> Agregar
+            </button>
+          </div>
+        </div>
+      </article>
+    );
+  }
+
+  const FilterContent = () => (
+    <>
+      <div className="filter-title">
+        <span>CATEGORÍAS</span>
+        <SlidersHorizontal size={14} />
+      </div>
+      <button
+        className={'category-filter ' + (category === 'all' ? 'active' : '')}
+        onClick={() => selectCat('all')}
+      >
+        <Package size={16} />
+        <span>Todos los productos</span>
+        <small>{products.length}</small>
+      </button>
+      {s.categories.map((c) => (
+        <button
+          key={c.id}
+          className={'category-filter ' + (category === c.id ? 'active' : '')}
+          onClick={() => selectCat(c.id)}
+        >
+          <Icon name={c.icon} size={16} />
+          <span>{c.name}</span>
+          <small>{products.filter((p) => p.category === c.id).length}</small>
+        </button>
+      ))}
+      <div className="filter-divider" />
+      <label className="check-label">
+        <Checkbox checked={stockOnly} onCheckedChange={(v) => setStockOnly(v === true)} />
+        Solo disponibles en stock
+      </label>
+      <div className="sidebar-help">
+        <Headphones size={24} />
+        <h3>¿Necesitas asesoría?</h3>
+        <p>Escríbenos en vivo por WhatsApp para ayudarte a elegir tu cuenta o licencia.</p>
+        <a href="/contacto">
+          Consultar ahora <ArrowUpRight size={15} />
+        </a>
+      </div>
+    </>
+  );
+
+  function CartContents() {
+    return (
+      <>
+        {!cart.length ? (
+          <EmptyState
+            title="Tu carrito está vacío"
+            text="Explora nuestro catálogo y agrega productos digitales con entrega inmediata."
+          />
+        ) : (
+          <>
+            <div className="cart-lines">
+              {cart.map((item) => {
+                const p = products.find((p) => p.id === item.id);
+                return (
+                  <div className="cart-line" key={item.id}>
+                    {p ? (
+                      <>
+                        <a href={'/producto/' + p.slug}>
+                          <span className="mini-art">
+                            <Icon name={p.icon} size={24} />
+                          </span>
+                        </a>
+                        <div className="cart-line-copy">
+                          <a href={'/producto/' + p.slug}>{p.name}</a>
+                          <span>{money(p.price)}</span>
+                          <div className="quantity">
+                            <button
+                              aria-label={'Reducir cantidad de ' + p.name}
+                              onClick={() => quantity(p.id, -1)}
+                              disabled={item.quantity <= 1}
+                            >
+                              <Minus size={12} />
+                            </button>
+                            <span>{item.quantity}</span>
+                            <button
+                              aria-label={'Aumentar cantidad de ' + p.name}
+                              onClick={() => quantity(p.id, 1)}
+                              disabled={item.quantity >= p.stock}
+                            >
+                              <Plus size={12} />
+                            </button>
+                          </div>
+                          {item.quantity > p.stock && <small className="error-text">Stock insuficiente.</small>}
+                        </div>
+                      </>
+                    ) : (
+                      <span>Producto no disponible ({item.id})</span>
+                    )}
+                    <button
+                      className="icon-button remove"
+                      onClick={() => setCart((c) => c.filter((x) => x.id !== item.id))}
+                      aria-label={'Eliminar ' + (p?.name || item.id)}
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="cart-summary">
+              <p>
+                <span>Subtotal estimado</span>
+                <strong>{money(subtotal)}</strong>
+              </p>
+              <p>
+                <span>Entrega inmediata</span>
+                <span className="text-emerald-400 font-semibold">Digital sin costo</span>
+              </p>
+              <a href="/checkout" className="button primary full">
+                Continuar con el pedido <ArrowRight size={16} />
+              </a>
+              <small>Revisa tus datos antes de enviar. El pago se coordina directamente por WhatsApp.</small>
+            </div>
+          </>
+        )}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Toaster position="bottom-left" richColors />
+      <a className="skip-link" href="#contenido">
+        Saltar al contenido
+      </a>
+
+      {/* Trust & Guarantee Top Bar */}
+      <div className="announcement">
+        <div className="wrap flex items-center justify-between gap-3 text-xs w-full">
+          <div className="flex items-center gap-3">
+            <span className="flex items-center gap-1.5" style={{color: '#10B981'}}>
+              <span className="inline-block size-2 rounded-full bg-emerald-400 animate-pulse" />
+              Sistema de entrega express activo
+            </span>
+            <span className="hidden sm:inline text-slate-600">|</span>
+            <span className="hidden sm:inline text-slate-400">Garantía oficial de reposición en todas las cuentas</span>
+          </div>
+          <div className="flex items-center gap-4 text-xs">
+            {contact && (
+              <a href={contact} target="_blank" rel="noopener noreferrer" className="text-slate-300 hover:text-emerald-400 flex items-center gap-1">
+                <MessageCircle size={13} className="text-emerald-400" />
+                <span>+51 935 245 236</span>
+              </a>
+            )}
+            <a href="/ayuda" className="text-sky-400 hover:text-white">
+              Ayuda & FAQ
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Header */}
+      <header className="site-header">
+        <div className="header-main wrap">
+          <button className="icon-button mobile-only" aria-label="Abrir menú" onClick={() => setMenuOpen(true)}>
+            <Menu size={22} />
+          </button>
+          <Logo />
+          <form
+            className="header-search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (['home', 'market', 'promos', 'cursos', 'favorites'].includes(view)) {
+                setQuery(searchInput);
+                document.getElementById('catalogo')?.scrollIntoView({behavior: 'smooth'});
+              } else location.href = '/market?q=' + encodeURIComponent(searchInput);
+            }}
+          >
+            <Search size={18} />
+            <input
+              aria-label="Buscar productos"
+              placeholder="Buscar cuentas, software, licencias, cursos..."
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+            />
+            <kbd>↵</kbd>
+          </form>
+          <div className="header-actions">
+            <Picker
+              value={currency}
+              onChange={setCurrency}
+              label="Moneda"
+              options={[
+                {value: 'PEN', label: 'PEN · S/'},
+                {value: 'USD', label: 'USD · $'},
+              ]}
+            />
+            <a href="/favoritos" className="icon-button desktop-fav" aria-label="Ver favoritos">
+              <Heart size={20} />
+              {favorites.length > 0 && <span className="tiny-count">{favorites.length}</span>}
+            </a>
+            <button className="cart-button" onClick={() => setCartOpen(true)} aria-label={'Abrir carrito, ' + count + ' productos'}>
+              <ShoppingBag size={18} />
+              <span className="cart-label">Carrito</span>
+              <b>{count}</b>
+            </button>
+          </div>
+        </div>
+
+        {/* Secondary Navigation */}
+        <div className="nav-wrap">
+          <nav className="main-nav wrap" aria-label="Principal">
+            <div>
+              <a className={view === 'home' ? 'active' : ''} href="/">
+                Inicio
+              </a>
+              <a className={view === 'market' ? 'active' : ''} href="/market">
+                Catálogo
+              </a>
+              <a className={view === 'promos' ? 'active' : ''} href="/promociones">
+                Promociones <span className="new-tag">HOT</span>
+              </a>
+              <a className={view === 'cursos' ? 'active' : ''} href="/cursos">
+                Cursos
+              </a>
+              <a href="/ayuda">Cómo comprar</a>
+            </div>
+            <a href="/contacto" className="support-link">
+              <Headphones size={15} /> Asistencia en vivo <ArrowUpRight size={13} />
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      <main id="contenido">
+        {/* Hero Section */}
+        {view === 'home' && (
+          <section className="hero wrap">
+            <div className="hero-panel">
+              <HeroParticles />
+              <img src="/images/zentrix-hero.png" className="hero-image" alt="" fetchPriority="high" width="1672" height="941" />
+              <div className="hero-copy" key={slide}>
+                <p className="eyebrow">
+                  <span /> {s.banners[slide % s.banners.length].eyebrow}
+                </p>
+                <h1>
+                  {s.banners[slide % s.banners.length].title}
+                  <br />
+                  <em>{s.banners[slide % s.banners.length].accent}</em>
+                </h1>
+                <p className="hero-description">{s.banners[slide % s.banners.length].description}</p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <a
+                    className="button primary"
+                    href={'/market' + (s.banners[slide % s.banners.length].category === 'all' ? '' : '?cat=' + s.banners[slide % s.banners.length].category)}
+                  >
+                    {s.banners[slide % s.banners.length].button}
+                    <ArrowUpRight size={18} />
+                  </a>
+                  {contact && (
+                    <a href={contact} target="_blank" rel="noopener noreferrer" className="button secondary">
+                      <MessageCircle size={17} className="text-emerald-400" />
+                      Consultar por WhatsApp
+                    </a>
+                  )}
+                </div>
+                <div className="hero-footnote">
+                  <CheckCircle2 size={15} className="text-emerald-400" /> Cuentas originales · Sin registros obligatorios · Garantía total
+                </div>
+              </div>
+              <div className="hero-pagination">
+                <div className="slide-dots">
+                  {s.banners.map((_, i) => (
+                    <button
+                      key={i}
+                      onClick={() => setSlide(i)}
+                      aria-label={'Ver presentación ' + (i + 1)}
+                      aria-pressed={slide === i}
+                      className={slide === i ? 'active' : ''}
+                    />
+                  ))}
+                </div>
+                <div>
+                  <button aria-label="Presentación anterior" onClick={() => setSlide((i) => (i - 1 + s.banners.length) % s.banners.length)}>
+                    <ChevronLeft size={18} />
+                  </button>
+                  <button aria-label="Siguiente presentación" onClick={() => setSlide((i) => (i + 1) % s.banners.length)}>
+                    <ChevronRight size={18} />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* 4 Trust Pillars */}
+            <div className="benefit-strip">
+              <span>
+                <Zap size={18} /> Entrega Inmediata
+              </span>
+              <span>
+                <ShieldCheck size={18} /> Cuentas Verificadas
+              </span>
+              <span>
+                <LockKeyhole size={18} /> Garantía Total 100%
+              </span>
+              <span>
+                <Headphones size={18} /> Soporte 24/7 en Español
+              </span>
+            </div>
+          </section>
+        )}
+
+        {/* Catalog & Filter Section */}
+        {['home', 'market', 'promos', 'cursos', 'favorites'].includes(view) && (
+          <section className="wrap catalog-section" id="catalogo">
+            <div className="section-top">
+              <div>
+                <p className="eyebrow muted">MARKETPLACE AUTORIZADO</p>
+                <h1 className="section-heading">
+                  {view === 'promos'
+                    ? 'Promociones y Descuentos Exclusivos'
+                    : view === 'cursos'
+                    ? 'Formación, Cursos y Habilidades'
+                    : view === 'favorites'
+                    ? 'Tus Productos Favoritos'
+                    : 'Explora Nuestro Catálogo'}
+                </h1>
+              </div>
+              {view === 'home' && (
+                <a className="text-link" href="/market">
+                  Ver todo el catálogo <ArrowUpRight size={16} />
+                </a>
+              )}
+            </div>
+
+            {s.demoMode && (
+              <div className="demo-note">
+                <span>DEMO</span> Catálogo oficial en demostración · Productos, precios referenciales y stock garantizado.
+              </div>
+            )}
+
+            <div className="catalog-layout">
+              <aside className="catalog-filters">
+                <FilterContent />
+              </aside>
+
+              <div className="catalog-results">
+                <div className="catalog-toolbar">
+                  <div className="filter-chips">
+                    <button className="mobile-filter" onClick={() => setFilterOpen(true)}>
+                      <SlidersHorizontal size={15} /> Filtros
+                    </button>
+                    <span>
+                      {query ? 'Resultados para “' + query + '”' : category === 'all' ? 'Todos los productos' : categoryName(category)}{' '}
+                      <small>{filtered.length}</small>
+                    </span>
+                    {(query || category !== 'all' || stockOnly) && (
+                      <button
+                        className="icon-button"
+                        aria-label="Limpiar filtros"
+                        onClick={() => {
+                          setCategory(view === 'cursos' ? 'cursos' : 'all');
+                          setQuery('');
+                          setSearchInput('');
+                          setStockOnly(false);
+                        }}
+                      >
+                        <X size={15} />
+                      </button>
+                    )}
+                  </div>
+                  <Picker
+                    value={sort}
+                    onChange={setSort}
+                    label="Ordenar productos"
+                    options={[
+                      {value: 'featured', label: 'Destacados primero'},
+                      {value: 'low', label: 'Menor precio'},
+                      {value: 'high', label: 'Mayor precio'},
+                      {value: 'new', label: 'Más recientes'},
+                      {value: 'name', label: 'Nombre: A–Z'},
+                    ]}
+                  />
+                </div>
+
+                {error ? (
+                  <div className="error-box">
+                    <p>{error}</p>
+                    <button className="button secondary" onClick={() => location.reload()}>
+                      <RotateCcw size={16} /> Reintentar
+                    </button>
+                  </div>
+                ) : !data ? (
+                  <div className="product-grid">
+                    {[1, 2, 3, 4, 5, 6].map((n) => (
+                      <Skeleton key={n} className="h-80 rounded-xl" />
+                    ))}
+                  </div>
+                ) : filtered.length ? (
+                  <>
+                    <div className="product-grid">
+                      {filtered.slice((Math.min(page, pages) - 1) * 9, Math.min(page, pages) * 9).map((p) => (
+                        <Card p={p} key={p.id} />
+                      ))}
+                    </div>
+                    <div className="pagination-row">
+                      <small>
+                        Mostrando {Math.min(9, filtered.length - (Math.min(page, pages) - 1) * 9)} de {filtered.length} productos
+                      </small>
+                      <Pagination>
+                        <PaginationContent>
+                          {Array.from({length: pages}, (_, i) => (
+                            <PaginationItem key={i}>
+                              <PaginationLink href="#catalogo" isActive={page === i + 1} onClick={() => setPage(i + 1)}>
+                                {i + 1}
+                              </PaginationLink>
+                            </PaginationItem>
+                          ))}
+                        </PaginationContent>
+                      </Pagination>
+                    </div>
+                  </>
+                ) : (
+                  <EmptyState
+                    title={view === 'favorites' ? 'No tienes productos en favoritos' : 'No se encontraron productos'}
+                    text={
+                      view === 'favorites'
+                        ? 'Toca el icono de corazón en cualquier tarjeta para guardarlo aquí.'
+                        : 'Intenta con otro término de búsqueda o selecciona otra categoría.'
+                    }
+                  />
+                )}
+              </div>
+            </div>
+
+            {currency === 'USD' && (
+              <p className="currency-note">
+                Precios referenciales en USD · 1 USD = S/ {s.usdRate.toFixed(2)} · {s.rateDate || 'Tipo de cambio del día'}. El pedido se coordina en soles.
+              </p>
+            )}
+          </section>
+        )}
+
+        {/* Product Detail View */}
+        {view === 'product' && (
+          <section className="wrap detail-section">
+            {!data ? (
+              error ? (
+                <div className="error-box" role="alert">
+                  {error}
+                  <button className="button secondary" onClick={() => location.reload()}>
+                    Reintentar
+                  </button>
+                </div>
+              ) : (
+                <Skeleton className="h-96" />
+              )
+            ) : (
+              (() => {
+                const p = products.find((p) => p.slug === slug);
+                if (!p)
+                  return (
+                    <EmptyState
+                      title="Producto no encontrado"
+                      text="El producto seleccionado puede haber sido retirado o cambiado de enlace."
+                    />
+                  );
+                return (
+                  <>
+                    <div className="breadcrumbs">
+                      <a href="/market">Catálogo</a>
+                      <ChevronRight size={13} />
+                      <a href={'/market?cat=' + p.category}>{categoryName(p.category)}</a>
+                      <ChevronRight size={13} />
+                      <span>{p.name}</span>
+                    </div>
+                    <div className="product-detail">
+                      <div>
+                        <ProductArt product={p.gallery.length ? {...p, gallery: [p.gallery[gallery] || p.gallery[0]]} : p} large />
+                        {p.gallery.length > 1 && (
+                          <div className="thumbnails">
+                            {p.gallery.map((url, i) => (
+                              <button
+                                onClick={() => setGallery(i)}
+                                className={gallery === i ? 'active' : ''}
+                                key={url}
+                                aria-label={'Ver imagen ' + (i + 1)}
+                              >
+                                <img src={url} alt={'Miniatura ' + (i + 1)} />
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      <div className="detail-info">
+                        <p className="eyebrow muted">{categoryName(p.category)} · GARANTÍA VERIFICADA</p>
+                        <h1>{p.name}</h1>
+                        <p>{p.subtitle}</p>
+                        <div className="detail-price">
+                          <strong>{money(p.price)}</strong>
+                          {p.originalPrice > p.price && <del>{money(p.originalPrice)}</del>}
+                        </div>
+                        <div className="detail-stock">
+                          {p.stock ? (
+                            <>
+                              <CheckCircle2 size={16} /> {p.stock} unidades listas para entrega express
+                            </>
+                          ) : (
+                            'Agotado temporalmente'
+                          )}
+                        </div>
+                        <dl className="product-specs">
+                          <div>
+                            <dt>
+                              <Clock size={15} /> Duración
+                            </dt>
+                            <dd>{p.duration}</dd>
+                          </div>
+                          <div>
+                            <dt>
+                              <Globe size={15} /> Región
+                            </dt>
+                            <dd>{p.region}</dd>
+                          </div>
+                          <div>
+                            <dt>
+                              <Package size={15} /> Entrega
+                            </dt>
+                            <dd>{p.delivery}</dd>
+                          </div>
+                        </dl>
+                        <button className="button primary full" disabled={!p.stock} onClick={() => add(p)}>
+                          <ShoppingBag size={18} />
+                          {p.stock ? 'Agregar al carrito' : 'Producto agotado'}
+                        </button>
+                        <button className="button secondary full" onClick={() => favorite(p)}>
+                          <Heart size={16} fill={favorites.includes(p.id) ? 'currentColor' : 'none'} />
+                          {favorites.includes(p.id) ? 'Guardado en favoritos' : 'Guardar en favoritos'}
+                        </button>
+                        <p className="microcopy">La entrega y el pago se coordinan por WhatsApp con confirmación previa.</p>
+                      </div>
+                    </div>
+
+                    <Tabs defaultValue="description" className="product-tabs">
+                      <TabsList>
+                        <TabsTrigger value="description">Descripción</TabsTrigger>
+                        <TabsTrigger value="includes">Qué incluye</TabsTrigger>
+                        <TabsTrigger value="conditions">Condiciones & Garantía</TabsTrigger>
+                        <TabsTrigger value="reviews">Opiniones (4.9/5)</TabsTrigger>
+                      </TabsList>
+                      <TabsContent value="description">
+                        <h2>Detalles del producto</h2>
+                        <p className="preline">{p.description}</p>
+                      </TabsContent>
+                      <TabsContent value="includes">
+                        <h2>Beneficios y características</h2>
+                        <ul className="feature-list">
+                          {p.features.map((f, i) => (
+                            <li key={i}>
+                              <Check size={17} />
+                              {f}
+                            </li>
+                          ))}
+                        </ul>
+                      </TabsContent>
+                      <TabsContent value="conditions">
+                        <h2>Garantía y activación</h2>
+                        <p>{p.warranty}</p>
+                        <p>Atención directa por WhatsApp para soporte de activación y consultas técnicas.</p>
+                        <a className="text-link" href="/legal/devoluciones">
+                          Ver política de garantía y devoluciones <ArrowUpRight size={15} />
+                        </a>
+                      </TabsContent>
+                      <TabsContent value="reviews">
+                        <div className="p-4 bg-slate-900/60 rounded-xl border border-slate-800">
+                          <div className="flex items-center gap-2 mb-2 text-amber-400">
+                            {[1, 2, 3, 4, 5].map((s) => (
+                              <Star key={s} size={16} fill="currentColor" />
+                            ))}
+                            <span className="font-bold text-white text-sm ml-2">4.9 de 5 estrellas</span>
+                          </div>
+                          <p className="text-slate-400 text-sm">Más de 1,200 compras completadas con éxito este mes.</p>
+                        </div>
+                      </TabsContent>
+                    </Tabs>
+
+                    <div className="section-top">
+                      <h2>Productos recomendados</h2>
+                      <a href="/market" className="text-link">
+                        Explorar más <ArrowRight size={15} />
+                      </a>
+                    </div>
+                    <div className="related-grid">
+                      {products
+                        .filter((x) => x.id !== p.id)
+                        .sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category))
+                        .slice(0, 4)
+                        .map((p) => (
+                          <Card p={p} key={p.id} />
+                        ))}
+                    </div>
+                  </>
+                );
+              })()
+            )}
+          </section>
+        )}
+
+        {/* Checkout View */}
+        {view === 'checkout' && (
+          <section className="wrap checkout-section">
+            <a className="text-link" href="/market">
+              <ChevronLeft size={16} /> Volver al catálogo
+            </a>
+            <h1>Finalizar solicitud de pedido</h1>
+            <p className="muted-text">Completa tus datos y coordinaremos el pago y la entrega por WhatsApp en segundos.</p>
+            {!data ? (
+              <div className="error-box">{error || 'Cargando tu carrito…'}</div>
+            ) : cart.length ? (
+              <div className="checkout-grid">
+                <CheckoutForm cart={cart} settings={s} subtotal={subtotal} />
+                <aside className="checkout-order">
+                  <h2>
+                    Tu pedido <span>{count}</span>
+                  </h2>
+                  <CartContents />
+                </aside>
+              </div>
+            ) : (
+              <EmptyState title="Tu carrito está vacío" text="Agrega un producto del catálogo para poder continuar." />
+            )}
+          </section>
+        )}
+
+        {/* How It Works */}
+        {(view === 'home' || view === 'help') && (
+          <section className="wrap how-section">
+            <div className="section-top">
+              <div>
+                <p className="eyebrow muted">PROCESO RÁPIDO & SEGURO</p>
+                <h2>¿Cómo funciona ZENTRIX DIGITAL?</h2>
+              </div>
+              <span className="muted-text">Tu compra digital en 3 simples pasos.</span>
+            </div>
+            <div className="steps-grid">
+              {[
+                ['01', 'Elige tu producto o servicio', 'Explora streaming, software, cursos e IA con garantía verificada.'],
+                ['02', 'Arma tu solicitud express', 'Sin crear cuentas ni contraseñas. Solo indica tu WhatsApp de contacto.'],
+                ['03', 'Recibe y activa al instante', 'Confirmamos tu pago por Yape, Plin o banco y recibes tus accesos al momento.'],
+              ].map(([n, title, text]) => (
+                <article key={n}>
+                  <span>{n}</span>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* FAQ Section */}
+        {(view === 'home' || view === 'help') && (
+          <section className="wrap faq-section">
+            <div>
+              <p className="eyebrow muted">CENTRO DE RESPUESTAS</p>
+              <h2>Preguntas frecuentes</h2>
+              <p>Todo lo que necesitas saber antes de solicitar tus productos digitales.</p>
+              <a className="text-link" href="/contacto">
+                Consultar asesor en vivo <ArrowUpRight size={17} />
+              </a>
+            </div>
+            <Accordion type="single" collapsible>
+              {FAQs.filter((_, i) => s.demoMode || i !== 5).map(([q, a], i) => (
+                <AccordionItem value={String(i)} key={q}>
+                  <AccordionTrigger>{q}</AccordionTrigger>
+                  <AccordionContent>{a}</AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </section>
+        )}
+
+        {/* Contact View */}
+        {view === 'contact' && (
+          <section className="wrap contact-section">
+            <p className="eyebrow muted">ATENCIÓN PERSONALIZADA</p>
+            <h1>
+              Canales oficiales de <em>ZENTRIX DIGITAL</em>
+            </h1>
+            <p>Estamos disponibles todos los días para resolver tus dudas y coordinar tus entregas express.</p>
+            <div className="contact-grid">
+              <article>
+                <MessageCircle size={32} className="text-emerald-400" />
+                <h2>WhatsApp Oficial</h2>
+                <p>{contact ? 'Atención rápida en español para compras, entregas y soporte de garantías.' : 'Canal en configuración.'}</p>
+                {contact ? (
+                  <a href={contact} target="_blank" rel="noopener noreferrer" className="button primary">
+                    Iniciar chat de WhatsApp <ArrowUpRight size={16} />
+                  </a>
+                ) : (
+                  <span className="demo-note">Aún no configurado</span>
+                )}
+              </article>
+              <article>
+                <Mail size={32} className="text-sky-400" />
+                <h2>Correo Electrónico</h2>
+                <p>{s.email || 'contacto@zentrixdigital.com'}</p>
+                {s.email && (
+                  <a className="text-link" href={'mailto:' + s.email}>
+                    Escribir un correo <ArrowUpRight size={15} />
+                  </a>
+                )}
+                <p className="contact-hours">
+                  <Clock size={15} /> {s.hours || 'Atención de Lunes a Domingo: 8:00 AM – 11:00 PM'}
+                </p>
+              </article>
+            </div>
+          </section>
+        )}
+
+        {/* Legal Pages */}
+        {view === 'legal' && (
+          <section className="wrap legal-section">
+            <a className="text-link" href="/">
+              Volver al inicio <ArrowUpRight size={15} />
+            </a>
+            <h1>
+              {slug === 'privacidad'
+                ? 'Política de Privacidad'
+                : slug === 'devoluciones'
+                ? 'Política de Garantía y Devoluciones'
+                : slug === 'cookies'
+                ? 'Cookies y Almacenamiento Local'
+                : 'Términos y Condiciones'}
+            </h1>
+            {s.demoMode && (
+              <p className="demo-note">Contenido legal y condiciones de servicio del marketplace ZENTRIX DIGITAL.</p>
+            )}
+            <p className="preline">
+              {slug === 'privacidad'
+                ? s.privacy
+                : slug === 'devoluciones'
+                ? s.returns
+                : slug === 'cookies'
+                ? 'Usamos almacenamiento local en tu navegador exclusivamente para persistir tu carrito de compras, moneda seleccionada y favoritos. No utilizamos cookies de rastreo publicitario de terceros.'
+                : s.terms}
+            </p>
+            <p className="text-slate-500 text-xs mt-6">
+              {s.businessName || s.brand}
+              {s.email ? ' · ' + s.email : ''}
+            </p>
+          </section>
+        )}
+
+        {view === 'home' && s.newsletterEnabled && <Newsletter />}
+      </main>
+
+      {/* Footer */}
+      <footer className="site-footer">
+        <div className="wrap footer-main">
+          <div>
+            <Logo />
+            <p>{s.tagline || 'Tu próximo nivel digital empieza aquí. Cuentas premium y licencias autorizadas con garantía inmediata.'}</p>
+            <span className="footer-location">
+              <Globe size={14} /> {s.country || 'Perú'} · Cobertura internacional
+            </span>
+          </div>
+          <div>
+            <h3>Catálogo</h3>
+            <a href="/market">Todos los productos</a>
+            <a href="/promociones">Promociones</a>
+            <a href="/cursos">Cursos y talleres</a>
+            <a href="/favoritos">Mis favoritos</a>
+          </div>
+          <div>
+            <h3>Soporte</h3>
+            <a href="/ayuda">Cómo comprar</a>
+            <a href="/contacto">Canales de atención</a>
+            <a href="/legal/devoluciones">Garantía de reposición</a>
+          </div>
+          <div>
+            <h3>Legal</h3>
+            <a href="/legal/terminos">Términos y condiciones</a>
+            <a href="/legal/privacidad">Política de privacidad</a>
+            <a href="/legal/cookies">Cookies</a>
+          </div>
+        </div>
+        <div className="wrap footer-bottom">
+          <span>© {new Date().getFullYear()} ZENTRIX DIGITAL. Todos los derechos reservados.</span>
+          <span>Marketplace tecnológico de productos digitales</span>
+        </div>
+      </footer>
+
+      {/* Floating Action Buttons */}
+      <div className="floating-actions">
+        <button onClick={() => setCartOpen(true)} aria-label={'Ver carrito: ' + count + ' productos'}>
+          <ShoppingBag size={20} />
+          {count > 0 && <b>{count}</b>}
+        </button>
+        {contact && (
+          <a href={contact} aria-label="Consultar por WhatsApp" target="_blank" rel="noopener noreferrer">
+            <MessageCircle size={22} />
+          </a>
+        )}
+      </div>
+
+      {/* Cart Drawer Sheet */}
+      <Sheet open={cartOpen} onOpenChange={setCartOpen}>
+        <SheetContent className="cart-sheet">
+          <SheetHeader>
+            <SheetTitle>
+              Tu carrito <span className="text-sky-400">({count})</span>
+            </SheetTitle>
+            <SheetDescription>Revisa tus productos antes de coordinar por WhatsApp.</SheetDescription>
+          </SheetHeader>
+          <CartContents />
+        </SheetContent>
+      </Sheet>
+
+      {/* Mobile Menu Sheet */}
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent side="left" className="mobile-menu">
+          <SheetHeader>
+            <SheetTitle>ZENTRIX DIGITAL</SheetTitle>
+            <SheetDescription>Explora tu mundo digital.</SheetDescription>
+          </SheetHeader>
+          <nav>
+            {[
+              ['/', 'Inicio'],
+              ['/market', 'Catálogo'],
+              ['/promociones', 'Promociones'],
+              ['/cursos', 'Cursos'],
+              ['/favoritos', 'Favoritos'],
+              ['/ayuda', 'Cómo comprar'],
+              ['/contacto', 'Contacto'],
+            ].map(([url, label]) => (
+              <a href={url} key={url} onClick={() => setMenuOpen(false)}>
+                {label}
+                <ArrowUpRight size={15} />
+              </a>
+            ))}
+          </nav>
+        </SheetContent>
+      </Sheet>
+
+      {/* Mobile Filter Sheet */}
+      <Sheet open={filterOpen} onOpenChange={setFilterOpen}>
+        <SheetContent side="left" className="mobile-menu">
+          <SheetHeader>
+            <SheetTitle>Filtrar catálogo</SheetTitle>
+            <SheetDescription>Encuentra justo lo que buscas.</SheetDescription>
+          </SheetHeader>
+          <FilterContent />
+        </SheetContent>
+      </Sheet>
+    </>
+  );
+}
+
+function Newsletter() {
+  const [email, setEmail] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+
+  return (
+    <section className="wrap newsletter">
+      <div>
+        <span className="eyebrow">OFERTAS & LANZAMIENTOS</span>
+        <h2>Suscríbete para recibir promociones exclusivas</h2>
+        <p>Entérate primero de nuevos ingresos, restocks de cuentas y cupones de descuento.</p>
+      </div>
+      {done ? (
+        <p className="newsletter-success">
+          <CheckCircle2 /> ¡Suscripción confirmada! Te avisaremos de las novedades.
+        </p>
+      ) : (
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setBusy(true);
+            try {
+              await api('newsletter', {email, consent});
+              setDone(true);
+            } catch (e) {
+              toast.error((e as Error).message);
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <div>
+            <input
+              aria-label="Tu correo electrónico"
+              type="email"
+              placeholder="Ingresa tu correo electrónico"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            <button aria-label="Suscribirme" disabled={busy || !consent}>
+              {busy ? <Loader2 className="spin" size={18} /> : <ArrowRight size={20} />}
+            </button>
+          </div>
+          <label className="check-label">
+            <Checkbox checked={consent} onCheckedChange={(v) => setConsent(v === true)} />
+            <span>
+              Acepto recibir novedades y la <a href="/legal/privacidad">política de privacidad</a>.
+            </span>
+          </label>
+        </form>
+      )}
+    </section>
+  );
+}
+
+function CheckoutForm({cart, settings: s, subtotal}: {cart: CartItem[]; settings: Settings; subtotal: number}) {
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [note, setNote] = useState('');
+  const [method, setMethod] = useState('coordinar');
+  const [consent, setConsent] = useState(false);
+  const [coupon, setCoupon] = useState('');
+  const [applied, setApplied] = useState('');
+  const [discount, setDiscount] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{id: string; message: string; demo: boolean; url: string | null; total: number} | null>(null);
+  const [err, setErr] = useState('');
+  const [key, setKey] = useState('');
+
+  useEffect(() => {
+    setKey(crypto.randomUUID());
+    setResult(null);
+    setApplied('');
+    setDiscount(0);
+  }, [JSON.stringify(cart)]);
+
+  async function applyCoupon() {
+    try {
+      const q = await api<{discount: number}>('quote', {items: cart, coupon});
+      setDiscount(q.discount);
+      setApplied(coupon.toUpperCase());
+      toast.success('Cupón aplicado');
+    } catch (e) {
+      setApplied('');
+      setDiscount(0);
+      toast.error((e as Error).message);
+    }
+  }
+
+  if (result)
+    return (
+      <div className="checkout-form success-panel">
+        <CheckCircle2 size={44} />
+        <p className="eyebrow">{result.demo ? 'SOLICITUD EN MODO PRUEBA' : 'PEDIDO PREPARADO CON ÉXITO'}</p>
+        <h2>{result.demo ? 'Simulación de pedido lista.' : '¡Todo listo para coordinar!'}</h2>
+        <p>
+          {result.demo
+            ? 'Estás probando la tienda. Esta solicitud no genera cobro real.'
+            : 'Haz clic abajo para abrir WhatsApp y enviar los detalles a nuestro asesor de ventas.'}
+        </p>
+        <div className="order-reference">Código de referencia: {result.id}</div>
+        <pre>{result.message}</pre>
+        {result.url && (
+          <a className="button primary full" href={result.url} target="_blank" rel="noopener noreferrer">
+            Enviar por WhatsApp <MessageCircle size={18} />
+          </a>
+        )}
+        <button
+          className="button secondary full"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(result.message);
+              toast.success('Mensaje copiado al portapapeles');
+            } catch {
+              toast.error('Selecciona el texto para copiarlo.');
+            }
+          }}
+        >
+          <Copy size={16} /> Copiar mensaje de pedido
+        </button>
+        <button
+          className="text-link"
+          onClick={() => {
+            setResult(null);
+            setKey(crypto.randomUUID());
+          }}
+        >
+          Modificar pedido
+        </button>
+      </div>
+    );
+
+  return (
+    <form
+      className="checkout-form"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        setErr('');
+        try {
+          setResult(
+            await api('checkout', {
+              idempotencyKey: key,
+              name,
+              phone,
+              email,
+              note,
+              method,
+              consent,
+              coupon: applied,
+              items: cart,
+            })
+          );
+        } catch (e) {
+          setErr((e as Error).message);
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <div className="form-section-title">
+        <span>01</span>
+        <h2>Datos de contacto para la entrega</h2>
+      </div>
+      <label>
+        Tu nombre completo
+        <input
+          required
+          maxLength={100}
+          autoComplete="name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Ej: Carlos Mendoza"
+        />
+      </label>
+      <div className="form-columns">
+        <label>
+          WhatsApp (para recibir accesos)
+          <input
+            required
+            autoComplete="tel"
+            type="tel"
+            maxLength={22}
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="+51 999 999 999"
+          />
+        </label>
+        <label>
+          Correo (opcional)
+          <input
+            type="email"
+            autoComplete="email"
+            maxLength={200}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="tu@correo.com"
+          />
+        </label>
+      </div>
+
+      <div className="form-section-title">
+        <span>02</span>
+        <h2>Preferencia de pago y detalles</h2>
+      </div>
+      <label>
+        ¿Cómo prefieres abonar?
+        <Picker
+          value={method}
+          onChange={setMethod}
+          label="Preferencia de pago"
+          options={[
+            {value: 'coordinar', label: 'Coordinar directamente por WhatsApp'},
+            {value: 'yape', label: 'Yape'},
+            {value: 'plin', label: 'Plin'},
+            {value: 'transferencia', label: 'Transferencia bancaria (BCP, BBVA, Interbank)'},
+          ]}
+        />
+      </label>
+      <p className="microcopy">La confirmación y datos de pago se validan en el chat antes de transferir.</p>
+      <label>
+        Nota o especificación adicional (opcional)
+        <textarea
+          value={note}
+          maxLength={1000}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Ej: Quisiera que sea perfil individual, o tengo una consulta de activación..."
+          rows={3}
+        />
+      </label>
+      <label>
+        ¿Tienes un cupón de descuento?
+        <div className="coupon-field">
+          <input
+            value={coupon}
+            maxLength={30}
+            onChange={(e) => setCoupon(e.target.value.toUpperCase())}
+            placeholder={s.demoMode ? 'Prueba ZENTRIX10' : 'Código de cupón'}
+          />
+          <button type="button" onClick={applyCoupon}>
+            Aplicar
+          </button>
+        </div>
+      </label>
+      {applied && <p className="lime">{applied}: − S/ {discount.toFixed(2)}</p>}
+      <div className="checkout-total">
+        <span>Total en soles</span>
+        <strong>S/ {(subtotal - discount).toFixed(2)}</strong>
+      </div>
+      <label className="check-label">
+        <Checkbox checked={consent} onCheckedChange={(v) => setConsent(v === true)} />
+        <span>
+          Acepto los <a href="/legal/terminos">términos</a> y la <a href="/legal/privacidad">política de privacidad</a> para tramitar mi pedido.
+        </span>
+      </label>
+      {err && (
+        <p role="alert" className="error-text">
+          {err}
+        </p>
+      )}
+      <button className="button primary full" disabled={busy || !consent}>
+        {busy ? <Loader2 size={18} className="spin" /> : <MessageCircle size={18} />}
+        {s.demoMode ? 'Preparar pedido de prueba' : 'Preparar pedido por WhatsApp'}
+      </button>
+      <p className="microcopy">
+        <LockKeyhole size={14} /> Sin cobros automáticos con tarjeta. Todo se valida directamente con un asesor humano.
+      </p>
+    </form>
+  );
+}

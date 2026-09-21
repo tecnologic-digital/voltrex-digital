@@ -3,10 +3,124 @@ import {Sparkles,Monitor,GraduationCap,Play,Palette,ShieldCheck,Gamepad2,Rocket,
 import {Select,SelectContent,SelectItem,SelectTrigger,SelectValue} from '@/components/ui/select';
 import {Empty,EmptyHeader,EmptyTitle,EmptyDescription} from '@/components/ui/empty';
 import type {Product} from '@/lib/types';
-export const icons={sparkles:Sparkles,monitor:Monitor,graduation:GraduationCap,play:Play,palette:Palette,shield:ShieldCheck,gamepad:Gamepad2,rocket:Rocket,code:Code2,layers:Layers3,music:Music2};
-export function Icon({name,...rest}:{name:string;size?:number;className?:string}){const C=icons[name as keyof typeof icons]||Sparkles;return <C {...rest}/>}
-export function Logo(){return <a href="/" className="brand" aria-label="ZENTRIX DIGITAL, inicio"><span className="brand-symbol"><Zap size={24} fill="currentColor"/></span><span>ZENTRIX<span className="brand-small">DIGITAL</span></span></a>}
-export function Picker({value,onChange,options,label,className=''}:{value:string;onChange:(v:string)=>void;options:{value:string;label:string}[];label:string;className?:string}){return <Select value={value} onValueChange={onChange}><SelectTrigger aria-label={label} className={'zx-select '+className}><SelectValue placeholder={label}/></SelectTrigger><SelectContent>{options.map(o=><SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent></Select>}
-export function ProductArt({product,large=false}:{product:Product;large?:boolean}){return <div className={'product-art '+(large?'large':'')} style={{'--art':product.color} as React.CSSProperties}>{product.gallery[0]?<img src={product.gallery[0]} alt={product.name} loading="lazy"/>:<><span className="art-meta">ZENTRIX COLLECTION</span><span className="art-icon"><Icon name={product.icon} size={large?96:52}/></span><span className="art-bottom">{product.category.toUpperCase()}<ArrowRight size={18}/></span></>}</div>}
-export function EmptyState({title,text}:{title:string;text:string}){return <Empty className="empty-box"><EmptyHeader><EmptyTitle>{title}</EmptyTitle><EmptyDescription>{text}</EmptyDescription></EmptyHeader></Empty>}
-export async function api<T>(path:string,body?:unknown,method='POST'):Promise<T>{const res=await fetch('/api/'+path,{method:body===undefined?'GET':method,credentials:'same-origin',headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});const data=await res.json() as {error?:string};if(!res.ok)throw new Error(data.error||'No se pudo completar la solicitud.');return data as T;}
+
+export const icons = {
+  sparkles: Sparkles,
+  monitor: Monitor,
+  graduation: GraduationCap,
+  play: Play,
+  palette: Palette,
+  shield: ShieldCheck,
+  gamepad: Gamepad2,
+  rocket: Rocket,
+  code: Code2,
+  layers: Layers3,
+  music: Music2,
+};
+
+export const categoryGradients: Record<string, string> = {
+  streaming: 'linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%)',
+  cursos: 'linear-gradient(135deg, #1D4ED8 0%, #60A5FA 100%)',
+  social: 'linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%)',
+  ia: 'linear-gradient(135deg, #6D28D9 0%, #8B5CF6 100%)',
+  software: 'linear-gradient(135deg, #0F172A 0%, #2563EB 100%)',
+  gaming: 'linear-gradient(135deg, #4338CA 0%, #818CF8 100%)',
+  combos: 'linear-gradient(135deg, #047857 0%, #10B981 100%)',
+  vpn: 'linear-gradient(135deg, #334155 0%, #64748B 100%)',
+};
+
+export function Icon({name, ...rest}: {name: string; size?: number; className?: string}) {
+  const C = icons[name as keyof typeof icons] || Sparkles;
+  return <C {...rest} />;
+}
+
+export function Logo() {
+  return (
+    <a href="/" className="brand" aria-label="ZENTRIX DIGITAL, inicio">
+      <span className="brand-symbol">
+        <Zap size={22} fill="currentColor" />
+      </span>
+      <span>
+        ZENTRIX
+        <span className="brand-small">DIGITAL</span>
+      </span>
+    </a>
+  );
+}
+
+export function Picker({
+  value,
+  onChange,
+  options,
+  label,
+  className = '',
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  options: {value: string; label: string}[];
+  label: string;
+  className?: string;
+}) {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger aria-label={label} className={'zx-select ' + className}>
+        <SelectValue placeholder={label} />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((o) => (
+          <SelectItem key={o.value} value={o.value}>
+            {o.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+export function ProductArt({product, large = false}: {product: Product; large?: boolean}) {
+  const bg = categoryGradients[product.category.toLowerCase()] || product.color || 'linear-gradient(135deg, #1E293B, #0F172A)';
+  return (
+    <div
+      className={'product-art ' + (large ? 'large' : '')}
+      style={{'--art': bg, background: bg} as React.CSSProperties}
+    >
+      {product.gallery[0] ? (
+        <img src={product.gallery[0]} alt={product.name} loading="lazy" />
+      ) : (
+        <>
+          <span className="art-meta">ZENTRIX OFFICIAL</span>
+          <span className="art-icon">
+            <Icon name={product.icon} size={large ? 96 : 52} />
+          </span>
+          <span className="art-bottom">
+            {product.category.toUpperCase()}
+            <ArrowRight size={18} />
+          </span>
+        </>
+      )}
+    </div>
+  );
+}
+
+export function EmptyState({title, text}: {title: string; text: string}) {
+  return (
+    <Empty className="empty-box">
+      <EmptyHeader>
+        <EmptyTitle>{title}</EmptyTitle>
+        <EmptyDescription>{text}</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  );
+}
+
+export async function api<T>(path: string, body?: unknown, method = 'POST'): Promise<T> {
+  const res = await fetch('/api/' + path, {
+    method: body === undefined ? 'GET' : method,
+    credentials: 'same-origin',
+    headers: body === undefined ? {} : {'Content-Type': 'application/json'},
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const data = (await res.json()) as {error?: string};
+  if (!res.ok) throw new Error(data.error || 'No se pudo completar la solicitud.');
+  return data as T;
+}
