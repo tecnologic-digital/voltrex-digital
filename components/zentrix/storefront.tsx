@@ -732,16 +732,6 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                 <ChevronDown size={14} className="text-slate-400" />
               </button>
 
-              {/* Panel CEO Badge Button */}
-              <a
-                href="/admin"
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600/20 border border-blue-500/35 text-blue-400 hover:bg-blue-600 hover:text-white text-xs sm:text-sm font-semibold transition-all shadow-sm"
-              >
-                <ShieldCheck size={16} />
-                <span className="hidden sm:inline">Panel CEO</span>
-                <ArrowRight size={13} className="opacity-70" />
-              </a>
-
               {/* Currency Selector */}
               <Picker
                 value={currency}
