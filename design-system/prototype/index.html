@@ -105,6 +105,20 @@
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
     }
+    @keyframes marquee-right {
+      0% {
+        transform: translate3d(-50%, 0, 0);
+      }
+      100% {
+        transform: translate3d(0%, 0, 0);
+      }
+    }
+    .animate-marquee-right {
+      display: flex;
+      width: max-content;
+      animation: marquee-right 12s linear infinite;
+      will-change: transform;
+    }
   </style>
 </head>
 
@@ -3317,143 +3331,199 @@
       const prov = providers.find(pr => pr.id === p.providerId) || providers[0];
       const finalPrice = p.promoPrice != null ? p.promoPrice : p.price;
       const hasDiscount = p.promoPrice != null && p.promoPrice < p.price;
-      const discountPct = hasDiscount ? Math.round(((p.price - p.promoPrice) / p.price) * 100) : 0;
       const isOutOfStock = (p.stock || 0) <= 0;
       const imgUrl = p.image || (p.gallery && p.gallery[0]) || null;
-      const tags = Array.isArray(p.tags) ? p.tags : ["NUEVO"];
+      const catShort = (cat.name ? cat.name.slice(0, 2) : 'ZX').toUpperCase();
+      const badgeText = hasDiscount ? 'OFERTA' : (Array.isArray(p.tags) && p.tags[0] ? p.tags[0].toUpperCase() : 'DISPONIBLE');
+      const renewablePrice = (p.price * 1.15).toFixed(2);
 
       return `
-        <article class="group bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-xl hover:shadow-blue-900/10 hover:border-blue-200 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between cursor-pointer" onclick="openProductDetail('${p.id}')">
-          
-          <!-- Top Frame: Aspect 4/3 Clean Gradient Header with Badges & Media -->
-          <div class="relative aspect-[4/3] bg-gradient-to-br ${cat.gradient} overflow-hidden">
-            ${imgUrl ? `
-              <img src="${imgUrl}" alt="${p.name}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 z-0" onerror="this.style.display='none'">
-              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-slate-950/50 z-0"></div>
-            ` : `
-              <!-- Center Decorative Glassmorphism Icon -->
-              <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-0">
-                <div class="size-20 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-inner">
-                  <i data-lucide="${cat.icon}" class="size-10 text-white"></i>
+        <article class="relative rounded-[26px] bg-[#0b0f19] border border-amber-500/35 hover:border-amber-400/90 p-3.5 flex flex-col justify-between shadow-[0_8px_30px_rgb(0,0,0,0.6)] hover:shadow-[0_0_25px_rgba(245,158,11,0.25)] transition-all duration-300 hover:-translate-y-1.5 group overflow-hidden cursor-pointer" onclick="openProductDetail('${p.id}')">
+          <div>
+            <!-- Top Badges Bar: Category Glowing Pill + Stock Count Pill -->
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-950/40 border border-amber-400/80 text-amber-300 font-extrabold text-[11px] tracking-wider uppercase shadow-[0_0_12px_rgba(251,191,36,0.3)]">
+                <span class="size-4 rounded-full bg-amber-400 text-slate-950 font-black flex items-center justify-center text-[9px]">
+                  ${catShort}
+                </span>
+                <span class="truncate max-w-[130px]">${cat.name}</span>
+              </div>
+
+              ${!isOutOfStock ? `
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 font-bold text-[11px] shrink-0 shadow-[0_0_8px_rgba(16,185,129,0.25)]">
+                  <span class="relative flex size-2 shrink-0">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full size-2 bg-emerald-400"></span>
+                  </span>
+                  <span>${p.stock} disponibles</span>
+                </div>
+              ` : `
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-950/40 border border-rose-500/40 text-rose-300 font-bold text-[11px] shrink-0 shadow-[0_0_8px_rgba(244,63,94,0.25)]">
+                  <span class="relative flex size-2 shrink-0">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full size-2 bg-rose-500"></span>
+                  </span>
+                  <span>Sin stock</span>
+                </div>
+              `}
+            </div>
+
+            <!-- Product Image Container with Top OFERTA Ribbon & Seller Badge -->
+            <div class="relative w-full h-44 rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 flex items-center justify-center group/img">
+              <!-- Top Red Marquee Ribbon (Moving to the Right) -->
+              <div class="absolute top-0 inset-x-0 overflow-hidden bg-gradient-to-r from-red-600 via-rose-600 to-red-600 text-white py-0.5 shadow-md z-20 select-none pointer-events-none">
+                <div class="animate-marquee-right flex items-center whitespace-nowrap">
+                  ${Array.from({ length: 16 }).map(() => `
+                    <span class="inline-flex items-center gap-1.5 text-[10px] font-black tracking-widest uppercase px-3 shrink-0">
+                      <span>🔥</span>
+                      <span>${badgeText}</span>
+                    </span>
+                  `).join('')}
                 </div>
               </div>
-            `}
-            
-            <!-- Category Tag Pill (Top Left) -->
-            <div class="absolute top-3 left-3 z-10">
-              <span class="px-2.5 py-1 rounded-md bg-white/90 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wide text-slate-700 shadow-sm">
-                ${cat.name.split(' ')[0]}
-              </span>
-            </div>
 
-            <!-- Tags Stack (Top Right) -->
-            <div class="absolute top-3 right-3 flex flex-col gap-1.5 items-end z-10">
-              ${tags.slice(0, 2).map(tag => {
-                const conf = TAG_CONFIG[tag] || { bg: 'bg-slate-700 text-white', icon: 'tag' };
-                return `
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold flex items-center gap-1 shadow-sm ${conf.bg}">
-                    <i data-lucide="${conf.icon}" class="size-2.5"></i>
-                    ${tag}
+              <!-- Product Image / Art -->
+              <div class="w-full h-full flex items-center justify-center bg-gradient-to-b from-slate-900 to-slate-950">
+                ${imgUrl ? `
+                  <img src="${imgUrl}" alt="${p.name}" loading="lazy" class="w-full h-full object-contain p-3 pt-6 group-hover:scale-105 transition-transform duration-300" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                ` : ''}
+                <div class="size-full flex flex-col items-center justify-center p-3 pt-6 bg-gradient-to-tr from-slate-950 via-slate-900 to-slate-800 text-center" style="${imgUrl ? 'display:none' : 'display:flex'}">
+                  <span class="size-14 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center mb-1">
+                    <i data-lucide="${cat.icon || 'sparkles'}" class="size-7 text-blue-400"></i>
                   </span>
-                `;
-              }).join('')}
+                  <span class="text-xs font-bold text-white line-clamp-1">${p.name}</span>
+                </div>
+              </div>
+
+              <!-- Seller / Verified Avatar Badge (bottom-right) -->
+              <div class="absolute bottom-2 right-2 size-8 rounded-full bg-slate-950/95 border border-white/20 p-0.5 shadow-lg flex items-center justify-center overflow-hidden z-20" title="Vendedor Verificado">
+                <div class="size-full rounded-full bg-gradient-to-tr from-purple-600 to-blue-500 flex items-center justify-center text-[10px] font-black text-white">
+                  ${prov ? prov.name.slice(0, 2).toUpperCase() : 'ZX'}
+                </div>
+              </div>
             </div>
 
-            <!-- Discount Badge (Bottom Left) -->
-            ${hasDiscount ? `
-              <div class="absolute bottom-3 left-3 z-10">
-                <span class="px-2 py-1 rounded-md bg-red-500 text-white text-[11px] font-bold shadow-lg">
-                  -${discountPct}%
-                </span>
-              </div>
-            ` : ''}
-
-            <!-- Stock Status (Bottom Right) -->
-            <div class="absolute bottom-3 right-3 z-10">
-              <span class="flex items-center gap-1 px-2.5 py-1 rounded-md bg-black/40 backdrop-blur-sm text-white text-[11px] font-medium">
-                <span class="size-1.5 rounded-full ${!isOutOfStock ? 'bg-emerald-400 animate-pulse' : 'bg-red-400'}"></span>
-                ${!isOutOfStock ? `${p.stock} disp.` : 'Agotado'}
+            <!-- Category Title Below Image -->
+            <div class="flex items-center justify-center gap-1.5 mt-3">
+              <span class="size-4 rounded-full bg-amber-400 text-slate-950 font-black flex items-center justify-center text-[9px]">
+                ${catShort}
               </span>
+              <span class="text-xs font-black tracking-wider uppercase text-slate-400">
+                ${cat.name}
+              </span>
+            </div>
+
+            <!-- Product Title -->
+            <h3 class="block text-center font-bold text-white text-sm sm:text-base leading-snug mt-1 line-clamp-2 hover:text-amber-300 transition-colors">
+              ${p.name}
+            </h3>
+
+            <!-- Highlight Subtitle -->
+            <div class="text-center text-xs font-extrabold text-purple-400 mt-1">
+              ${p.subtitle || 'Cuenta completa y garantizada'}
+            </div>
+
+            <!-- Description Snippet -->
+            <p class="text-[11px] text-slate-400 text-center line-clamp-2 mt-1.5 leading-relaxed px-1">
+              ${p.features && p.features.length ? p.features.slice(0, 5).join(' • ') : (p.description || '')}
+            </p>
+
+            <!-- Specs Badges Row 1 -->
+            <div class="flex flex-wrap items-center justify-center gap-1.5 mt-3">
+              <span class="px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700/80 text-slate-300 text-[10px] font-semibold">
+                ${p.duration || '1 mes'}
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-950/40 border border-amber-400/80 text-amber-300 text-[10px] font-bold shadow-[0_0_8px_rgba(251,191,36,0.2)]">
+                ${p.warranty || 'Garantía 30 días'}
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700/80 text-slate-300 text-[10px] font-semibold">
+                ${p.region || '1 pantalla'}
+              </span>
+            </div>
+
+            <!-- Specs Badges Row 2 -->
+            <div class="flex items-center justify-center gap-1.5 mt-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700/80 text-slate-300 text-[10px] font-medium flex items-center gap-1">
+                <span class="text-cyan-400 text-[11px]">📱</span> Todos los dispositivos
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-purple-950/40 border border-purple-500/40 text-purple-300 text-[10px] font-medium flex items-center gap-1">
+                <span class="text-purple-400 text-[11px]">⏱️</span> Entrega en ~15 min
+              </span>
+            </div>
+
+            <!-- Green "RENOVABLE" Banner -->
+            <div class="mt-3 w-full py-2 px-3 rounded-xl border border-emerald-500/50 bg-emerald-950/30 text-emerald-400 font-black text-xs flex items-center justify-center gap-1.5 shadow-[0_0_15px_rgba(16,185,129,0.15)] font-mono tracking-wide">
+              <i data-lucide="refresh-cw" class="size-3 text-emerald-400"></i>
+              <span>RENOVABLE: USDT ${renewablePrice}</span>
             </div>
           </div>
 
-          <!-- Bottom Card Content Body -->
-          <div class="p-4 sm:p-5 flex flex-col flex-1 justify-between">
-            
-            <div>
-              <!-- SKU -->
-              <span class="text-[10px] text-slate-400 font-mono block uppercase tracking-wider mb-1">
-                ${p.sku || 'ZTX-000'}
-              </span>
-
-              <!-- Product Name -->
-              <h3 class="font-display font-extrabold text-base text-slate-900 leading-snug line-clamp-2 hover:text-blue-600 transition-colors mb-2 min-h-[2.75rem]">
-                ${p.name}
-              </h3>
-
-              <!-- Provider Info with Verification Badge -->
-              <button 
-                type="button" 
-                onclick="event.stopPropagation(); openProviderInfoModal('${prov ? prov.id : ''}')"
-                class="flex items-center gap-1.5 text-xs text-slate-500 mb-2.5 font-display hover:text-blue-600 transition-colors text-left group/prov"
-                title="Ver información y contacto del proveedor"
-              >
-                <i data-lucide="badge-check" class="size-3.5 ${prov && prov.verified ? 'text-blue-500' : 'text-slate-400'}"></i>
-                <span class="truncate ${prov && prov.verified ? 'font-bold text-slate-700 group-hover/prov:text-blue-600' : 'text-slate-500'}">
-                  ${prov ? prov.name : 'Proveedor Oficial'}
-                </span>
-                ${prov && prov.verified ? '<span class="text-blue-600 font-bold text-[10px] shrink-0">Verificado</span>' : ''}
-              </button>
-
-              <!-- Star Rating + Sales -->
-              <div class="flex items-center gap-2 text-xs text-slate-500 mb-3 font-display">
-                <span class="flex items-center gap-1">
-                  <i data-lucide="star" class="size-3.5 fill-amber-400 text-amber-400"></i>
-                  <span class="font-bold text-slate-800">${(p.rating || 5.0).toFixed(1)}</span>
-                  <span class="text-slate-400 text-[11px]">(${p.reviewsCount || 0})</span>
-                </span>
-                <span class="text-slate-300">·</span>
-                <span class="font-semibold text-slate-600 text-[11px]">${(p.sales || 0).toLocaleString()} ventas</span>
-              </div>
-            </div>
-
-            <!-- Price and Dual Buttons Row -->
-            <div class="mt-auto pt-3 border-t border-slate-100 font-display">
-              <div class="flex items-baseline flex-wrap gap-x-2 gap-y-1 mb-3">
-                <span class="text-xl font-black text-slate-900 tracking-tight">
-                  $${(finalPrice || 0).toFixed(2)}
-                </span>
-                <span class="text-[11px] text-slate-400 font-bold uppercase">USD</span>
-                <span class="text-xs font-black text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md border border-emerald-200/80 shadow-xs">
-                  S/ ${((finalPrice || 0) * 3.50).toFixed(2)}
-                </span>
+          <!-- Bottom Section: Price Row + Quick Actions + Dual Action Buttons -->
+          <div class="mt-4 pt-3 border-t border-slate-800/80">
+            <!-- Price & Quick Action Icons -->
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-baseline gap-1.5">
                 ${hasDiscount ? `
-                  <span class="text-xs text-slate-400 line-through font-bold">
-                    $${(p.price || 0).toFixed(2)}
-                  </span>
+                  <del class="text-xs text-slate-500 line-through font-bold">
+                    $${p.price.toFixed(2)}
+                  </del>
                 ` : ''}
+                <span class="text-lg sm:text-xl font-black text-purple-400 font-display">
+                  $${finalPrice.toFixed(2)}
+                </span>
+                <span class="text-[11px] text-slate-400 font-medium">
+                  / ${p.duration ? p.duration.split(' ')[0] : '1 mes'}
+                </span>
               </div>
 
-              <div class="grid grid-cols-2 gap-2">
-                <button onclick="event.stopPropagation(); openProductDetail('${p.id}')" class="h-9 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900 text-xs font-display font-bold flex items-center justify-center gap-1.5 transition-colors tracking-wide">
-                  <i data-lucide="eye" class="size-3.5"></i>
-                  <span>Detalles</span>
+              <!-- Quick Action Icons -->
+              <div class="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); openProductDetail('${p.id}')"
+                  class="size-7 rounded-lg bg-slate-800/90 border border-slate-700/90 text-slate-300 hover:text-white hover:bg-slate-700 flex items-center justify-center transition-all shadow-sm"
+                  title="Ver producto"
+                >
+                  <i data-lucide="search" class="size-3"></i>
                 </button>
-
-                ${!isOutOfStock ? `
-                  <button onclick="event.stopPropagation(); addToCart('${p.id}')" class="h-9 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-display font-bold shadow-md shadow-blue-600/20 flex items-center justify-center gap-1.5 transition-all tracking-wide">
-                    <i data-lucide="shopping-cart" class="size-3.5"></i>
-                    <span>Agregar</span>
-                  </button>
-                ` : `
-                  <button onclick="event.stopPropagation(); requestRestockForProduct('${p.name}')" class="h-9 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-display font-bold shadow-md shadow-amber-500/20 flex items-center justify-center gap-1.5 transition-all tracking-wide">
-                    <i data-lucide="refresh-cw" class="size-3.5"></i>
-                    <span>Pedir Lote</span>
-                  </button>
-                `}
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); toggleFavorite('${p.id}')"
+                  class="size-7 rounded-lg bg-slate-800/90 border border-slate-700/90 text-slate-300 hover:text-white hover:bg-slate-700 flex items-center justify-center transition-all shadow-sm"
+                  title="Favoritos"
+                >
+                  <i data-lucide="heart" class="size-3"></i>
+                </button>
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); contactProviderWhatsApp('${p.id}')"
+                  class="size-7 rounded-lg bg-slate-800/90 border border-slate-700/90 text-slate-300 hover:text-white hover:bg-slate-700 flex items-center justify-center transition-all shadow-sm"
+                  title="Ficha técnica por WhatsApp"
+                >
+                  <i data-lucide="file-text" class="size-3"></i>
+                </button>
               </div>
             </div>
 
+            <!-- Dual Action Buttons -->
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                ${isOutOfStock ? 'disabled' : ''}
+                onclick="event.stopPropagation(); addToCart('${p.id}')"
+                class="flex-1 py-2.5 px-3 rounded-xl border-2 border-indigo-500/70 bg-indigo-950/40 hover:bg-indigo-900/60 active:scale-95 text-indigo-200 font-extrabold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-indigo-950/40 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer tracking-wide"
+              >
+                <i data-lucide="shopping-cart" class="size-3.5 text-indigo-300"></i>
+                <span class="truncate">${!isOutOfStock ? 'Añadir al carrito' : 'Agotado'}</span>
+              </button>
+              <button
+                type="button"
+                onclick="event.stopPropagation(); contactProviderWhatsApp('${p.id}')"
+                class="flex-1 py-2.5 px-3 rounded-xl border-2 border-purple-500/70 bg-purple-950/40 hover:bg-purple-900/60 active:scale-95 text-purple-200 font-extrabold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-purple-950/40 cursor-pointer tracking-wide text-center"
+              >
+                <span class="truncate">WhatsApp</span>
+              </button>
+            </div>
           </div>
         </article>
       `;

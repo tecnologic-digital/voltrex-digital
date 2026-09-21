@@ -1,5 +1,5 @@
 'use client';
-import {Sparkles,Monitor,GraduationCap,Play,Palette,ShieldCheck,Gamepad2,Rocket,Code2,Layers3,Music2,Zap,ArrowRight} from 'lucide-react';
+import {Sparkles,Monitor,GraduationCap,Play,Palette,ShieldCheck,Gamepad2,Rocket,Code2,Layers3,Music2,Zap,ArrowRight,Share2,Cloud,Gift,Package,HelpCircle,PackageSearch} from 'lucide-react';
 import {Select,SelectContent,SelectItem,SelectTrigger,SelectValue} from '@/components/ui/select';
 import {Empty,EmptyHeader,EmptyTitle,EmptyDescription} from '@/components/ui/empty';
 import type {Product} from '@/lib/types';
@@ -8,14 +8,24 @@ export const icons = {
   sparkles: Sparkles,
   monitor: Monitor,
   graduation: GraduationCap,
+  'graduation-cap': GraduationCap,
   play: Play,
   palette: Palette,
   shield: ShieldCheck,
+  'shield-check': ShieldCheck,
   gamepad: Gamepad2,
+  'gamepad-2': Gamepad2,
   rocket: Rocket,
   code: Code2,
+  cloud: Cloud,
+  gift: Gift,
+  package: Package,
+  'share-2': Share2,
+  share: Share2,
   layers: Layers3,
   music: Music2,
+  'help-circle': HelpCircle,
+  'package-search': PackageSearch,
 };
 
 export const categoryGradients: Record<string, string> = {

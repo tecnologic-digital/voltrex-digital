@@ -821,7 +821,9 @@ function ProvidersPanel({
                     <h4>
                       <span>{p.name}</span>
                       {p.verified && (
-                        <BadgeCheck size={16} className="text-blue-600 inline shrink-0" title="Verificado" />
+                        <span title="Verificado" className="inline-flex">
+                          <BadgeCheck size={16} className="text-blue-600 inline shrink-0" />
+                        </span>
                       )}
                     </h4>
                     <div className="provider-stats">
