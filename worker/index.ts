@@ -40,7 +40,17 @@ const worker = {
       }, allowedWidths);
     }
 
+    if (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/images/") || url.pathname === "/favicon.svg") {
+      return env.ASSETS.fetch(request);
+    }
+
     const result = await handler.fetch(request, env, ctx);
+    if (result.status === 404) {
+      const asset = await env.ASSETS.fetch(request);
+      if (asset.status !== 404) {
+        return asset;
+      }
+    }
     const response = new Response(result.body, result);
     response.headers.set('X-Content-Type-Options', 'nosniff');
     response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
