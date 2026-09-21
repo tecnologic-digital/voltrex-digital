@@ -154,6 +154,153 @@ function HeroParticles() {
   return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none opacity-50" />;
 }
 
+interface CyberCategory {
+  id: string;
+  name: string;
+  count: string;
+  img: string;
+  keyword: string;
+}
+
+const CYBER_CATEGORIES: CyberCategory[] = [
+  { id: 'all', name: 'TODAS LAS CATEGORÍAS', count: '(13)', img: '/images/categories/all.png', keyword: '' },
+  { id: 'disney', name: 'DISNEY+', count: '(1)', img: '/images/categories/disney.png', keyword: 'Disney' },
+  { id: 'netflix', name: 'NETFLIX', count: '(2)', img: '/images/categories/netflix.png', keyword: 'Netflix' },
+  { id: 'prime', name: 'PRIME VIDEO', count: '(5)', img: '/images/categories/prime.png', keyword: 'Prime' },
+  { id: 'hbo', name: 'HBO MAX', count: '(2)', img: '/images/categories/hbo.png', keyword: 'HBO' },
+  { id: 'capcut', name: 'CAPCUT', count: '(1)', img: '/images/categories/capcut.png', keyword: 'CapCut' },
+  { id: 'crunchyroll', name: 'CRUNCHYROLL', count: '(2)', img: '/images/categories/crunchyroll.png', keyword: 'Crunchyroll' },
+  { id: 'chatgpt', name: 'CHATGPT', count: '(6)', img: '/images/categories/chatgpt.png', keyword: 'Chat' },
+  { id: 'spotify', name: 'SPOTIFY', count: '(3)', img: '/images/categories/spotify.png', keyword: 'Spotify' },
+  { id: 'youtube', name: 'YOUTUBE', count: '(2)', img: '/images/categories/youtube.png', keyword: 'YouTube' },
+  { id: 'canva', name: 'CANVA PRO', count: '(4)', img: '/images/categories/canva.png', keyword: 'Canva' },
+  { id: 'office', name: 'OFFICE / WIN', count: '(2)', img: '/images/categories/office.png', keyword: 'Office' },
+  { id: 'cursos', name: 'CURSOS IA', count: '(3)', img: '/images/categories/cursos.png', keyword: 'Curso' },
+];
+
+function CategoriesBar({
+  activeCategory,
+  onSelectCategory,
+}: {
+  activeCategory: string;
+  onSelectCategory: (id: string, keyword: string) => void;
+}) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  const handleScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (maxScroll > 0) {
+      setScrollProgress(Math.min(100, Math.max(0, (el.scrollLeft / maxScroll) * 100)));
+    }
+  };
+
+  const scroll = (direction: 'left' | 'right') => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const amount = el.clientWidth * 0.6;
+    el.scrollBy({
+      left: direction === 'left' ? -amount : amount,
+      behavior: 'smooth',
+    });
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-8 mb-8 relative z-20">
+      <div className="bg-[#0D0B18]/95 border border-[#8B5CF6]/35 rounded-2xl shadow-[0_0_35px_rgba(139,92,246,0.18)] p-5 sm:p-6 backdrop-blur-xl relative overflow-hidden">
+        {/* Subtle background tech texture */}
+        <div className="absolute inset-0 bg-[radial-gradient(#8b5cf6_1px,transparent_1px)] [background-size:18px_18px] opacity-10 pointer-events-none" />
+
+        {/* Top Header */}
+        <div className="flex items-center justify-between mb-5 relative z-10">
+          <h2 className="text-lg sm:text-xl font-display font-extrabold text-white tracking-wide flex items-center gap-2">
+            Categorías
+          </h2>
+          <span className="text-xs sm:text-sm font-bold text-slate-300">
+            {CYBER_CATEGORIES.length} disponibles
+          </span>
+        </div>
+
+        {/* Horizontal Carousel Track */}
+        <div
+          ref={scrollRef}
+          onScroll={handleScroll}
+          className="flex items-start gap-5 sm:gap-7 overflow-x-auto scrollbar-none py-2 px-1 relative z-10 select-none scroll-smooth"
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+        >
+          {CYBER_CATEGORIES.map((cat) => {
+            const isSelected = activeCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                onClick={() => onSelectCategory(cat.id, cat.keyword)}
+                className={`flex flex-col items-center shrink-0 group focus:outline-none transition-transform active:scale-95 cursor-pointer ${
+                  isSelected ? 'scale-105' : ''
+                }`}
+                title={cat.name}
+              >
+                <div
+                  className={`relative w-[82px] h-[82px] sm:w-[88px] sm:h-[88px] flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:-translate-y-1 ${
+                    isSelected ? 'drop-shadow-[0_0_20px_rgba(0,212,255,0.7)]' : ''
+                  }`}
+                >
+                  <img
+                    src={cat.img}
+                    alt={cat.name}
+                    className="w-full h-full object-contain filter drop-shadow-[0_0_12px_rgba(139,92,246,0.35)] group-hover:drop-shadow-[0_0_18px_rgba(0,212,255,0.6)] transition-all pointer-events-none"
+                    loading="lazy"
+                  />
+                </div>
+                <span
+                  className={`mt-2 font-display font-black text-[10px] sm:text-[11px] tracking-wider uppercase text-center whitespace-nowrap transition-colors max-w-[95px] truncate ${
+                    isSelected
+                      ? 'text-cyan-400 font-extrabold'
+                      : 'text-slate-200 group-hover:text-cyan-300'
+                  }`}
+                >
+                  {cat.name}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Bottom Scroll Indicator Slider */}
+        <div className="mt-4 pt-3 border-t border-purple-500/20 flex items-center gap-2 sm:gap-3 relative z-10">
+          <button
+            onClick={() => scroll('left')}
+            aria-label="Scroll anterior"
+            className="text-purple-400 hover:text-white p-1 transition-colors hover:scale-110 active:scale-95 cursor-pointer"
+          >
+            <ChevronLeft size={16} />
+          </button>
+
+          {/* Progress bar line matching the screenshot */}
+          <div className="flex-1 h-1.5 sm:h-2 bg-slate-900/90 rounded-full overflow-hidden border border-purple-900/40 relative">
+            <div
+              className="h-full bg-gradient-to-r from-purple-500 via-indigo-500 to-purple-400 rounded-full shadow-[0_0_12px_rgba(168,85,247,0.7)] transition-all duration-150"
+              style={{
+                width: '30%',
+                marginLeft: `${(scrollProgress / 100) * 70}%`,
+              }}
+            />
+          </div>
+
+          <button
+            onClick={() => scroll('right')}
+            aria-label="Scroll siguiente"
+            className="text-purple-400 hover:text-white p-1 transition-colors hover:scale-110 active:scale-95 cursor-pointer"
+          >
+            <ChevronRight size={16} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Storefront({view, slug}: {view: View; slug?: string}) {
   const [data, setData] = useState<Catalog | null>(null);
   const [error, setError] = useState('');
@@ -242,6 +389,24 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
 
   function selectCat(id: string) {
     setCategory(id);
+    setFilterOpen(false);
+    document.getElementById('catalogo')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+  }
+
+  function handleCyberCategory(catId: string, keyword: string) {
+    if (catId === 'all') {
+      setCategory('all');
+      setQuery('');
+    } else {
+      const exists = s.categories.some((c) => c.id === catId);
+      if (exists) {
+        setCategory(catId);
+        setQuery('');
+      } else {
+        setCategory('all');
+        setQuery(keyword);
+      }
+    }
     setFilterOpen(false);
     document.getElementById('catalogo')?.scrollIntoView({behavior: 'smooth', block: 'start'});
   }
@@ -679,6 +844,14 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
               </div>
             </div>
           </section>
+        )}
+
+        {/* ================= CYBER CATEGORIES CAROUSEL ================= */}
+        {view === 'home' && (
+          <CategoriesBar
+            activeCategory={category}
+            onSelectCategory={handleCyberCategory}
+          />
         )}
 
         {/* ================= CATALOG & MARKETPLACE SECTION ================= */}

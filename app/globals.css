@@ -115,6 +115,8 @@ body {
 ::-webkit-scrollbar-track { background: #0B0F19; }
 ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 9999px; }
 ::-webkit-scrollbar-thumb:hover { background: #334155; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+.scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
 
 button, a, input, textarea { touch-action: manipulation; }
 button, a { transition: background 0.18s, color 0.18s, border-color 0.18s, transform 0.18s, box-shadow 0.18s; }
