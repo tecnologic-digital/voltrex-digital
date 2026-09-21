@@ -153,21 +153,21 @@ function TopCategoryBar({
         <button
           type="button"
           onClick={() => onSelectCategory('all')}
-          className={`shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer shadow-sm ${
-            selectedCategory === 'all'
-              ? 'bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-md shadow-blue-500/25 ring-2 ring-blue-400/40'
-              : 'bg-slate-900/90 text-slate-300 hover:bg-slate-800/90 hover:text-white border border-slate-800 hover:border-slate-700'
-          }`}
+          className={`galaxy-btn shrink-0 ${selectedCategory === 'all' ? 'active' : ''}`}
         >
-          <Layers3 className={`size-3.5 sm:size-4 ${selectedCategory === 'all' ? 'text-white' : 'text-blue-400'}`} />
-          <span>Todas las categorías</span>
-          <span
-            className={`text-[10px] px-1.5 py-0.5 rounded-full font-extrabold ${
-              selectedCategory === 'all' ? 'bg-white/20 text-white' : 'bg-slate-800 text-slate-400'
-            }`}
-          >
-            {totalProductsCount}
+          <span className="galaxy-btn__content">
+            <Layers3 className={`galaxy-btn__icon ${selectedCategory === 'all' ? 'text-cyan-300' : 'text-blue-400'}`} />
+            <span className="galaxy-btn__text">Todas las categorías</span>
+            <span
+              className={`text-[10px] px-1.5 py-0.5 rounded-full font-extrabold ${
+                selectedCategory === 'all' ? 'bg-white/20 text-white border border-white/30' : 'bg-slate-800 text-slate-400'
+              }`}
+            >
+              {totalProductsCount}
+            </span>
           </span>
+          <span className="galaxy-btn__glow"></span>
+          <span className="galaxy-btn__stars"></span>
         </button>
 
         {/* Cada categoría */}
@@ -179,25 +179,25 @@ function TopCategoryBar({
               key={cat.id}
               type="button"
               onClick={() => onSelectCategory(cat.id)}
-              className={`shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap shadow-sm ${
-                isSelected
-                  ? 'bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-md shadow-blue-500/25 ring-2 ring-blue-400/40 font-bold'
-                  : 'bg-slate-900/90 text-slate-300 hover:bg-slate-800/90 hover:text-white border border-slate-800 hover:border-slate-700'
-              }`}
+              className={`galaxy-btn shrink-0 ${isSelected ? 'active' : ''}`}
             >
-              <Icon
-                name={cat.icon}
-                size={14}
-                className={isSelected ? 'text-white' : 'text-cyan-400'}
-              />
-              <span>{cat.name}</span>
-              <span
-                className={`text-[10px] px-1.5 py-0.5 rounded-full font-extrabold ${
-                  isSelected ? 'bg-white/20 text-white' : 'bg-slate-800 text-slate-400'
-                }`}
-              >
-                {count}
+              <span className="galaxy-btn__content">
+                <Icon
+                  name={cat.icon}
+                  size={14}
+                  className={`galaxy-btn__icon ${isSelected ? 'text-cyan-300' : 'text-blue-400'}`}
+                />
+                <span className="galaxy-btn__text">{cat.name}</span>
+                <span
+                  className={`text-[10px] px-1.5 py-0.5 rounded-full font-extrabold ${
+                    isSelected ? 'bg-white/20 text-white border border-white/30' : 'bg-slate-800 text-slate-400'
+                  }`}
+                >
+                  {count}
+                </span>
               </span>
+              <span className="galaxy-btn__glow"></span>
+              <span className="galaxy-btn__stars"></span>
             </button>
           );
         })}
