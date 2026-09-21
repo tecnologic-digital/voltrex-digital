@@ -3,11 +3,13 @@ import {useEffect, useState, useRef} from 'react';
 import {
   Search,
   ShoppingBag,
+  ShoppingCart,
   Heart,
   ArrowUpRight,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Check,
   Minus,
   Plus,
@@ -15,6 +17,7 @@ import {
   MessageCircle,
   Menu,
   SlidersHorizontal,
+  LayoutGrid,
   X,
   ShieldCheck,
   Headphones,
@@ -31,6 +34,8 @@ import {
   Zap,
   Star,
   Sparkles,
+  Phone,
+  Send,
 } from 'lucide-react';
 import {Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription} from '@/components/ui/sheet';
 import {Checkbox} from '@/components/ui/checkbox';
@@ -82,26 +87,38 @@ function HeroParticles() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     let animId: number;
-    let width = (canvas.width = canvas.offsetWidth || 800);
-    let height = (canvas.height = canvas.offsetHeight || 420);
+    let width = (canvas.width = canvas.parentElement?.clientWidth || window.innerWidth);
+    let height = (canvas.height = canvas.parentElement?.clientHeight || 520);
 
-    const particles: {x: number; y: number; vx: number; vy: number; radius: number; alpha: number}[] = [];
-    for (let i = 0; i < 35; i++) {
+    const handleResize = () => {
+      if (!canvas) return;
+      width = canvas.width = canvas.parentElement?.clientWidth || window.innerWidth;
+      height = canvas.height = canvas.parentElement?.clientHeight || 520;
+    };
+    window.addEventListener('resize', handleResize);
+
+    const count = Math.min(width > 768 ? 45 : 22, 55);
+    const particles: {x: number; y: number; vx: number; vy: number; radius: number; alpha: number; color: string}[] = [];
+
+    for (let i = 0; i < count; i++) {
       particles.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.5,
-        vy: (Math.random() - 0.5) * 0.5,
         radius: Math.random() * 2 + 1,
-        alpha: Math.random() * 0.4 + 0.2,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        color: Math.random() > 0.5 ? 'rgba(0, 212, 255,' : 'rgba(59, 130, 246,',
+        alpha: Math.random() * 0.5 + 0.3,
       });
     }
 
     const render = () => {
       ctx.clearRect(0, 0, width, height);
-      for (const p of particles) {
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
         p.x += p.vx;
         p.y += p.vy;
+
         if (p.x < 0) p.x = width;
         if (p.x > width) p.x = 0;
         if (p.y < 0) p.y = height;
@@ -109,26 +126,32 @@ function HeroParticles() {
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(0, 212, 255, ${p.alpha})`;
+        ctx.fillStyle = p.color + p.alpha + ')';
         ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+          if (dist < 100) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = `rgba(59, 130, 246, ${0.22 * (1 - dist / 100)})`;
+            ctx.stroke();
+          }
+        }
       }
       animId = requestAnimationFrame(render);
     };
     render();
 
-    const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = canvas.offsetWidth;
-      height = canvas.height = canvas.offsetHeight;
-    };
-    window.addEventListener('resize', handleResize);
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', handleResize);
     };
   }, []);
 
-  return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none opacity-40" />;
+  return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none opacity-50" />;
 }
 
 export default function Storefront({view, slug}: {view: View; slug?: string}) {
@@ -147,8 +170,6 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
   const [sort, setSort] = useState('featured');
   const [stockOnly, setStockOnly] = useState(false);
   const [page, setPage] = useState(1);
-  const [slide, setSlide] = useState(0);
-  const [gallery, setGallery] = useState(0);
 
   const s = data?.settings || defaultSettings;
   const products = data?.products || [];
@@ -225,7 +246,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
     document.getElementById('catalogo')?.scrollIntoView({behavior: 'smooth', block: 'start'});
   }
 
-  const contact = whatsappLink(s.whatsapp, 'Hola, ZENTRIX DIGITAL. Quisiera información y disponibilidad de sus productos.');
+  const contact = whatsappLink(s.whatsapp || '51935245236', 'Hola, ZENTRIX DIGITAL. Quisiera información y disponibilidad de sus productos.');
   const categoryName = (id: string) => s.categories.find((c) => c.id === id)?.name || id;
 
   const filtered = products
@@ -437,182 +458,224 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
         Saltar al contenido
       </a>
 
-      {/* Trust & Guarantee Top Bar */}
-      <div className="announcement">
-        <div className="wrap flex items-center justify-between gap-3 text-xs w-full">
-          <div className="flex items-center gap-3">
-            <span className="flex items-center gap-1.5" style={{color: '#10B981'}}>
-              <span className="inline-block size-2 rounded-full bg-emerald-400 animate-pulse" />
+      {/* ================= TOP TRUST / NOTIFICATION BAR ================= */}
+      <div className="bg-[#080C14] text-slate-300 text-xs py-2 px-4 border-b border-slate-800">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-4 text-[11px] sm:text-xs">
+            <span className="flex items-center gap-1.5 text-emerald-400 font-medium">
+              <span className="size-2 rounded-full bg-emerald-400 animate-pulse inline-block" style={{boxShadow: '0 0 8px #10B981'}} />
               Sistema de entrega express activo
             </span>
-            <span className="hidden sm:inline text-slate-600">|</span>
-            <span className="hidden sm:inline text-slate-400">Garantía oficial de reposición en todas las cuentas</span>
+            <span className="hidden sm:inline-flex items-center gap-1 text-slate-400">
+              <ShieldCheck size={14} className="text-blue-400" />
+              Garantía de reposición en todas las cuentas
+            </span>
           </div>
-          <div className="flex items-center gap-4 text-xs">
-            {contact && (
-              <a href={contact} target="_blank" rel="noopener noreferrer" className="text-slate-300 hover:text-emerald-400 flex items-center gap-1">
-                <MessageCircle size={13} className="text-emerald-400" />
-                <span>+51 935 245 236</span>
-              </a>
-            )}
-            <a href="/ayuda" className="text-sky-400 hover:text-white">
+          <div className="flex items-center gap-4 text-[11px] sm:text-xs">
+            <span className="hidden sm:inline text-slate-400">Canales oficiales:</span>
+            <a
+              href={contact || 'https://wa.me/51935245236'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-emerald-400 text-slate-300 transition-colors flex items-center gap-1"
+            >
+              <Phone size={12} className="text-emerald-400" />
+              <span>+51 935 245 236</span>
+            </a>
+            <a
+              href="https://t.me/zentrix_soporte"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-sky-400 text-slate-300 transition-colors flex items-center gap-1"
+            >
+              <Send size={12} className="text-sky-400" />
+              <span>@zentrix_soporte</span>
+            </a>
+            <a href="/ayuda" className="text-blue-400 hover:text-white underline ml-1 font-medium">
               Ayuda & FAQ
             </a>
           </div>
         </div>
       </div>
 
-      {/* Main Header */}
-      <header className="site-header">
-        <div className="header-main wrap">
-          <button className="icon-button mobile-only" aria-label="Abrir menú" onClick={() => setMenuOpen(true)}>
-            <Menu size={22} />
-          </button>
-          <Logo />
-          <form
-            className="header-search"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (['home', 'market', 'promos', 'cursos', 'favorites'].includes(view)) {
-                setQuery(searchInput);
-                document.getElementById('catalogo')?.scrollIntoView({behavior: 'smooth'});
-              } else location.href = '/market?q=' + encodeURIComponent(searchInput);
-            }}
-          >
-            <Search size={18} />
-            <input
-              aria-label="Buscar productos"
-              placeholder="Buscar cuentas, software, licencias, cursos..."
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-            />
-            <kbd>↵</kbd>
-          </form>
-          <div className="header-actions">
-            <Picker
-              value={currency}
-              onChange={setCurrency}
-              label="Moneda"
-              options={[
-                {value: 'PEN', label: 'PEN · S/'},
-                {value: 'USD', label: 'USD · $'},
-              ]}
-            />
-            <a href="/favoritos" className="icon-button desktop-fav" aria-label="Ver favoritos">
-              <Heart size={20} />
-              {favorites.length > 0 && <span className="tiny-count">{favorites.length}</span>}
-            </a>
-            <button className="cart-button" onClick={() => setCartOpen(true)} aria-label={'Abrir carrito, ' + count + ' productos'}>
-              <ShoppingBag size={18} />
-              <span className="cart-label">Carrito</span>
-              <b>{count}</b>
+      {/* ================= MAIN HEADER (NAVBAR) ================= */}
+      <header className="sticky top-0 z-40 bg-[#0F172A] border-b border-slate-800 text-white shadow-xl">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16 sm:h-20 gap-3">
+            <button className="icon-button mobile-only lg:hidden mr-1" aria-label="Abrir menú" onClick={() => setMenuOpen(true)}>
+              <Menu size={22} />
             </button>
-          </div>
-        </div>
 
-        {/* Secondary Navigation */}
-        <div className="nav-wrap">
-          <nav className="main-nav wrap" aria-label="Principal">
-            <div>
-              <a className={view === 'home' ? 'active' : ''} href="/">
-                Inicio
-              </a>
-              <a className={view === 'market' ? 'active' : ''} href="/market">
-                Catálogo
-              </a>
-              <a className={view === 'promos' ? 'active' : ''} href="/promociones">
-                Promociones <span className="new-tag">HOT</span>
-              </a>
-              <a className={view === 'cursos' ? 'active' : ''} href="/cursos">
-                Cursos
-              </a>
-              <a href="/ayuda">Cómo comprar</a>
+            {/* Logo Brand */}
+            <Logo />
+
+            {/* Header Search Bar (Center, White Pill) */}
+            <div className="flex-1 max-w-xl hidden lg:block mx-4">
+              <form
+                className="relative"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (['home', 'market', 'promos', 'cursos', 'favorites'].includes(view)) {
+                    setQuery(searchInput);
+                    document.getElementById('catalogo')?.scrollIntoView({behavior: 'smooth'});
+                  } else location.href = '/market?q=' + encodeURIComponent(searchInput);
+                }}
+              >
+                <input
+                  type="text"
+                  id="header-search-input"
+                  placeholder="Buscar cuentas, software, licencias, cursos..."
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  className="w-full bg-white text-slate-900 placeholder-slate-400 text-sm rounded-xl pl-10 pr-4 py-2.5 font-medium border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
+                />
+                <Search size={16} className="text-slate-400 absolute left-3.5 top-3" />
+              </form>
             </div>
-            <a href="/contacto" className="support-link">
-              <Headphones size={15} /> Asistencia en vivo <ArrowUpRight size={13} />
-            </a>
-          </nav>
+
+            {/* Header Actions: Explorar, Panel CEO, Carrito */}
+            <div className="flex items-center gap-2 sm:gap-3">
+              {/* Explorar Button */}
+              <button
+                onClick={() => setFilterOpen(true)}
+                className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-200 hover:text-white px-3 py-2 rounded-lg hover:bg-slate-800/80 transition-colors"
+              >
+                <LayoutGrid size={16} className="text-blue-400" />
+                <span className="hidden sm:inline">Explorar</span>
+                <ChevronDown size={14} className="text-slate-400" />
+              </button>
+
+              {/* Panel CEO Badge Button */}
+              <a
+                href="/admin"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600/20 border border-blue-500/35 text-blue-400 hover:bg-blue-600 hover:text-white text-xs sm:text-sm font-semibold transition-all shadow-sm"
+              >
+                <ShieldCheck size={16} />
+                <span className="hidden sm:inline">Panel CEO</span>
+                <ArrowRight size={13} className="opacity-70" />
+              </a>
+
+              {/* Currency Selector */}
+              <Picker
+                value={currency}
+                onChange={setCurrency}
+                label="Moneda"
+                options={[
+                  {value: 'PEN', label: 'PEN · S/'},
+                  {value: 'USD', label: 'USD · $'},
+                ]}
+                className="hidden xl:inline-flex text-xs h-9 min-w-[85px]"
+              />
+
+              {/* Cart Button with Shake & Yellow Badge */}
+              <button
+                onClick={() => setCartOpen(true)}
+                className="relative flex items-center gap-2 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white font-semibold text-xs sm:text-sm px-3.5 sm:px-4 py-2.5 rounded-xl shadow-lg shadow-blue-900/40 hover:shadow-[0_0_20px_rgba(37,99,235,0.5)] transition-all active:scale-95"
+                aria-label={'Abrir carrito, ' + count + ' productos'}
+              >
+                <ShoppingCart size={18} />
+                <span className="hidden md:inline font-bold">Carrito</span>
+                <span className="bg-amber-400 text-slate-950 font-extrabold text-[11px] size-5 rounded-full flex items-center justify-center shadow">
+                  {count}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile Search Bar */}
+          <div className="pb-3 lg:hidden">
+            <form
+              className="relative"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (['home', 'market', 'promos', 'cursos', 'favorites'].includes(view)) {
+                  setQuery(searchInput);
+                  document.getElementById('catalogo')?.scrollIntoView({behavior: 'smooth'});
+                } else location.href = '/market?q=' + encodeURIComponent(searchInput);
+              }}
+            >
+              <input
+                type="text"
+                placeholder="Buscar cuentas, software, licencias, cursos..."
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                className="w-full bg-white text-slate-900 placeholder-slate-400 text-xs sm:text-sm rounded-xl pl-9 pr-4 py-2 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <Search size={15} className="text-slate-400 absolute left-3 top-2.5" />
+            </form>
+          </div>
         </div>
       </header>
 
       <main id="contenido">
-        {/* Hero Section */}
+        {/* ================= HERO SECTION (MATCHING USER SCREENSHOT) ================= */}
         {view === 'home' && (
-          <section className="hero wrap">
-            <div className="hero-panel">
-              <HeroParticles />
-              <img src="/images/zentrix-hero.png" className="hero-image" alt="" fetchPriority="high" width="1672" height="941" />
-              <div className="hero-copy" key={slide}>
-                <p className="eyebrow">
-                  <span /> {s.banners[slide % s.banners.length].eyebrow}
-                </p>
-                <h1>
-                  {s.banners[slide % s.banners.length].title}
-                  <br />
-                  <em>{s.banners[slide % s.banners.length].accent}</em>
-                </h1>
-                <p className="hero-description">{s.banners[slide % s.banners.length].description}</p>
-                <div className="flex flex-wrap items-center gap-3">
-                  <a
-                    className="button primary"
-                    href={'/market' + (s.banners[slide % s.banners.length].category === 'all' ? '' : '?cat=' + s.banners[slide % s.banners.length].category)}
-                  >
-                    {s.banners[slide % s.banners.length].button}
-                    <ArrowUpRight size={18} />
-                  </a>
-                  {contact && (
-                    <a href={contact} target="_blank" rel="noopener noreferrer" className="button secondary">
-                      <MessageCircle size={17} className="text-emerald-400" />
-                      Consultar por WhatsApp
-                    </a>
-                  )}
-                </div>
-                <div className="hero-footnote">
-                  <CheckCircle2 size={15} className="text-emerald-400" /> Cuentas originales · Sin registros obligatorios · Garantía total
-                </div>
-              </div>
-              <div className="hero-pagination">
-                <div className="slide-dots">
-                  {s.banners.map((_, i) => (
-                    <button
-                      key={i}
-                      onClick={() => setSlide(i)}
-                      aria-label={'Ver presentación ' + (i + 1)}
-                      aria-pressed={slide === i}
-                      className={slide === i ? 'active' : ''}
-                    />
-                  ))}
-                </div>
-                <div>
-                  <button aria-label="Presentación anterior" onClick={() => setSlide((i) => (i - 1 + s.banners.length) % s.banners.length)}>
-                    <ChevronLeft size={18} />
-                  </button>
-                  <button aria-label="Siguiente presentación" onClick={() => setSlide((i) => (i + 1) % s.banners.length)}>
-                    <ChevronRight size={18} />
-                  </button>
-                </div>
-              </div>
-            </div>
+          <section className="relative bg-[#0F172A] text-white overflow-hidden py-14 sm:py-20 lg:py-24 border-b border-slate-800">
+            <HeroParticles />
 
-            {/* 4 Trust Pillars */}
-            <div className="benefit-strip">
-              <span>
-                <Zap size={18} /> Entrega Inmediata
-              </span>
-              <span>
-                <ShieldCheck size={18} /> Cuentas Verificadas
-              </span>
-              <span>
-                <LockKeyhole size={18} /> Garantía Total 100%
-              </span>
-              <span>
-                <Headphones size={18} /> Soporte 24/7 en Español
-              </span>
+            {/* Glowing radial ambient lights */}
+            <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[750px] h-[350px] bg-blue-600/20 blur-[120px] rounded-full pointer-events-none" />
+            <div className="absolute bottom-0 right-10 w-[420px] h-[260px] bg-cyan-400/15 blur-[100px] rounded-full pointer-events-none" />
+
+            <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+              {/* Category Pill Tag at Top */}
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-xs sm:text-sm font-semibold text-blue-200 mb-6 shadow-inner">
+                <span className="size-2 rounded-full bg-cyan-400 animate-ping" />
+                <span className="text-white">Catálogo Actualizado 2026</span>
+                <span className="text-slate-500">|</span>
+                <span className="text-amber-300 font-bold">Entrega Instantánea</span>
+              </div>
+
+              {/* Main Techno Display Title (Centered Orbitron Font) */}
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-display font-black tracking-tight leading-tight max-w-4xl mx-auto mb-5 text-white">
+                Productos Digitales
+                <br />
+                Autorizados con{' '}
+                <span className="bg-gradient-to-r from-blue-400 via-sky-300 to-cyan-400 bg-clip-text text-transparent">
+                  Garantía Inmediata
+                </span>
+              </h1>
+
+              {/* Subtitle */}
+              <p className="text-sm sm:text-base lg:text-lg text-slate-300 max-w-2xl mx-auto mb-8 font-normal leading-relaxed">
+                Streaming premium, licencias de software original, cursos de formación, herramientas de inteligencia artificial y combos al mejor precio verificado.
+              </p>
+
+              {/* Big Centered Search Box */}
+              <div className="max-w-2xl mx-auto">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    setQuery(searchInput);
+                    document.getElementById('catalogo')?.scrollIntoView({behavior: 'smooth'});
+                  }}
+                  className="p-1.5 sm:p-2 bg-white rounded-2xl shadow-2xl shadow-slate-950/60 border-2 border-white/90 flex items-center gap-2 transition-all focus-within:ring-4 focus-within:ring-blue-500/40"
+                >
+                  <div className="pl-3 text-slate-400">
+                    <Search size={20} className="text-blue-600" />
+                  </div>
+                  <input
+                    type="text"
+                    id="hero-search-input"
+                    placeholder="¿Qué servicio o cuenta estás buscando hoy? Ej: Netflix, Chat..."
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                    className="w-full bg-transparent text-slate-900 placeholder-slate-400 text-sm sm:text-base font-semibold focus:outline-none px-2 py-2"
+                  />
+                  <button
+                    type="submit"
+                    className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl transition-all shadow-md shrink-0 flex items-center gap-2"
+                  >
+                    <span>Buscar</span>
+                    <ArrowRight size={16} />
+                  </button>
+                </form>
+              </div>
             </div>
           </section>
         )}
 
-        {/* Catalog & Filter Section */}
+        {/* ================= CATALOG & MARKETPLACE SECTION ================= */}
         {['home', 'market', 'promos', 'cursos', 'favorites'].includes(view) && (
           <section className="wrap catalog-section" id="catalogo">
             <div className="section-top">

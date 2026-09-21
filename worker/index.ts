@@ -40,7 +40,7 @@ const worker = {
       }, allowedWidths);
     }
 
-    if (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/images/") || url.pathname === "/favicon.svg") {
+    if (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/images/") || url.pathname === "/favicon.svg" || url.pathname === "/logo.png") {
       return env.ASSETS.fetch(request);
     }
 
