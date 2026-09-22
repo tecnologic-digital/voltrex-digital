@@ -598,7 +598,7 @@ function ProductFloatingModal({
             </button>
 
             <a
-              href={whatsappLink(whatsappNumber, `Hola ZENTRIX DIGITAL, deseo comprar ${product.name} (${money(product.price)}).`)}
+              href={whatsappLink(whatsappNumber, `Hola ZENTRIX DIGITAL, deseo comprar ${product.name} (${money(product.price)}).`) || '#'}
               target="_blank"
               rel="noopener noreferrer"
               className="py-2 px-3 rounded-xl border-2 border-purple-500/70 bg-purple-950/50 hover:bg-purple-900/70 active:scale-95 text-purple-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-purple-950/40 cursor-pointer text-center"
@@ -638,6 +638,9 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
   const [modalProduct, setModalProduct] = useState<Product | null>(null);
   const [modalTab, setModalTab] = useState<'detalles' | 'requisitos' | 'terminos'>('detalles');
 
+  const s = data?.settings || defaultSettings;
+  const products = data?.products || [];
+
   function openProductModal(p: Product, tab: 'detalles' | 'requisitos' | 'terminos' = 'detalles') {
     setModalProduct(p);
     setModalTab(tab);
@@ -669,9 +672,6 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
-
-  const s = data?.settings || defaultSettings;
-  const products = data?.products || [];
 
   useEffect(() => {
     api<Catalog>('catalog')
