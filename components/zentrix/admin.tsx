@@ -430,22 +430,22 @@ function ProductEditor({product,settings,providers,onClose,onSaved}:{product:Pro
             {/* ¿Qué incluye? & Instrucciones de Entrega */}
             <div className="apm-row-2">
               <div className="apm-field-group">
-                <label className="apm-label">¿Qué incluye? (1 por línea)</label>
+                <label className="apm-label">Detalles Adicionales / ¿Qué incluye? (1 por línea)</label>
                 <textarea
                   className="apm-textarea"
                   rows={4}
-                  placeholder={'Acceso completo autorizado\nGarantía de reposición\nSoporte prioritario'}
+                  placeholder={'📱💻 Puedes ingresar desde Celular, Tablet o PC (solo 1 dispositivo).\n🌍 Servicio disponible y funcional en cualquier país.\nAcceso completo garantizado'}
                   value={p.features.join('\n')}
                   onChange={e => set('features', e.target.value.split('\n'))}
                 />
               </div>
 
               <div className="apm-field-group">
-                <label className="apm-label">Instrucciones de Entrega (1 por línea)</label>
+                <label className="apm-label">Requerimientos / Instrucciones de Entrega (1 por línea)</label>
                 <textarea
                   className="apm-textarea"
                   rows={4}
-                  placeholder={'Recibe tus accesos por WhatsApp\nInicia sesión en la plataforma\nDisfruta de tu servicio'}
+                  placeholder={'✅ Ninguno\nO ingresa requisitos como:\nVerificar los datos proporcionados antes de la activación'}
                   value={deliveryText}
                   onChange={e => {
                     setDeliveryText(e.target.value);
@@ -647,11 +647,11 @@ function ProductEditor({product,settings,providers,onClose,onSaved}:{product:Pro
               {/* Garantía & Canal de Soporte */}
               <div className="apm-row-2">
                 <div className="apm-field-group">
-                  <label className="apm-label">Garantía Oficial</label>
-                  <input
-                    type="text"
-                    className="apm-input"
-                    placeholder="Garantía completa del periodo"
+                  <label className="apm-label">Términos y Condiciones / Garantía Oficial (1 por línea)</label>
+                  <textarea
+                    rows={4}
+                    className="apm-textarea"
+                    placeholder={'🔒 Acceso válido únicamente para 1 dispositivo.\n🚫 Prohibido cambiar el plan o modificar la cuenta.\n⚠️ No ingresar solo a "probar el servicio".\n👤 El perfil es PRIVADO, con PIN asignado.'}
                     value={warrantyText}
                     onChange={e => {
                       setWarrantyText(e.target.value);
