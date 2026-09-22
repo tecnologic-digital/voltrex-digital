@@ -2459,14 +2459,16 @@ em { font-style: normal; color: #FFFFFF; text-shadow: 0 0 20px rgba(255, 255, 25
   background: linear-gradient(
     to bottom,
     #ffffff 0%,
-    #ffffff 10%,
-    #e2e8f0 22%,
-    #cbd5e1 35%,
-    #94a3b8 50%,
-    #64748b 65%,
-    #475569 78%,
-    #334155 88%,
-    rgba(255, 255, 255, 0.2) 94%,
+    #ffffff 5%,
+    #00ff41 10%,
+    #00ff41 20%,
+    #00dd33 30%,
+    #00bb22 40%,
+    #009911 50%,
+    #007700 60%,
+    #005500 70%,
+    #003300 80%,
+    rgba(0, 255, 65, 0.5) 90%,
     transparent 100%
   );
   -webkit-background-clip: text;

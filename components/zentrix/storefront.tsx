@@ -1095,9 +1095,9 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
             <MatrixBackground />
 
             {/* Glowing radial ambient lights & subtle vignette overlay */}
-            <div className="absolute inset-0 bg-gradient-to-b from-[#000000]/80 via-black/40 to-[#000000]/90 pointer-events-none z-0" />
-            <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[750px] h-[350px] bg-white/5 blur-[120px] rounded-full pointer-events-none z-0" />
-            <div className="absolute bottom-0 right-10 w-[420px] h-[260px] bg-white/10 blur-[100px] rounded-full pointer-events-none z-0" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#0B0F19]/80 via-black/40 to-[#0B0F19]/90 pointer-events-none z-0" />
+            <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[750px] h-[350px] bg-emerald-600/15 blur-[120px] rounded-full pointer-events-none z-0" />
+            <div className="absolute bottom-0 right-10 w-[420px] h-[260px] bg-cyan-400/15 blur-[100px] rounded-full pointer-events-none z-0" />
 
             <div className="relative z-10 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center text-center">
               {/* Category Pill Tag at Top */}
