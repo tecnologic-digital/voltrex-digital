@@ -1235,104 +1235,29 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
               categoryCountMap={categoryCountMap}
             />
 
-            <div className="section-top">
-              <div>
-                <p className="eyebrow muted">MARKETPLACE AUTORIZADO</p>
-                <h1 className="section-heading">
-                  {view === 'promos'
-                    ? 'Promociones y Descuentos Exclusivos'
-                    : view === 'cursos'
-                    ? 'Formación, Cursos y Habilidades'
-                    : view === 'favorites'
-                    ? 'Tus Productos Favoritos'
-                    : 'Catálogo de Productos'}
-                </h1>
-              </div>
-              {view === 'home' && (
-                <a className="text-link" href="/market">
-                  Ver todo el catálogo <ArrowUpRight size={16} />
-                </a>
-              )}
-            </div>
-
-            {s.demoMode && (
-              <div className="demo-note">
-                <span>DEMO</span> Catálogo oficial en demostración · Productos, precios referenciales y stock garantizado.
-              </div>
-            )}
-
-            {/* Marketplace Body: Sidebar Filters + Products Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8 items-start">
-              {/* ================= SIDEBAR FILTERS ================= */}
-              <div className="lg:col-span-1 lg:sticky lg:top-24 z-10">
-                <FiltersSidebar
-                  maxPrice={maxPrice}
-                  onMaxPriceChange={setMaxPrice}
-                  currency={currency}
-                  selectedTag={selectedTag}
-                  onToggleTag={setSelectedTag}
-                  stockOnly={stockOnly}
-                  onToggleStock={setStockOnly}
-                  verifiedOnly={verifiedOnly}
-                  onToggleVerified={setVerifiedOnly}
-                  selectedProvider={selectedProvider}
-                  onSelectProvider={setSelectedProvider}
-                  onResetFilters={resetAllFilters}
-                />
-              </div>
-
-              {/* ================= PRODUCTS GRID & TOOLBAR ================= */}
-              <main className="lg:col-span-3 min-w-0 flex flex-col min-h-[580px]">
-                <div className="catalog-toolbar">
-                  <div className="filter-chips flex items-center gap-3">
-                    <span className="font-semibold text-slate-200 flex items-center gap-2 text-sm">
-                      <span>{query ? 'Resultados para “' + query + '”' : category === 'all' ? 'Todos los productos' : categoryName(category)}</span>
-                      <span className="px-2 py-0.5 rounded-full bg-white/10 text-white border border-white/20 font-bold text-xs">{filtered.length}</span>
-                    </span>
-                    {(query || category !== 'all' || stockOnly || verifiedOnly || maxPrice < 100 || selectedTag || selectedProvider) && (
-                      <button
-                        className="icon-button"
-                        aria-label="Limpiar filtros"
-                        onClick={resetAllFilters}
-                      >
-                        <X size={15} />
-                      </button>
-                    )}
-                  </div>
-                  <Picker
-                    value={sort}
-                    onChange={setSort}
-                    label="Ordenar productos"
-                    options={[
-                      {value: 'featured', label: 'Destacados primero'},
-                      {value: 'low', label: 'Menor precio'},
-                      {value: 'high', label: 'Mayor precio'},
-                      {value: 'new', label: 'Más recientes'},
-                      {value: 'name', label: 'Nombre: A–Z'},
-                    ]}
-                  />
+            {/* ================= PRODUCTS GRID ================= */}
+            <div className="w-full mt-8">
+              {error ? (
+                <div className="error-box">
+                  <p>{error}</p>
+                  <button className="button secondary" onClick={() => location.reload()}>
+                    <RotateCcw size={16} /> Reintentar
+                  </button>
                 </div>
-
-                {error ? (
-                  <div className="error-box">
-                    <p>{error}</p>
-                    <button className="button secondary" onClick={() => location.reload()}>
-                      <RotateCcw size={16} /> Reintentar
-                    </button>
-                  </div>
-                ) : !data ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                    {[1, 2, 3, 4, 5, 6].map((n) => (
-                      <Skeleton key={n} className="h-80 rounded-xl" />
+              ) : !data ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                    <Skeleton key={n} className="h-80 rounded-xl" />
+                  ))}
+                </div>
+              ) : filtered.length ? (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
+                    {filtered.slice((Math.min(page, pages) - 1) * pageSize, Math.min(page, pages) * pageSize).map((p) => (
+                      <Card p={p} key={p.id} />
                     ))}
                   </div>
-                ) : filtered.length ? (
-                  <>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                      {filtered.slice((Math.min(page, pages) - 1) * pageSize, Math.min(page, pages) * pageSize).map((p) => (
-                        <Card p={p} key={p.id} />
-                      ))}
-                    </div>
+                  {pages > 1 && (
                     <div className="pagination-row">
                       <small>
                         Mostrando {Math.min(pageSize, filtered.length - (Math.min(page, pages) - 1) * pageSize)} de {filtered.length} productos
@@ -1349,28 +1274,28 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                         </PaginationContent>
                       </Pagination>
                     </div>
-                  </>
-                ) : (
-                  <div className="w-full my-auto flex-1 min-h-[460px] flex flex-col items-center justify-center text-center p-8 sm:p-14 bg-white rounded-3xl border border-slate-200 shadow-sm mt-4">
-                    <div className="size-20 rounded-2xl bg-slate-100 text-black flex items-center justify-center mx-auto mb-5 shadow-sm border border-slate-200">
-                      <Package size={38} className="text-black" />
-                    </div>
-                    <h3 className="text-xl sm:text-2xl font-bold text-slate-900 mb-2 font-display text-center">
-                      No se encontraron productos
-                    </h3>
-                    <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mb-6 leading-relaxed text-center">
-                      Prueba con otros términos de búsqueda o restablece los filtros para ver todo el catálogo.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={resetAllFilters}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-black hover:bg-slate-800 active:scale-95 text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-black/25 transition-all cursor-pointer mx-auto"
-                    >
-                      <span>Ver todos los productos</span>
-                    </button>
+                  )}
+                </>
+              ) : (
+                <div className="w-full my-auto flex-1 min-h-[460px] flex flex-col items-center justify-center text-center p-8 sm:p-14 bg-[#0b0f19] rounded-3xl border border-slate-800 shadow-sm mt-4">
+                  <div className="size-20 rounded-2xl bg-slate-900 text-white flex items-center justify-center mx-auto mb-5 shadow-sm border border-slate-800">
+                    <Package size={38} className="text-white" />
                   </div>
-                )}
-              </main>
+                  <h3 className="text-xl sm:text-2xl font-bold text-white mb-2 font-display text-center">
+                    No se encontraron productos
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-400 max-w-md mx-auto mb-6 leading-relaxed text-center">
+                    Prueba con otros términos de búsqueda o selecciona otra categoría en la barra superior.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={resetAllFilters}
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white hover:bg-slate-200 active:scale-95 text-black text-xs sm:text-sm font-bold rounded-xl shadow-lg transition-all cursor-pointer mx-auto"
+                  >
+                    <span>Ver todos los productos</span>
+                  </button>
+                </div>
+              )}
             </div>
 
             {currency === 'USD' && (
