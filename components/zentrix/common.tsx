@@ -47,7 +47,7 @@ export function Icon({name, ...rest}: {name: string; size?: number; className?: 
 export function Logo() {
   return (
     <a href="/" className="flex items-center gap-3 group shrink-0" aria-label="ZENTRIX DIGITAL, inicio">
-      <div className="size-11 sm:size-12 rounded-2xl bg-slate-950/80 border border-blue-500/30 p-1 flex items-center justify-center shadow-[0_0_20px_rgba(37,99,235,0.4)] group-hover:scale-105 transition-transform overflow-hidden">
+      <div className="size-11 sm:size-12 rounded-2xl bg-slate-950/80 border border-white/20 p-1 flex items-center justify-center shadow-[0_0_20px_rgba(255,255,255,0.15)] group-hover:scale-105 transition-transform overflow-hidden">
         <img
           src="/logo.png"
           alt="Zentrix Digital Logo"
@@ -57,7 +57,7 @@ export function Logo() {
       <div>
         <div className="flex items-center gap-1.5">
           <span className="font-display font-black text-xl sm:text-2xl tracking-tight text-white">ZENTRIX</span>
-          <span className="font-display font-extrabold text-xs px-1.5 py-0.5 bg-[#2563EB] text-white rounded tracking-wide">DIGITAL</span>
+          <span className="font-display font-black text-xs px-1.5 py-0.5 bg-white text-slate-950 rounded tracking-wide">DIGITAL</span>
         </div>
         <span className="text-[10px] text-slate-400 tracking-wider hidden sm:block font-medium">MARKETPLACE AUTORIZADO</span>
       </div>

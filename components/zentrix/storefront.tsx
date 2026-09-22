@@ -248,13 +248,13 @@ function FiltersSidebar({
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-slate-100">
         <h3 className="font-display font-bold text-sm text-slate-900 flex items-center gap-2">
-          <SlidersHorizontal className="size-4 text-blue-600" />
+          <SlidersHorizontal className="size-4 text-slate-900" />
           <span>Filtrar Productos</span>
         </h3>
         <button
           type="button"
           onClick={onResetFilters}
-          className="text-xs text-slate-400 hover:text-blue-600 font-medium cursor-pointer transition-colors"
+          className="text-xs text-slate-400 hover:text-black font-medium cursor-pointer transition-colors"
         >
           Restablecer
         </button>
@@ -266,7 +266,7 @@ function FiltersSidebar({
           <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
             Precio Máximo
           </label>
-          <span className="text-xs font-extrabold text-blue-600 font-display">
+          <span className="text-xs font-extrabold text-slate-950 font-display">
             {currency === 'USD' ? `$${maxPrice} USD` : `S/ ${maxPrice} PEN`}
           </span>
         </div>
@@ -277,7 +277,7 @@ function FiltersSidebar({
           step="5"
           value={maxPrice}
           onChange={(e) => onMaxPriceChange(Number(e.target.value))}
-          className="w-full accent-blue-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg appearance-none"
+          className="w-full accent-black cursor-pointer h-1.5 bg-slate-200 rounded-lg appearance-none"
         />
         <div className="flex justify-between text-[10px] text-slate-400 font-medium mt-1">
           <span>{currency === 'USD' ? '$5' : 'S/ 5'}</span>
@@ -306,8 +306,8 @@ function FiltersSidebar({
                 onClick={() => onToggleTag(isActive ? null : item.tag)}
                 className={`text-xs px-2.5 py-1 rounded-lg border font-semibold transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-blue-600 border-blue-600 text-white shadow-sm'
-                    : 'border-slate-200 text-slate-600 hover:border-blue-500 hover:text-blue-600 bg-white'
+                    ? 'bg-black border-black text-white shadow-sm'
+                    : 'border-slate-200 text-slate-600 hover:border-black hover:text-black bg-white'
                 }`}
               >
                 {item.label}
@@ -324,7 +324,7 @@ function FiltersSidebar({
             type="checkbox"
             checked={stockOnly}
             onChange={(e) => onToggleStock(e.target.checked)}
-            className="rounded text-blue-600 focus:ring-blue-500 size-4 cursor-pointer accent-blue-600"
+            className="rounded text-black focus:ring-black size-4 cursor-pointer accent-black"
           />
           <span>Solo productos en stock</span>
         </label>
@@ -333,7 +333,7 @@ function FiltersSidebar({
             type="checkbox"
             checked={verifiedOnly}
             onChange={(e) => onToggleVerified(e.target.checked)}
-            className="rounded text-blue-600 focus:ring-blue-500 size-4 cursor-pointer accent-blue-600"
+            className="rounded text-black focus:ring-black size-4 cursor-pointer accent-black"
           />
           <span>Solo proveedores verificados (🛡️)</span>
         </label>
@@ -351,7 +351,7 @@ function FiltersSidebar({
               <label
                 key={p.id}
                 className={`flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-50 cursor-pointer text-xs transition-colors ${
-                  isSelected ? 'bg-blue-50/70 font-semibold text-blue-700' : 'text-slate-700'
+                  isSelected ? 'bg-slate-100 font-semibold text-black' : 'text-slate-700'
                 }`}
               >
                 <input
@@ -362,11 +362,11 @@ function FiltersSidebar({
                   onClick={() => {
                     if (isSelected) onSelectProvider(null);
                   }}
-                  className="text-blue-600 focus:ring-blue-500 size-3.5 accent-blue-600 cursor-pointer"
+                  className="text-black focus:ring-black size-3.5 accent-black cursor-pointer"
                 />
                 <span className="truncate flex items-center gap-1 font-medium">
                   {p.name}
-                  {p.verified && <ShieldCheck className="size-3.5 text-blue-600 shrink-0" />}
+                  {p.verified && <ShieldCheck className="size-3.5 text-black shrink-0" />}
                 </span>
               </label>
             );
@@ -567,30 +567,29 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
     const renewablePrice = money(hasDiscount ? p.originalPrice : Number((p.price * 1.15).toFixed(2)));
 
     return (
-      <article className="relative rounded-[26px] bg-[#0b0f19] border border-amber-500/35 hover:border-amber-400/90 p-3.5 flex flex-col justify-between shadow-[0_8px_30px_rgb(0,0,0,0.6)] hover:shadow-[0_0_25px_rgba(245,158,11,0.25)] transition-all duration-300 hover:-translate-y-1.5 group overflow-hidden">
+      <article className="relative rounded-[26px] bg-[#000000] border border-white/20 hover:border-white/70 p-3.5 flex flex-col justify-between shadow-[0_8px_30px_rgb(0,0,0,0.8)] hover:shadow-[0_0_25px_rgba(255,255,255,0.2)] transition-all duration-300 hover:-translate-y-1.5 group overflow-hidden">
         <div>
           {/* Top Badges Bar: Category Glowing Pill + Stock Count Pill */}
           <div className="flex items-center justify-between gap-2 mb-2.5">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-950/40 border border-amber-400/80 text-amber-300 font-extrabold text-[11px] tracking-wider uppercase shadow-[0_0_12px_rgba(251,191,36,0.3)]">
-              <span className="size-4 rounded-full bg-amber-400 text-slate-950 font-black flex items-center justify-center text-[9px]">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/30 text-white font-extrabold text-[11px] tracking-wider uppercase shadow-[0_0_12px_rgba(255,255,255,0.15)]">
+              <span className="size-4 rounded-full bg-white text-slate-950 font-black flex items-center justify-center text-[9px]">
                 {catShort}
               </span>
               <span className="truncate max-w-[130px]">{catName}</span>
             </div>
 
             {p.stock > 0 ? (
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 font-bold text-[11px] shrink-0 shadow-[0_0_8px_rgba(16,185,129,0.25)]">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/25 text-slate-200 font-bold text-[11px] shrink-0 shadow-[0_0_8px_rgba(255,255,255,0.1)]">
                 <span className="relative flex size-2 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full size-2 bg-emerald-400"></span>
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                  <span className="relative inline-flex rounded-full size-2 bg-white"></span>
                 </span>
                 <span>{p.stock} disponibles</span>
               </div>
             ) : (
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-950/40 border border-rose-500/40 text-rose-300 font-bold text-[11px] shrink-0 shadow-[0_0_8px_rgba(244,63,94,0.25)]">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-700 text-zinc-400 font-bold text-[11px] shrink-0 shadow-[0_0_8px_rgba(0,0,0,0.3)]">
                 <span className="relative flex size-2 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full size-2 bg-rose-500"></span>
+                  <span className="relative inline-flex rounded-full size-2 bg-zinc-500"></span>
                 </span>
                 <span>Sin stock</span>
               </div>
@@ -600,7 +599,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
           {/* Product Image Container with Top OFERTA Ribbon & Seller Badge */}
           <div className="relative w-full h-44 rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 flex items-center justify-center group/img">
             {/* Top Red Marquee Ribbon (Moving to the Right) */}
-            <div className="absolute top-0 inset-x-0 overflow-hidden bg-gradient-to-r from-red-600 via-rose-600 to-red-600 text-white py-0.5 shadow-md z-20 select-none pointer-events-none">
+            <div className="absolute top-0 inset-x-0 overflow-hidden bg-gradient-to-r from-zinc-900 via-zinc-800 to-zinc-900 text-white border-b border-white/20 py-0.5 shadow-md z-20 select-none pointer-events-none">
               <div className="animate-marquee-right flex items-center whitespace-nowrap">
                 {Array.from({ length: 16 }).map((_, i) => (
                   <span key={i} className="inline-flex items-center gap-1.5 text-[10px] font-black tracking-widest uppercase px-3 shrink-0">
@@ -627,7 +626,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                     }}
                   />
                   <div className="art-fallback hidden size-full flex-col items-center justify-center p-3 pt-6 bg-gradient-to-tr from-slate-950 via-slate-900 to-slate-800 text-center">
-                    <span className="size-14 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center mb-1">
+                    <span className="size-14 rounded-2xl bg-white/10 border border-white/20 text-white flex items-center justify-center mb-1">
                       <Icon name={p.icon || 'sparkles'} size={32} />
                     </span>
                     <span className="text-xs font-bold text-white line-clamp-1">{p.name}</span>
@@ -635,7 +634,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                 </div>
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center p-3 pt-6 bg-gradient-to-tr from-slate-950 via-slate-900 to-slate-800 text-center">
-                  <span className="size-14 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center mb-1">
+                  <span className="size-14 rounded-2xl bg-white/10 border border-white/20 text-white flex items-center justify-center mb-1">
                     <Icon name={p.icon || 'sparkles'} size={32} />
                   </span>
                   <span className="text-xs font-bold text-white line-clamp-1">{p.name}</span>
@@ -645,7 +644,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
 
             {/* Seller / Verified Avatar Badge (bottom-right) */}
             <div className="absolute bottom-2 right-2 size-8 rounded-full bg-slate-950/95 border border-white/20 p-0.5 shadow-lg flex items-center justify-center overflow-hidden z-20" title="Vendedor Verificado">
-              <div className="size-full rounded-full bg-gradient-to-tr from-purple-600 to-blue-500 flex items-center justify-center text-[10px] font-black text-white">
+              <div className="size-full rounded-full bg-white text-slate-950 font-black flex items-center justify-center text-[10px]">
                 ZX
               </div>
             </div>
@@ -653,7 +652,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
 
           {/* Category Title Below Image */}
           <div className="flex items-center justify-center gap-1.5 mt-3">
-            <span className="size-4 rounded-full bg-amber-400 text-slate-950 font-black flex items-center justify-center text-[9px]">
+            <span className="size-4 rounded-full bg-white text-slate-950 font-black flex items-center justify-center text-[9px]">
               {catShort}
             </span>
             <span className="text-xs font-black tracking-wider uppercase text-slate-400">
@@ -664,13 +663,13 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
           {/* Product Title */}
           <a
             href={'/producto/' + p.slug}
-            className="block text-center font-bold text-white text-sm sm:text-base leading-snug mt-1 line-clamp-2 hover:text-amber-300 transition-colors"
+            className="block text-center font-bold text-white text-sm sm:text-base leading-snug mt-1 line-clamp-2 hover:text-slate-300 transition-colors"
           >
             {p.name}
           </a>
 
           {/* Highlight Subtitle */}
-          <div className="text-center text-xs font-extrabold text-purple-400 mt-1">
+          <div className="text-center text-xs font-extrabold text-slate-300 mt-1">
             {p.subtitle || 'Cuenta completa y garantizada'}
           </div>
 
@@ -684,7 +683,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
             <span className="px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700/80 text-slate-300 text-[10px] font-semibold">
               {p.duration || '1 mes'}
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-amber-950/40 border border-amber-400/80 text-amber-300 text-[10px] font-bold shadow-[0_0_8px_rgba(251,191,36,0.2)]">
+            <span className="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/30 text-white text-[10px] font-bold shadow-[0_0_8px_rgba(255,255,255,0.15)]">
               {p.warranty?.includes('Garantía') ? p.warranty : 'Garantía 30 días'}
             </span>
             <span className="px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700/80 text-slate-300 text-[10px] font-semibold">
@@ -695,16 +694,16 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
           {/* Specs Badges Row 2 */}
           <div className="flex items-center justify-center gap-1.5 mt-2">
             <span className="px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700/80 text-slate-300 text-[10px] font-medium flex items-center gap-1">
-              <span className="text-cyan-400 text-[11px]">📱</span> Todos los dispositivos
+              <span className="text-slate-200 text-[11px]">📱</span> Todos los dispositivos
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-purple-950/40 border border-purple-500/40 text-purple-300 text-[10px] font-medium flex items-center gap-1">
-              <span className="text-purple-400 text-[11px]">⏱️</span> {p.delivery?.replace('Plazo a confirmar por WhatsApp', 'Entrega ~15 min') || 'Entrega ~15 min'}
+            <span className="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 text-slate-200 text-[10px] font-medium flex items-center gap-1">
+              <span className="text-slate-200 text-[11px]">⏱️</span> {p.delivery?.replace('Plazo a confirmar por WhatsApp', 'Entrega ~15 min') || 'Entrega ~15 min'}
             </span>
           </div>
 
-          {/* Green "RENOVABLE" Banner */}
-          <div className="mt-3 w-full py-2 px-3 rounded-xl border border-emerald-500/50 bg-emerald-950/30 text-emerald-400 font-black text-xs flex items-center justify-center gap-1.5 shadow-[0_0_15px_rgba(16,185,129,0.15)] font-mono tracking-wide">
-            <RotateCw size={13} className="text-emerald-400 shrink-0" />
+          {/* RENOVABLE Banner */}
+          <div className="mt-3 w-full py-2 px-3 rounded-xl border border-white/25 bg-white/5 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-[0_0_15px_rgba(255,255,255,0.1)] font-mono tracking-wide">
+            <RotateCw size={13} className="text-white shrink-0" />
             <span>RENOVABLE: {renewablePrice}</span>
           </div>
         </div>
@@ -720,7 +719,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                   {money(p.originalPrice)}
                 </del>
               )}
-              <span className="text-lg sm:text-xl font-black text-purple-400 font-display">
+              <span className="text-lg sm:text-xl font-black text-white font-display">
                 {money(p.price)}
               </span>
               <span className="text-[11px] text-slate-400 font-medium">
@@ -742,7 +741,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                 onClick={() => favorite(p)}
                 className={`size-7 rounded-lg border flex items-center justify-center transition-all shadow-sm ${
                   isFav
-                    ? 'bg-rose-950/50 border-rose-500/60 text-rose-400'
+                    ? 'bg-white/20 border-white text-white'
                     : 'bg-slate-800/90 border-slate-700/90 text-slate-300 hover:text-white hover:bg-slate-700'
                 }`}
                 title={isFav ? 'Quitar de favoritos' : 'Agregar a favoritos'}
@@ -771,16 +770,16 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
               type="button"
               disabled={!p.stock}
               onClick={() => add(p)}
-              className="flex-1 py-2.5 px-3 rounded-xl border-2 border-indigo-500/70 bg-indigo-950/40 hover:bg-indigo-900/60 active:scale-95 text-indigo-200 font-extrabold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-indigo-950/40 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer tracking-wide"
+              className="flex-1 py-2.5 px-3 rounded-xl border-2 border-white/40 bg-white/10 hover:bg-white/20 active:scale-95 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-black/40 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer tracking-wide"
             >
-              <ShoppingCart size={14} className="text-indigo-300 shrink-0" />
+              <ShoppingCart size={14} className="text-white shrink-0" />
               <span className="truncate">{p.stock ? 'Añadir al carrito' : 'Agotado'}</span>
             </button>
             <a
               href={whatsappLink(s.whatsapp || '51935245236', `Hola ZENTRIX DIGITAL, deseo comprar ${p.name} por ${money(p.price)}.`) || '#'}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 py-2.5 px-3 rounded-xl border-2 border-purple-500/70 bg-purple-950/40 hover:bg-purple-900/60 active:scale-95 text-purple-200 font-extrabold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-purple-950/40 cursor-pointer tracking-wide text-center"
+              className="flex-1 py-2.5 px-3 rounded-xl border-2 border-white bg-white hover:bg-slate-200 active:scale-95 text-black font-extrabold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-white/15 cursor-pointer tracking-wide text-center"
             >
               <span className="truncate">WhatsApp</span>
             </a>
@@ -921,12 +920,12 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
       <div className="bg-[#080C14] text-slate-300 text-xs py-2 px-4 border-b border-slate-800">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-4 text-[11px] sm:text-xs">
-            <span className="flex items-center gap-1.5 text-emerald-400 font-medium">
-              <span className="size-2 rounded-full bg-emerald-400 animate-pulse inline-block" style={{boxShadow: '0 0 8px #10B981'}} />
+            <span className="flex items-center gap-1.5 text-white font-medium">
+              <span className="size-2 rounded-full bg-white animate-pulse inline-block" style={{boxShadow: '0 0 8px #FFFFFF'}} />
               Sistema de entrega express activo
             </span>
             <span className="hidden sm:inline-flex items-center gap-1 text-slate-400">
-              <ShieldCheck size={14} className="text-blue-400" />
+              <ShieldCheck size={14} className="text-slate-300" />
               Garantía de reposición en todas las cuentas
             </span>
           </div>
@@ -936,21 +935,21 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
               href={contact || 'https://wa.me/51935245236'}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-emerald-400 text-slate-300 transition-colors flex items-center gap-1"
+              className="hover:text-white text-slate-300 transition-colors flex items-center gap-1"
             >
-              <Phone size={12} className="text-emerald-400" />
+              <Phone size={12} className="text-white" />
               <span>+51 935 245 236</span>
             </a>
             <a
               href="https://t.me/zentrix_soporte"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-sky-400 text-slate-300 transition-colors flex items-center gap-1"
+              className="hover:text-white text-slate-300 transition-colors flex items-center gap-1"
             >
-              <Send size={12} className="text-sky-400" />
+              <Send size={12} className="text-white" />
               <span>@zentrix_soporte</span>
             </a>
-            <a href="/ayuda" className="text-blue-400 hover:text-white underline ml-1 font-medium">
+            <a href="/ayuda" className="text-slate-300 hover:text-white underline ml-1 font-medium">
               Ayuda & FAQ
             </a>
           </div>
@@ -958,7 +957,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
       </div>
 
       {/* ================= MAIN HEADER (NAVBAR) ================= */}
-      <header className="sticky top-0 z-40 bg-[#0F172A] border-b border-slate-800 text-white shadow-xl">
+      <header className="sticky top-0 z-40 bg-[#000000]/95 backdrop-blur-md border-b border-slate-800 text-white shadow-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-20 gap-3">
             <button className="icon-button mobile-only lg:hidden mr-1" aria-label="Abrir menú" onClick={() => setMenuOpen(true)}>
@@ -982,7 +981,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                   aria-expanded={exploreOpen}
                   aria-haspopup="true"
                 >
-                  <LayoutGrid size={16} className="text-blue-400" />
+                  <LayoutGrid size={16} className="text-white" />
                   <span className="hidden sm:inline">Explorar</span>
                   <ChevronDown size={14} className={`text-slate-400 transition-transform duration-150 ${exploreOpen ? 'rotate-180' : ''}`} />
                 </button>
@@ -1003,11 +1002,11 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                           }}
                           className={`w-full flex items-center gap-2.5 px-3 py-1.5 text-xs font-medium rounded-lg text-left transition-colors cursor-pointer ${
                             category === cat.id
-                              ? 'bg-blue-50 text-blue-600 font-semibold'
-                              : 'text-slate-700 hover:bg-slate-100 hover:text-blue-600'
+                              ? 'bg-black text-white font-semibold'
+                              : 'text-slate-700 hover:bg-slate-100 hover:text-black'
                           }`}
                         >
-                          <Icon name={cat.icon} size={15} className={category === cat.id ? 'text-blue-600' : 'text-slate-400'} />
+                          <Icon name={cat.icon} size={15} className={category === cat.id ? 'text-white' : 'text-slate-400'} />
                           <span className="truncate">{cat.name}</span>
                         </button>
                       ))}
@@ -1020,17 +1019,17 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                     <a
                       href="/ayuda"
                       onClick={() => setExploreOpen(false)}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-600 rounded-xl transition-colors"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-black rounded-xl transition-colors"
                     >
-                      <HelpCircle size={16} className="text-blue-500" />
+                      <HelpCircle size={16} className="text-slate-900" />
                       <span>Centro de Ayuda</span>
                     </a>
                     <a
                       href="/contacto"
                       onClick={() => setExploreOpen(false)}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-amber-50 hover:text-amber-600 rounded-xl transition-colors"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-black rounded-xl transition-colors"
                     >
-                      <PackageSearch size={16} className="text-amber-500" />
+                      <PackageSearch size={16} className="text-slate-900" />
                       <span>Solicitar Restock / Mayorista</span>
                     </a>
                   </div>
@@ -1049,15 +1048,15 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                 className="hidden xl:inline-flex text-xs h-9 min-w-[85px]"
               />
 
-              {/* Cart Button with Shake & Yellow Badge */}
+              {/* Cart Button with Monochrome High-Tech Styling */}
               <button
                 onClick={() => setCartOpen(true)}
-                className="relative flex items-center gap-2 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white font-semibold text-xs sm:text-sm px-3.5 sm:px-4 py-2.5 rounded-xl shadow-lg shadow-blue-900/40 hover:shadow-[0_0_20px_rgba(37,99,235,0.5)] transition-all active:scale-95"
+                className="relative flex items-center gap-2 bg-white hover:bg-slate-200 text-black font-semibold text-xs sm:text-sm px-3.5 sm:px-4 py-2.5 rounded-xl shadow-lg shadow-white/15 hover:shadow-[0_0_20px_rgba(255,255,255,0.35)] transition-all active:scale-95 cursor-pointer"
                 aria-label={'Abrir carrito, ' + count + ' productos'}
               >
                 <ShoppingCart size={18} />
                 <span className="hidden md:inline font-bold">Carrito</span>
-                <span className="bg-amber-400 text-slate-950 font-extrabold text-[11px] size-5 rounded-full flex items-center justify-center shadow">
+                <span className="bg-black text-white font-extrabold text-[11px] size-5 rounded-full flex items-center justify-center border border-black/20 shadow">
                   {count}
                 </span>
               </button>
@@ -1081,7 +1080,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                 placeholder="Buscar cuentas, software, licencias, cursos..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                className="w-full bg-white text-slate-900 placeholder-slate-400 text-xs sm:text-sm rounded-xl pl-9 pr-4 py-2 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-white text-slate-900 placeholder-slate-400 text-xs sm:text-sm rounded-xl pl-9 pr-4 py-2 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-white"
               />
               <Search size={15} className="text-slate-400 absolute left-3 top-2.5" />
             </form>
@@ -1096,17 +1095,17 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
             <MatrixBackground />
 
             {/* Glowing radial ambient lights & subtle vignette overlay */}
-            <div className="absolute inset-0 bg-gradient-to-b from-[#0B0F19]/80 via-black/40 to-[#0B0F19]/90 pointer-events-none z-0" />
-            <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[750px] h-[350px] bg-emerald-600/15 blur-[120px] rounded-full pointer-events-none z-0" />
-            <div className="absolute bottom-0 right-10 w-[420px] h-[260px] bg-cyan-400/15 blur-[100px] rounded-full pointer-events-none z-0" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#000000]/80 via-black/40 to-[#000000]/90 pointer-events-none z-0" />
+            <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[750px] h-[350px] bg-white/5 blur-[120px] rounded-full pointer-events-none z-0" />
+            <div className="absolute bottom-0 right-10 w-[420px] h-[260px] bg-white/10 blur-[100px] rounded-full pointer-events-none z-0" />
 
             <div className="relative z-10 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center text-center">
               {/* Category Pill Tag at Top */}
-              <div className="inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-xs sm:text-sm font-semibold text-blue-200 mb-6 shadow-inner mx-auto">
-                <span className="size-2 rounded-full bg-cyan-400 animate-ping" />
+              <div className="inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-xs sm:text-sm font-semibold text-slate-200 mb-6 shadow-inner mx-auto">
+                <span className="size-2 rounded-full bg-white animate-ping" />
                 <span className="text-white">Catálogo Actualizado 2026</span>
                 <span className="text-slate-500">|</span>
-                <span className="text-amber-300 font-bold">Entrega Instantánea</span>
+                <span className="text-white font-bold">Entrega Instantánea</span>
               </div>
 
               {/* Main Techno Display Title (Centered Orbitron Font) */}
@@ -1114,12 +1113,12 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                 <span className="block text-center">Productos Digitales</span>
                 <span className="block text-center mt-1 sm:mt-2">
                   Autorizados con{' '}
-                  <span className="bg-gradient-to-r from-blue-400 via-sky-300 to-cyan-400 bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(255,255,255,0.25)]">
                     Garantía
                   </span>
                 </span>
                 <span className="block text-center mt-1 sm:mt-2">
-                  <span className="bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-400 bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-white via-slate-100 to-slate-300 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(255,255,255,0.25)]">
                     Inmediata
                   </span>
                 </span>
@@ -1287,7 +1286,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                   <div className="filter-chips flex items-center gap-3">
                     <span className="font-semibold text-slate-200 flex items-center gap-2 text-sm">
                       <span>{query ? 'Resultados para “' + query + '”' : category === 'all' ? 'Todos los productos' : categoryName(category)}</span>
-                      <span className="px-2 py-0.5 rounded-full bg-blue-600/20 text-blue-400 font-bold text-xs">{filtered.length}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-white/10 text-white border border-white/20 font-bold text-xs">{filtered.length}</span>
                     </span>
                     {(query || category !== 'all' || stockOnly || verifiedOnly || maxPrice < 100 || selectedTag || selectedProvider) && (
                       <button
@@ -1352,8 +1351,8 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                   </>
                 ) : (
                   <div className="w-full my-auto flex-1 min-h-[460px] flex flex-col items-center justify-center text-center p-8 sm:p-14 bg-white rounded-3xl border border-slate-200 shadow-sm mt-4">
-                    <div className="size-20 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-5 shadow-sm border border-blue-100">
-                      <Package size={38} className="text-blue-600" />
+                    <div className="size-20 rounded-2xl bg-slate-100 text-black flex items-center justify-center mx-auto mb-5 shadow-sm border border-slate-200">
+                      <Package size={38} className="text-black" />
                     </div>
                     <h3 className="text-xl sm:text-2xl font-bold text-slate-900 mb-2 font-display text-center">
                       No se encontraron productos
@@ -1364,7 +1363,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                     <button
                       type="button"
                       onClick={resetAllFilters}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-blue-600/25 transition-all cursor-pointer mx-auto"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-black hover:bg-slate-800 active:scale-95 text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-black/25 transition-all cursor-pointer mx-auto"
                     >
                       <span>Ver todos los productos</span>
                     </button>
@@ -1630,7 +1629,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
             <p>Estamos disponibles todos los días para resolver tus dudas y coordinar tus entregas express.</p>
             <div className="contact-grid">
               <article>
-                <MessageCircle size={32} className="text-emerald-400" />
+                <MessageCircle size={32} className="text-white" />
                 <h2>WhatsApp Oficial</h2>
                 <p>{contact ? 'Atención rápida en español para compras, entregas y soporte de garantías.' : 'Canal en configuración.'}</p>
                 {contact ? (
@@ -1642,7 +1641,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                 )}
               </article>
               <article>
-                <Mail size={32} className="text-sky-400" />
+                <Mail size={32} className="text-white" />
                 <h2>Correo Electrónico</h2>
                 <p>{s.email || 'contacto@zentrixdigital.com'}</p>
                 {s.email && (
