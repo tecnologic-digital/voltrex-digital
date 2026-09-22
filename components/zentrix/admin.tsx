@@ -757,7 +757,7 @@ function ProductEditor({product,settings,providers,onClose,onSaved}:{product:Pro
           className="apm-btn-publish"
           disabled={busy || uploading}
         >
-          {busy ? <Loader2 size={16} className="spin" /> : <CheckCircle2 size={16} />}
+          {busy ? <Loader2 size={16} className="spin" /> : <Check size={16} />}
           <span>Publicar en Catálogo</span>
         </button>
       </div>
