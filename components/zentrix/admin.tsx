@@ -1498,7 +1498,7 @@ function CategoriesPanel({
   async function persistCategories(updated: Category[], successMsg: string) {
     setBusy(true);
     try {
-      await api('admin/settings', { ...settings, categories: updated });
+      await api('admin/categories', { categories: updated });
       setCategories(updated);
       toast.success(successMsg);
       onSaved();
