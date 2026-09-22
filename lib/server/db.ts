@@ -9,7 +9,7 @@ if(!exists){await db().batch([
 db().prepare('INSERT OR IGNORE INTO configuration (id,payload) VALUES (?,?)').bind('settings',JSON.stringify(defaultSettings)),
 db().prepare('INSERT OR IGNORE INTO configuration (id,payload) VALUES (?,?)').bind('coupons',JSON.stringify(demoCoupons)),
 ...demoProducts.map(p=>db().prepare('INSERT OR IGNORE INTO products (id,slug,category,status,stock,payload,updated_at) VALUES (?,?,?,?,?,?,?)').bind(p.id,p.slug,p.category,p.status,p.stock,JSON.stringify(p),p.updatedAt))]);}
-else{try{const s=JSON.parse(exists.payload) as Settings;if(!s.demoMode&&(!s.whatsapp||!s.businessName||!s.email||!s.rateDate)){const fixed={...s,demoMode:true};await db().prepare('UPDATE configuration SET payload=? WHERE id=?').bind(JSON.stringify(fixed),'settings').run();}}catch(e){console.warn('Error auto-repairing settings in initialize',e);}}
+else{try{const s=JSON.parse(exists.payload) as Settings;let changed=false;if(s.brand==='ZENTRIX DIGITAL'){s.brand='VOLTREX DIGITAL';changed=true;}if(!s.demoMode&&(!s.whatsapp||!s.businessName||!s.email||!s.rateDate)){s.demoMode=true;changed=true;}if(changed){await db().prepare('UPDATE configuration SET payload=? WHERE id=?').bind(JSON.stringify(s),'settings').run();}}catch(e){console.warn('Error auto-repairing settings in initialize',e);}}
 const {CEO_USERNAME,CEO_PASSWORD_HASH}=runtime();
 if(CEO_USERNAME&&CEO_PASSWORD_HASH){
  await db().prepare('INSERT OR IGNORE INTO ceo (id,username,hash,must_change,last_totp) VALUES (1,?,?,1,0)').bind(CEO_USERNAME,CEO_PASSWORD_HASH).run();

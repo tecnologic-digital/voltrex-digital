@@ -1,4 +1,4 @@
-# ZENTRIX DIGITAL
+# VOLTREX DIGITAL
 
 Tienda digital completa con catálogo abierto, carrito local, solicitudes por WhatsApp y panel exclusivo para el CEO. Código de la versión 1.0.0.
 
@@ -168,4 +168,4 @@ worker/                 Entrada Cloudflare y cabeceras de seguridad
 
 ## Referencias y autoría
 
-Se tomó como referencia de categoría de producto y navegación el marketplace [Duskyr](https://duskyr.com/market). [Fanostore](https://fanostore.vercel.app/) fue facilitado como referencia, pero no estuvo accesible durante la consulta. El diseño, textos de interfaz y composición de ZENTRIX DIGITAL son propios. El asset del hero es una imagen original generada para este proyecto. Los iconos proceden de Lucide y los componentes de sus paquetes con sus respectivas licencias.
+Se tomó como referencia de categoría de producto y navegación el marketplace [Duskyr](https://duskyr.com/market). [Fanostore](https://fanostore.vercel.app/) fue facilitado como referencia, pero no estuvo accesible durante la consulta. El diseño, textos de interfaz y composición de VOLTREX DIGITAL son propios. El asset del hero es una imagen original generada para este proyecto. Los iconos proceden de Lucide y los componentes de sus paquetes con sus respectivas licencias.

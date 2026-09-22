@@ -598,7 +598,7 @@ function ProductFloatingModal({
             </button>
 
             <a
-              href={whatsappLink(whatsappNumber, `Hola ZENTRIX DIGITAL, deseo comprar ${product.name} (${money(product.price)}).`) || '#'}
+              href={whatsappLink(whatsappNumber, `Hola VOLTREX DIGITAL, deseo comprar ${product.name} (${money(product.price)}).`) || '#'}
               target="_blank"
               rel="noopener noreferrer"
               className="py-2 px-3 rounded-xl border-2 border-purple-500/70 bg-purple-950/50 hover:bg-purple-900/70 active:scale-95 text-purple-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-purple-950/40 cursor-pointer text-center"
@@ -783,7 +783,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
     document.getElementById('catalogo')?.scrollIntoView({behavior: 'smooth', block: 'start'});
   }
 
-  const contact = whatsappLink(s.whatsapp || '51935245236', 'Hola, ZENTRIX DIGITAL. Quisiera información y disponibilidad de sus productos.');
+  const contact = whatsappLink(s.whatsapp || '51935245236', 'Hola, VOLTREX DIGITAL. Quisiera información y disponibilidad de sus productos.');
   const categoryName = (id: string) => s.categories.find((c) => c.id === id)?.name || id;
 
   const filtered = products
@@ -1077,7 +1077,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
               <span className="truncate">{p.stock ? 'Añadir al carrito' : 'Agotado'}</span>
             </button>
             <a
-              href={whatsappLink(s.whatsapp || '51935245236', `Hola ZENTRIX DIGITAL, deseo comprar ${p.name} por ${money(p.price)}.`) || '#'}
+              href={whatsappLink(s.whatsapp || '51935245236', `Hola VOLTREX DIGITAL, deseo comprar ${p.name} por ${money(p.price)}.`) || '#'}
               target="_blank"
               rel="noopener noreferrer"
               className="flex-1 py-2.5 px-3 rounded-xl border-2 border-purple-500/70 bg-purple-950/40 hover:bg-purple-900/60 active:scale-95 text-purple-200 font-extrabold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-purple-950/40 cursor-pointer tracking-wide text-center"
@@ -1242,13 +1242,13 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
               <span>+51 935 245 236</span>
             </a>
             <a
-              href="https://t.me/zentrix_soporte"
+              href="https://t.me/voltrex_soporte"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-[#1CCEFB] text-[#D0D0D5] transition-colors flex items-center gap-1"
             >
               <Send size={12} className="text-[#067DF5]" />
-              <span>@zentrix_soporte</span>
+              <span>@voltrex_soporte</span>
             </a>
             <a href="/ayuda" className="text-[#067DF5] hover:text-[#1CCEFB] underline ml-1 font-medium">
               Ayuda & FAQ
@@ -1638,7 +1638,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
             <div className="section-top">
               <div>
                 <p className="eyebrow muted">PROCESO RÁPIDO & SEGURO</p>
-                <h2>¿Cómo funciona ZENTRIX DIGITAL?</h2>
+                <h2>¿Cómo funciona VOLTREX DIGITAL?</h2>
               </div>
               <span className="muted-text">Tu compra digital en 3 simples pasos.</span>
             </div>
@@ -1685,7 +1685,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
           <section className="wrap contact-section">
             <p className="eyebrow muted">ATENCIÓN PERSONALIZADA</p>
             <h1>
-              Canales oficiales de <em>ZENTRIX DIGITAL</em>
+              Canales oficiales de <em>VOLTREX DIGITAL</em>
             </h1>
             <p>Estamos disponibles todos los días para resolver tus dudas y coordinar tus entregas express.</p>
             <div className="contact-grid">
@@ -1704,7 +1704,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
               <article>
                 <Mail size={32} className="text-white" />
                 <h2>Correo Electrónico</h2>
-                <p>{s.email || 'contacto@zentrixdigital.com'}</p>
+                <p>{s.email || 'contacto@voltrexdigital.com'}</p>
                 {s.email && (
                   <a className="text-link" href={'mailto:' + s.email}>
                     Escribir un correo <ArrowUpRight size={15} />
@@ -1734,7 +1734,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                 : 'Términos y Condiciones'}
             </h1>
             {s.demoMode && (
-              <p className="demo-note">Contenido legal y condiciones de servicio del marketplace ZENTRIX DIGITAL.</p>
+              <p className="demo-note">Contenido legal y condiciones de servicio del marketplace VOLTREX DIGITAL.</p>
             )}
             <p className="preline">
               {slug === 'privacidad'
@@ -1786,7 +1786,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
           </div>
         </div>
         <div className="wrap footer-bottom">
-          <span>© {new Date().getFullYear()} ZENTRIX DIGITAL. Todos los derechos reservados.</span>
+          <span>© {new Date().getFullYear()} VOLTREX DIGITAL. Todos los derechos reservados.</span>
           <span>Marketplace tecnológico de productos digitales</span>
         </div>
       </footer>
@@ -1821,7 +1821,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
         <SheetContent side="left" className="mobile-menu">
           <SheetHeader>
-            <SheetTitle>ZENTRIX DIGITAL</SheetTitle>
+            <SheetTitle>VOLTREX DIGITAL</SheetTitle>
             <SheetDescription>Explora tu mundo digital.</SheetDescription>
           </SheetHeader>
           <nav>
@@ -2110,7 +2110,7 @@ function CheckoutForm({cart, settings: s, subtotal}: {cart: CartItem[]; settings
             value={coupon}
             maxLength={30}
             onChange={(e) => setCoupon(e.target.value.toUpperCase())}
-            placeholder={s.demoMode ? 'Prueba ZENTRIX10' : 'Código de cupón'}
+            placeholder={s.demoMode ? 'Prueba VOLTREX10' : 'Código de cupón'}
           />
           <button type="button" onClick={applyCoupon}>
             Aplicar

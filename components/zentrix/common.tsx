@@ -104,7 +104,7 @@ export function ProductArt({product, large = false}: {product: Product; large?: 
         <img src={product.gallery[0]} alt={product.name} loading="lazy" />
       ) : (
         <>
-          <span className="art-meta">ZENTRIX OFFICIAL</span>
+          <span className="art-meta">VOLTREX OFFICIAL</span>
           <span className="art-icon">
             <Icon name={product.icon} size={large ? 96 : 52} />
           </span>
