@@ -1759,7 +1759,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
       <footer className="site-footer">
         <div className="wrap footer-main">
           <div>
-            <Logo />
+            <Logo className="h-14 sm:h-16 md:h-20 max-w-[320px] mb-2" />
             <p>{s.tagline || 'Tu próximo nivel digital empieza aquí. Cuentas premium y licencias autorizadas con garantía inmediata.'}</p>
             <span className="footer-location">
               <Globe size={14} /> {s.country || 'Perú'} · Cobertura internacional

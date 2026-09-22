@@ -52,13 +52,13 @@ export function Icon({name, ...rest}: {name: string; size?: number; className?: 
   return <C {...rest} />;
 }
 
-export function Logo() {
+export function Logo({className = ''}: {className?: string}) {
   return (
     <a href="/" className="flex items-center group shrink-0" aria-label="VOLTREX STREAMING SHOP, inicio">
       <img
         src="/images/voltrex-logo.png"
         alt="VOLTREX STREAMING SHOP"
-        className="h-9 sm:h-11 md:h-12 w-auto max-h-12 object-contain transition-transform group-hover:scale-105"
+        className={`h-11 sm:h-14 md:h-16 lg:h-[68px] w-auto max-w-[240px] sm:max-w-[290px] md:max-w-[340px] object-contain transition-transform group-hover:scale-105 ${className}`}
       />
     </a>
   );
