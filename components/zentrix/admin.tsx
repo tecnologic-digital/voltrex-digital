@@ -48,6 +48,10 @@ const [editingProvider,setEditingProvider]=useState<Provider|null>(null);
 const [deletingProvider,setDeletingProvider]=useState<Provider|null>(null);
 const [deletingProduct,setDeletingProduct]=useState<Product|null>(null);
 const [confirmClearCatalog,setConfirmClearCatalog]=useState(false);
+const [confirmClearProviders,setConfirmClearProviders]=useState(false);
+const [confirmClearOrders,setConfirmClearOrders]=useState(false);
+const [deletingOrder,setDeletingOrder]=useState<Order|null>(null);
+const [confirmClearAudit,setConfirmClearAudit]=useState(false);
 
 useEffect(()=>{
   try{
@@ -82,15 +86,21 @@ function newProduct(){setEditing({id:'',slug:'',name:'',category:data!.settings.
 async function saveArchive(){if(!archive)return;setBusy(true);try{await api('admin/products',{...archive,status:archive.status==='archived'?'draft':'archived'});setArchive(null);await refresh();toast.success('Estado del producto actualizado.');}catch(e){toast.error((e as Error).message);}finally{setBusy(false);}}
 async function deleteSingleProduct(){if(!deletingProduct)return;setBusy(true);try{await api('admin/products',{id:deletingProduct.id},'DELETE');setDeletingProduct(null);await refresh();toast.success('Producto eliminado del catálogo.');}catch(e){toast.error((e as Error).message);}finally{setBusy(false);}}
 async function clearEntireCatalog(){setBusy(true);try{await api('admin/products',{all:true},'DELETE');setConfirmClearCatalog(false);await refresh();toast.success('Catálogo completo eliminado.');}catch(e){toast.error((e as Error).message);}finally{setBusy(false);}}
+async function deleteSingleOrder(){if(!deletingOrder)return;setBusy(true);try{await api('admin/orders',{id:deletingOrder.id},'DELETE');setDeletingOrder(null);await refresh();toast.success('Pedido eliminado.');}catch(e){toast.error((e as Error).message);}finally{setBusy(false);}}
+async function clearAllOrders(){setBusy(true);try{await api('admin/orders',{all:true},'DELETE');setConfirmClearOrders(false);await refresh();toast.success('Historial de pedidos eliminado.');}catch(e){toast.error((e as Error).message);}finally{setBusy(false);}}
+async function clearAllAudit(){setBusy(true);try{await api('admin/audit',{},'DELETE');setConfirmClearAudit(false);await refresh();toast.success('Historial de actividad eliminado.');}catch(e){toast.error((e as Error).message);}finally{setBusy(false);}}
+function clearAllProviders(){saveProvidersList([]);toast.success('Proveedores eliminados.');setConfirmClearProviders(false);}
+function resetProviders(){saveProvidersList(INITIAL_PROVIDERS);toast.success('Proveedores restablecidos a la lista inicial.');}
 function exportCatalog(){const blob=new Blob([JSON.stringify({products:data!.products,settings:data!.settings,coupons:data!.coupons},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='zentrix-catalogo-backup.json';a.click();URL.revokeObjectURL(url);}
-function OrdersTable({orders}:{orders:Order[]}){return orders.length?<Table className="admin-table"><TableHeader><TableRow><TableHead>Referencia / cliente</TableHead><TableHead>Total</TableHead><TableHead>Estado</TableHead><TableHead>Fecha</TableHead><TableHead>Detalle</TableHead></TableRow></TableHeader><TableBody>{orders.map(o=><TableRow key={o.id}><TableCell><b>{o.id.slice(0,15)}…</b><div className="muted-text">{o.name}{o.demo?' · PRUEBA':''}</div></TableCell><TableCell>{sol(o.total)}</TableCell><TableCell><span className={'status-tag '+o.status}>{statuses[o.status]}</span></TableCell><TableCell>{new Date(o.createdAt).toLocaleDateString('es-PE')}</TableCell><TableCell><button className="icon-button" onClick={()=>setSelected(o)} aria-label={'Ver pedido '+o.id}><ArrowUpRight size={17}/></button></TableCell></TableRow>)}</TableBody></Table>:<EmptyState title="Todavía no hay solicitudes" text="Los pedidos que preparen los visitantes aparecerán aquí."/>}
-return <SidebarProvider className="admin-root"><Toaster richColors position="bottom-right"/><Sidebar className="admin-sidebar"><SidebarHeader className="admin-logo"><Logo/><p className="ceo-label">CONTROL CENTER · CEO</p></SidebarHeader><SidebarContent className="p-3"><SidebarMenu>{navigation.map(n=><SidebarMenuItem key={n.id}><SidebarMenuButton asChild isActive={section===n.id}><a href={'/admin'+(n.id?'/'+n.id:'')}><n.icon/><span>{n.name}</span></a></SidebarMenuButton></SidebarMenuItem>)}</SidebarMenu></SidebarContent><SidebarFooter className="p-4"><SidebarMenuButton onClick={async()=>{try{await api('auth/logout',{});location.href='/admin/login';}catch(e){toast.error((e as Error).message);}}}><LogOut/><span>Cerrar sesión</span></SidebarMenuButton></SidebarFooter></Sidebar><main className="admin-main"><header className="admin-top"><SidebarTrigger/><div><h1>{title}</h1><p>ZENTRIX DIGITAL / Administración</p></div><a className="text-link" href="/" target="_blank" rel="noopener noreferrer">Ver tienda <ArrowUpRight size={17}/></a></header>{error&&<div className="security-note" role="alert">{error}</div>}{data.security.mustChange&&section!=='seguridad'&&<div className="security-note">Tu primera acción: <a href="/admin/seguridad" className="text-link">cambia la contraseña temporal <ArrowUpRight size={14}/></a> para habilitar la administración.</div>}
-{section===''&&<><div className="admin-intro"><p className="eyebrow">TODO BAJO TU CONTROL</p><h2>Bienvenido a tu centro de operaciones.</h2><p>Tu catálogo, tus pedidos y tu próxima gran idea.</p></div><div className="stats-grid">{[[String(data.products.filter(p=>p.status==='published').length),'Productos publicados','Incluye ejemplos visibles',Package],[String(newOrders.length),'Solicitudes nuevas','Sin contar pruebas',ShoppingBag],[String(sold.length),'Ventas confirmadas','Confirmadas por el CEO',CheckCircle2],[sol(sold.reduce((n,o)=>n+o.total,0)),'Total confirmado','Sobre los últimos 300 pedidos',Wallet]].map(([value,label,sub,C],i)=>{const I=C as typeof Package;return <article className="stat-box" key={i}><p>{label as string}<I/></p><strong>{value as string}</strong><small>{sub as string}</small></article>})}</div>{data.settings.demoMode&&<div className="security-note">La tienda está en modo demostración. Completa la configuración, activa la verificación en dos pasos y publica tus productos autorizados antes de habilitar pedidos reales.</div>}<section className="admin-panel"><div className="section-top"><h2>Últimas solicitudes</h2><a href="/admin/pedidos" className="text-link">Ver todas <ArrowUpRight size={16}/></a></div><OrdersTable orders={data.orders.slice(0,5)}/></section><div className="admin-toolbar"><a className="button primary" href="/admin/productos"><Plus size={17}/> Administrar productos</a><button className="button secondary" onClick={exportCatalog}><Download size={16}/> Exportar catálogo</button></div></>}
+function OrdersTable({orders,onDelete}:{orders:Order[];onDelete?:(o:Order)=>void}){return orders.length?<Table className="admin-table"><TableHeader><TableRow><TableHead>Referencia / cliente</TableHead><TableHead>Total</TableHead><TableHead>Estado</TableHead><TableHead>Fecha</TableHead><TableHead>Acciones</TableHead></TableRow></TableHeader><TableBody>{orders.map(o=><TableRow key={o.id}><TableCell><b>{o.id.slice(0,15)}…</b><div className="muted-text">{o.name}{o.demo?' · PRUEBA':''}</div></TableCell><TableCell>{sol(o.total)}</TableCell><TableCell><span className={'status-tag '+o.status}>{statuses[o.status]}</span></TableCell><TableCell>{new Date(o.createdAt).toLocaleDateString('es-PE')}</TableCell><TableCell><div className="table-actions"><button className="icon-button" onClick={()=>setSelected(o)} aria-label={'Ver pedido '+o.id} title="Ver detalle"><ArrowUpRight size={17}/></button>{onDelete&&<button className="icon-button text-red-400 hover:text-red-300 hover:bg-red-950/60" onClick={()=>onDelete(o)} aria-label={'Eliminar pedido '+o.id} title="Eliminar pedido"><Trash2 size={16}/></button>}</div></TableCell></TableRow>)}</TableBody></Table>:<EmptyState title="Todavía no hay solicitudes" text="Los pedidos que preparen los visitantes aparecerán aquí."/>}
+return <SidebarProvider className="admin-root"><Toaster richColors position="bottom-right"/><Sidebar className="admin-sidebar"><SidebarHeader className="admin-logo"><Logo/><p className="ceo-label">CONTROL CENTER · CEO</p></SidebarHeader><SidebarContent className="p-3"><SidebarMenu>{navigation.map(n=><SidebarMenuItem key={n.id}><SidebarMenuButton asChild isActive={section===n.id}><a href={'/admin'+(n.id?'/'+n.id:'')}><n.icon/><span>{n.name}</span></a></SidebarMenuButton></SidebarMenuItem>)}</SidebarMenu></SidebarContent><SidebarFooter className="p-4"><SidebarMenuButton onClick={async()=>{try{await api('auth/logout',{});location.href='/admin/login';}catch(e){toast.error((e as Error).message);}}}><LogOut/><span>Cerrar sesión</span></SidebarMenuButton></SidebarFooter></Sidebar><main className="admin-main"><header className="admin-top"><SidebarTrigger/><div><h1>{title}</h1><p>ZENTRIX DIGITAL / Administración</p></div><div className="flex items-center gap-3">{section==='auditoria'&&<button type="button" className="px-3.5 py-2 bg-red-950/40 hover:bg-red-900/60 text-red-400 hover:text-red-300 border border-red-800/60 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm cursor-pointer" onClick={()=>{if(!data.audit.length){toast.info('No hay actividad registrada para eliminar.');return;}setConfirmClearAudit(true);}} title="Eliminar historial de actividad"><Trash2 size={15}/><span>Eliminar Actividad</span></button>}<a className="text-link" href="/" target="_blank" rel="noopener noreferrer">Ver tienda <ArrowUpRight size={17}/></a></div></header>{error&&<div className="security-note" role="alert">{error}</div>}{data.security.mustChange&&section!=='seguridad'&&<div className="security-note">Tu primera acción: <a href="/admin/seguridad" className="text-link">cambia la contraseña temporal <ArrowUpRight size={14}/></a> para habilitar la administración.</div>}
+{section===''&&<><div className="admin-intro"><p className="eyebrow">TODO BAJO TU CONTROL</p><h2>Bienvenido a tu centro de operaciones.</h2><p>Tu catálogo, tus pedidos y tu próxima gran idea.</p></div><div className="stats-grid">{[[String(data.products.filter(p=>p.status==='published').length),'Productos publicados','Incluye ejemplos visibles',Package],[String(newOrders.length),'Solicitudes nuevas','Sin contar pruebas',ShoppingBag],[String(sold.length),'Ventas confirmadas','Confirmadas por el CEO',CheckCircle2],[sol(sold.reduce((n,o)=>n+o.total,0)),'Total confirmado','Sobre los últimos 300 pedidos',Wallet]].map(([value,label,sub,C],i)=>{const I=C as typeof Package;return <article className="stat-box" key={i}><p>{label as string}<I/></p><strong>{value as string}</strong><small>{sub as string}</small></article>})}</div>{data.settings.demoMode&&<div className="security-note">La tienda está en modo demostración. Completa la configuración, activa la verificación en dos pasos y publica tus productos autorizados antes de habilitar pedidos reales.</div>}<section className="admin-panel"><div className="section-top"><h2>Últimas solicitudes</h2><a href="/admin/pedidos" className="text-link">Ver todas <ArrowUpRight size={16}/></a></div><OrdersTable orders={data.orders.slice(0,5)} onDelete={o=>setDeletingOrder(o)}/></section><div className="admin-toolbar"><a className="button primary" href="/admin/productos"><Plus size={17}/> Administrar productos</a><button className="button secondary" onClick={exportCatalog}><Download size={16}/> Exportar catálogo</button></div></>}
 {section==='productos'&&<><div className="admin-toolbar"><div className="input-icon"><Search/><input className="admin-search" value={query} onChange={e=>setQuery(e.target.value)} aria-label="Buscar en productos" placeholder="Buscar por nombre o SKU"/></div><div className="flex items-center gap-2.5 flex-wrap"><Picker value={status} onChange={setStatus} label="Estado" options={[{value:'all',label:'Todos los estados'},{value:'published',label:'Publicados'},{value:'draft',label:'Borradores'},{value:'archived',label:'Archivados'}]}/>{data.products.length>0&&<button type="button" className="px-3.5 py-2.5 bg-red-950/40 hover:bg-red-900/60 text-red-400 hover:text-red-300 border border-red-800/60 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm cursor-pointer" onClick={()=>setConfirmClearCatalog(true)} title="Eliminar catálogo completo"><Trash2 size={15}/><span>Eliminar Catálogo</span></button>}<button className="button primary" onClick={newProduct}><Plus size={17}/> Nuevo producto</button></div></div><section className="admin-panel">{ps.length?<Table className="admin-table"><TableHeader><TableRow><TableHead>Producto</TableHead><TableHead>Precio</TableHead><TableHead>Stock</TableHead><TableHead>Estado</TableHead><TableHead>Acciones</TableHead></TableRow></TableHeader><TableBody>{ps.map(p=><TableRow key={p.id}><TableCell><div className="table-product"><span className="mini-art" style={{color:p.color}}><Icon name={p.icon} size={22}/></span><div><b>{p.name}</b><small>{p.id}{p.demo?' · EJEMPLO':''}</small></div></div></TableCell><TableCell>{sol(p.price)}</TableCell><TableCell>{p.stock}</TableCell><TableCell><span className={'status-tag '+p.status}>{statuses[p.status]}</span></TableCell><TableCell><div className="table-actions"><button className="icon-button" onClick={()=>setEditing(p)} aria-label={'Editar '+p.name} title="Editar detalles"><Pencil size={16}/></button><button className="icon-button" onClick={()=>setArchive(p)} aria-label={(p.status==='archived'?'Restaurar ':'Archivar ')+p.name} title={p.status==='archived'?'Restaurar producto':'Archivar producto'}>{p.status==='archived'?<RotateCcw size={16}/>:<Archive size={16}/>}</button>{p.status==='published'&&<a href={'/producto/'+p.slug} className="icon-button" aria-label={'Ver '+p.name} title="Ver en tienda" target="_blank" rel="noopener noreferrer"><ArrowUpRight size={16}/></a>}<button className="icon-button text-red-400 hover:text-red-300 hover:bg-red-950/60" onClick={()=>setDeletingProduct(p)} aria-label={'Eliminar '+p.name} title="Eliminar producto definitivamente"><Trash2 size={16}/></button></div></TableCell></TableRow>)}</TableBody></Table>:<EmptyState title="No hay productos" text="Crea un producto o cambia los filtros."/>}</section><button className="button secondary" onClick={exportCatalog}><Download size={16}/> Exportar catálogo JSON</button></>}
-{section==='proveedores'&&<ProvidersPanel providers={providers} onNew={()=>{setEditingProvider(null);setProviderModalOpen(true);}} onEdit={(p)=>{setEditingProvider(p);setProviderModalOpen(true);}} onDelete={(p)=>setDeletingProvider(p)}/>}
-{section==='pedidos'&&<><div className="admin-toolbar"><div className="input-icon"><Search/><input className="admin-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar pedido o cliente" aria-label="Buscar pedidos"/></div><Picker value={status} onChange={setStatus} label="Estado del pedido" options={[{value:'all',label:'Todos los estados'},...['new','pending','completed','cancelled'].map(value=>({value,label:statuses[value]}))]}/></div><section className="admin-panel"><OrdersTable orders={os}/></section></>}
+{section==='proveedores'&&<ProvidersPanel providers={providers} onNew={()=>{setEditingProvider(null);setProviderModalOpen(true);}} onEdit={(p)=>{setEditingProvider(p);setProviderModalOpen(true);}} onDelete={(p)=>setDeletingProvider(p)} onClearAll={()=>setConfirmClearProviders(true)} onReset={resetProviders}/>}
+{section==='pedidos'&&<><div className="admin-toolbar"><div className="input-icon"><Search/><input className="admin-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar pedido o cliente" aria-label="Buscar pedidos"/></div><div className="flex items-center gap-2.5 flex-wrap"><button type="button" className="px-3.5 py-2.5 bg-red-950/40 hover:bg-red-900/60 text-red-400 hover:text-red-300 border border-red-800/60 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm cursor-pointer" onClick={()=>{if(!data.orders.length){toast.info('No hay pedidos registrados para eliminar.');return;}setConfirmClearOrders(true);}} title="Eliminar todas las solicitudes"><Trash2 size={15}/><span>Eliminar Pedidos</span></button><Picker value={status} onChange={setStatus} label="Estado del pedido" options={[{value:'all',label:'Todos los estados'},...['new','pending','completed','cancelled'].map(value=>({value,label:statuses[value]}))]}/></div></div><section className="admin-panel"><OrdersTable orders={os} onDelete={o=>setDeletingOrder(o)}/></section></>}
 {section==='categorias'&&<CategoriesPanel settings={data.settings} products={data.products} onSaved={refresh}/>}
-{['apariencia','configuracion'].includes(section)&&<SettingsEditor key={section} section={section} initial={data.settings} onSaved={refresh}/>}
+{section==='apariencia'&&<SettingsEditor key={section} section={section} initial={data.settings} onSaved={refresh}/>}
+{section==='configuracion'&&<SettingsEditor key={section} section={section} initial={data.settings} onSaved={refresh}/>}
 {section==='promociones'&&<CouponsEditor initial={data.coupons} onSaved={refresh}/>}
 {section==='seguridad'&&<SecurityPanel security={data.security} onSaved={refresh}/>}
 {section==='suscriptores'&&<section className="admin-panel"><h2>Novedades por correo</h2><p>Personas que dieron su consentimiento. Esta web recoge suscripciones; el envío de campañas se gestiona aparte.</p>{data.subscribers.length?<Table className="admin-table"><TableHeader><TableRow><TableHead>Correo</TableHead><TableHead>Alta</TableHead><TableHead>Gestionar</TableHead></TableRow></TableHeader><TableBody>{data.subscribers.map(x=><TableRow key={x.email}><TableCell>{x.email}</TableCell><TableCell>{new Date(x.created_at).toLocaleDateString('es-PE')}</TableCell><TableCell><Unsubscribe email={x.email} onSaved={refresh}/></TableCell></TableRow>)}</TableBody></Table>:<EmptyState title="Aún no hay suscriptores" text="Las suscripciones del formulario de novedades aparecerán aquí."/>}</section>}
@@ -100,6 +110,10 @@ return <SidebarProvider className="admin-root"><Toaster richColors position="bot
 <AlertDialog open={!!deletingProvider} onOpenChange={v=>{if(!v)setDeletingProvider(null);}}><AlertDialogContent className="admin-alert"><AlertDialogHeader><AlertDialogTitle>¿Eliminar proveedor?</AlertDialogTitle><AlertDialogDescription>¿Estás seguro de eliminar el proveedor "{deletingProvider?.name}"? Esta acción no se puede deshacer.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><AlertDialogAction onClick={()=>{if(!deletingProvider)return;if(providers.length<=1){toast.error('No puedes eliminar el único proveedor existente.');setDeletingProvider(null);return;}const updated=providers.filter(p=>p.id!==deletingProvider.id);saveProvidersList(updated);toast.info(`Proveedor "${deletingProvider.name}" eliminado`);setDeletingProvider(null);}}>Eliminar</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
 <AlertDialog open={!!deletingProduct} onOpenChange={v=>{if(!v)setDeletingProduct(null);}}><AlertDialogContent className="admin-alert"><AlertDialogHeader><AlertDialogTitle>¿Eliminar producto definitivamente?</AlertDialogTitle><AlertDialogDescription>¿Estás seguro de eliminar el producto "{deletingProduct?.name}"? Esta acción no se puede deshacer y borrará el producto del catálogo.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><AlertDialogAction disabled={busy} className="bg-red-600 hover:bg-red-700 text-white font-bold" onClick={e=>{e.preventDefault();deleteSingleProduct();}}>Eliminar</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
 <AlertDialog open={confirmClearCatalog} onOpenChange={setConfirmClearCatalog}><AlertDialogContent className="admin-alert"><AlertDialogHeader><AlertDialogTitle>⚠️ ¿Eliminar catálogo completo?</AlertDialogTitle><AlertDialogDescription>¿Estás seguro de ELIMINAR TODOS los productos del catálogo ({data.products.length} productos)? Esta acción no se puede deshacer.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><AlertDialogAction disabled={busy} className="bg-red-600 hover:bg-red-700 text-white font-bold" onClick={e=>{e.preventDefault();clearEntireCatalog();}}>Sí, eliminar todo</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+<AlertDialog open={confirmClearProviders} onOpenChange={setConfirmClearProviders}><AlertDialogContent className="admin-alert"><AlertDialogHeader><AlertDialogTitle>⚠️ ¿Eliminar todos los proveedores?</AlertDialogTitle><AlertDialogDescription>¿Estás seguro de eliminar los {providers.length} proveedores registrados? Podrás restablecer la lista inicial en cualquier momento.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><AlertDialogAction className="bg-red-600 hover:bg-red-700 text-white font-bold" onClick={clearAllProviders}>Sí, eliminar todos</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+<AlertDialog open={confirmClearOrders} onOpenChange={setConfirmClearOrders}><AlertDialogContent className="admin-alert"><AlertDialogHeader><AlertDialogTitle>⚠️ ¿Eliminar todos los pedidos?</AlertDialogTitle><AlertDialogDescription>¿Estás seguro de ELIMINAR TODAS las solicitudes de pedidos ({data.orders.length} pedidos)? Esta acción no se puede deshacer.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><AlertDialogAction disabled={busy} className="bg-red-600 hover:bg-red-700 text-white font-bold" onClick={e=>{e.preventDefault();clearAllOrders();}}>Sí, eliminar pedidos</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+<AlertDialog open={!!deletingOrder} onOpenChange={v=>{if(!v)setDeletingOrder(null);}}><AlertDialogContent className="admin-alert"><AlertDialogHeader><AlertDialogTitle>¿Eliminar pedido definitivamente?</AlertDialogTitle><AlertDialogDescription>¿Estás seguro de eliminar el pedido "{deletingOrder?.id}" de {deletingOrder?.name}? Esta acción no se puede deshacer.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><AlertDialogAction disabled={busy} className="bg-red-600 hover:bg-red-700 text-white font-bold" onClick={e=>{e.preventDefault();deleteSingleOrder();}}>Eliminar</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+<AlertDialog open={confirmClearAudit} onOpenChange={setConfirmClearAudit}><AlertDialogContent className="admin-alert"><AlertDialogHeader><AlertDialogTitle>⚠️ ¿Eliminar registro de actividad?</AlertDialogTitle><AlertDialogDescription>¿Estás seguro de vaciar el historial de auditoría ({data.audit.length} registros)? Esta acción no se puede deshacer.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><AlertDialogAction disabled={busy} className="bg-red-600 hover:bg-red-700 text-white font-bold" onClick={e=>{e.preventDefault();clearAllAudit();}}>Sí, eliminar actividad</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
 <AlertDialog open={!!archive} onOpenChange={v=>{if(!v)setArchive(null);}}><AlertDialogContent className="admin-alert"><AlertDialogHeader><AlertDialogTitle>{archive?.status==='archived'?'¿Restaurar como borrador?':'¿Archivar este producto?'}</AlertDialogTitle><AlertDialogDescription>{archive?.name}. {archive?.status==='archived'?'Podrás revisarlo antes de volver a publicarlo.':'Dejará de aparecer en la tienda. Podrás restaurarlo desde Archivados.'}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><AlertDialogAction disabled={busy} onClick={e=>{e.preventDefault();saveArchive();}}>{archive?.status==='archived'?'Restaurar':'Archivar'}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
 <Dialog open={!!selected} onOpenChange={v=>{if(!v)setSelected(null);}}><DialogContent className="admin-dialog"><DialogHeader><DialogTitle>Detalle de solicitud</DialogTitle><DialogDescription>{selected?.id}</DialogDescription></DialogHeader>{selected&&<OrderDetail order={selected} onSaved={async()=>{setSelected(null);await refresh();}}/>}</DialogContent></Dialog></SidebarProvider>;
 }
@@ -777,11 +791,15 @@ function ProvidersPanel({
   onNew,
   onEdit,
   onDelete,
+  onClearAll,
+  onReset,
 }: {
   providers: Provider[];
   onNew: () => void;
   onEdit: (p: Provider) => void;
   onDelete: (p: Provider) => void;
+  onClearAll?: () => void;
+  onReset?: () => void;
 }) {
   return (
     <div className="providers-section-wrapper">
@@ -800,108 +818,145 @@ function ProvidersPanel({
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          className="providers-btn-new"
-          onClick={onNew}
-        >
-          <Plus size={15} />
-          <span>+ Nuevo Proveedor</span>
-        </button>
+        <div className="flex items-center gap-2.5 flex-wrap">
+          {providers.length > 0 ? (
+            <button
+              type="button"
+              className="px-3.5 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 border border-red-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
+              onClick={onClearAll}
+              title="Eliminar todos los proveedores"
+            >
+              <Trash2 size={15} />
+              <span>Eliminar Proveedores</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
+              onClick={onReset}
+              title="Restablecer proveedores iniciales"
+            >
+              <RotateCcw size={14} />
+              <span>Restablecer Lista</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="providers-btn-new"
+            onClick={onNew}
+          >
+            <Plus size={15} />
+            <span>+ Nuevo Proveedor</span>
+          </button>
+        </div>
       </div>
 
-      {/* 2-Column Responsive Grid */}
-      <div className="providers-grid">
-        {providers.map((p) => {
-          const logo = p.logo || p.name.slice(0, 2).toUpperCase();
-          const cleanWa = p.whatsapp ? p.whatsapp.replace(/[^0-9]/g, '') : '';
-          const cleanTg = p.telegram ? p.telegram.replace('@', '') : '';
+      {/* 2-Column Responsive Grid or Empty State */}
+      {providers.length > 0 ? (
+        <div className="providers-grid">
+          {providers.map((p) => {
+            const logo = p.logo || p.name.slice(0, 2).toUpperCase();
+            const cleanWa = p.whatsapp ? p.whatsapp.replace(/[^0-9]/g, '') : '';
+            const cleanTg = p.telegram ? p.telegram.replace('@', '') : '';
 
-          return (
-            <div key={p.id} className="provider-card">
-              <div className="provider-card-top">
-                <div className="provider-card-main">
-                  <div className="provider-avatar">
-                    {logo}
-                  </div>
-                  <div className="provider-info">
-                    <h4>
-                      <span>{p.name}</span>
-                      {p.verified && (
-                        <span title="Verificado" className="inline-flex">
-                          <BadgeCheck size={16} className="text-blue-600 inline shrink-0" />
-                        </span>
-                      )}
-                    </h4>
-                    <div className="provider-stats">
-                      <ShoppingBag size={12} className="text-slate-400 shrink-0" />
-                      <b>{(p.salesCount || 0).toLocaleString()} ventas</b>
-                      <span className="text-slate-300">•</span>
-                      <span className="text-amber-500 font-bold">⭐ {(p.rating || 5.0).toFixed(1)}</span>
+            return (
+              <div key={p.id} className="provider-card">
+                <div className="provider-card-top">
+                  <div className="provider-card-main">
+                    <div className="provider-avatar">
+                      {logo}
+                    </div>
+                    <div className="provider-info">
+                      <h4>
+                        <span>{p.name}</span>
+                        {p.verified && (
+                          <span title="Verificado" className="inline-flex">
+                            <BadgeCheck size={16} className="text-blue-600 inline shrink-0" />
+                          </span>
+                        )}
+                      </h4>
+                      <div className="provider-stats">
+                        <ShoppingBag size={12} className="text-slate-400 shrink-0" />
+                        <b>{(p.salesCount || 0).toLocaleString()} ventas</b>
+                        <span className="text-slate-300">•</span>
+                        <span className="text-amber-500 font-bold">⭐ {(p.rating || 5.0).toFixed(1)}</span>
+                      </div>
                     </div>
                   </div>
+
+                  <span className="provider-response-badge">
+                    {p.responseTime || 'Responde en ~5 min'}
+                  </span>
                 </div>
 
-                <span className="provider-response-badge">
-                  {p.responseTime || 'Responde en ~5 min'}
-                </span>
-              </div>
+                {/* Bottom Row */}
+                <div className="provider-card-bottom">
+                  <div className="provider-contacts">
+                    {p.whatsapp ? (
+                      <a
+                        href={`https://wa.me/${cleanWa}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="provider-contact-pill provider-contact-whatsapp"
+                        title="Contactar por WhatsApp"
+                      >
+                        <Phone size={12} />
+                        <span>{p.whatsapp}</span>
+                      </a>
+                    ) : (
+                      <span className="text-[10px] text-slate-400 italic">Sin WhatsApp</span>
+                    )}
+                    {p.telegram ? (
+                      <a
+                        href={`https://t.me/${cleanTg}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="provider-contact-pill provider-contact-telegram"
+                        title="Contactar por Telegram"
+                      >
+                        <Send size={12} />
+                        <span>{p.telegram}</span>
+                      </a>
+                    ) : null}
+                  </div>
 
-              {/* Bottom Row */}
-              <div className="provider-card-bottom">
-                <div className="provider-contacts">
-                  {p.whatsapp ? (
-                    <a
-                      href={`https://wa.me/${cleanWa}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="provider-contact-pill provider-contact-whatsapp"
-                      title="Contactar por WhatsApp"
+                  <div className="provider-actions">
+                    <button
+                      type="button"
+                      className="provider-btn-edit"
+                      onClick={() => onEdit(p)}
                     >
-                      <Phone size={12} />
-                      <span>{p.whatsapp}</span>
-                    </a>
-                  ) : (
-                    <span className="text-[10px] text-slate-400 italic">Sin WhatsApp</span>
-                  )}
-                  {p.telegram ? (
-                    <a
-                      href={`https://t.me/${cleanTg}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="provider-contact-pill provider-contact-telegram"
-                      title="Contactar por Telegram"
+                      <Pencil size={12} />
+                      <span>Editar</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="provider-btn-delete"
+                      onClick={() => onDelete(p)}
+                      title="Eliminar proveedor"
+                      aria-label={`Eliminar ${p.name}`}
                     >
-                      <Send size={12} />
-                      <span>{p.telegram}</span>
-                    </a>
-                  ) : null}
-                </div>
-
-                <div className="provider-actions">
-                  <button
-                    type="button"
-                    className="provider-btn-edit"
-                    onClick={() => onEdit(p)}
-                  >
-                    <Pencil size={12} />
-                    <span>Editar</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="provider-btn-delete"
-                    onClick={() => onDelete(p)}
-                    title="Eliminar proveedor"
-                    aria-label={`Eliminar ${p.name}`}
-                  >
-                    <Trash2 size={14} />
-                  </button>
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="text-center py-12 px-4 border border-dashed border-slate-200 rounded-2xl bg-slate-50/50 my-4">
+          <p className="text-slate-500 font-medium mb-3 text-sm">No hay proveedores registrados.</p>
+          <button
+            type="button"
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
+            onClick={onReset}
+          >
+            <RotateCcw size={14} />
+            <span>Restablecer proveedores iniciales</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }
