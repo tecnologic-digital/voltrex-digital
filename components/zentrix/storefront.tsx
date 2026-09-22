@@ -157,11 +157,11 @@ function TopCategoryBar({
           className={`galaxy-btn shrink-0 ${selectedCategory === 'all' ? 'active' : ''}`}
         >
           <span className="galaxy-btn__content">
-            <Layers3 className={`galaxy-btn__icon ${selectedCategory === 'all' ? 'text-cyan-300' : 'text-blue-400'}`} />
-            <span className="galaxy-btn__text">Todas las categorías</span>
+            <Layers3 className={`galaxy-btn__icon ${selectedCategory === 'all' ? 'text-cyan-300' : 'text-[#067DF5]'}`} />
+            <span className={`galaxy-btn__text ${selectedCategory === 'all' ? 'text-white' : 'text-[#B6BDC4]'}`}>Todas las categorías</span>
             <span
               className={`text-[10px] px-1.5 py-0.5 rounded-full font-extrabold ${
-                selectedCategory === 'all' ? 'bg-white/20 text-white border border-white/30' : 'bg-slate-800 text-slate-400'
+                selectedCategory === 'all' ? 'bg-white/20 text-white border border-white/30' : 'bg-[#232830] text-[#9AA1AA] border border-[#3D434D]'
               }`}
             >
               {totalProductsCount}
@@ -186,12 +186,12 @@ function TopCategoryBar({
                 <Icon
                   name={cat.icon}
                   size={14}
-                  className={`galaxy-btn__icon ${isSelected ? 'text-cyan-300' : 'text-blue-400'}`}
+                  className={`galaxy-btn__icon ${isSelected ? 'text-cyan-300' : 'text-[#067DF5]'}`}
                 />
-                <span className="galaxy-btn__text">{cat.name}</span>
+                <span className={`galaxy-btn__text ${isSelected ? 'text-white' : 'text-[#B6BDC4]'}`}>{cat.name}</span>
                 <span
                   className={`text-[10px] px-1.5 py-0.5 rounded-full font-extrabold ${
-                    isSelected ? 'bg-white/20 text-white border border-white/30' : 'bg-slate-800 text-slate-400'
+                    isSelected ? 'bg-white/20 text-white border border-white/30' : 'bg-[#232830] text-[#9AA1AA] border border-[#3D434D]'
                   }`}
                 >
                   {count}
@@ -1217,40 +1217,40 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
         Saltar al contenido
       </a>
 
-      {/* ================= TOP TRUST / NOTIFICATION BAR ================= */}
-      <div className="bg-[#080C14] text-slate-300 text-xs py-2 px-4 border-b border-slate-800">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-4 text-[11px] sm:text-xs">
-            <span className="flex items-center gap-1.5 text-emerald-400 font-medium">
-              <span className="size-2 rounded-full bg-emerald-400 animate-pulse inline-block" style={{boxShadow: '0 0 8px #10B981'}} />
+      {/* Top Banner / Status Bar */}
+      <div className="bg-[#040B24] border-b border-[#232830] text-[#B6BDC4] py-1.5 px-4 text-xs">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#F6F6F7]">
+              <span className="size-2 rounded-full bg-[#1CCEFB] animate-pulse inline-block" style={{boxShadow: '0 0 8px #1CCEFB'}} />
               Sistema de entrega express activo
             </span>
-            <span className="hidden sm:inline-flex items-center gap-1 text-slate-400">
-              <ShieldCheck size={14} className="text-blue-400" />
+            <span className="hidden sm:inline-flex items-center gap-1 text-[#9AA1AA]">
+              <ShieldCheck size={14} className="text-[#067DF5]" />
               Garantía de reposición en todas las cuentas
             </span>
           </div>
           <div className="flex items-center gap-4 text-[11px] sm:text-xs">
-            <span className="hidden sm:inline text-slate-400">Canales oficiales:</span>
+            <span className="hidden sm:inline text-[#7A818B]">Canales oficiales:</span>
             <a
               href={contact || 'https://wa.me/51935245236'}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-emerald-400 text-slate-300 transition-colors flex items-center gap-1"
+              className="hover:text-[#1CCEFB] text-[#D0D0D5] transition-colors flex items-center gap-1"
             >
-              <Phone size={12} className="text-emerald-400" />
+              <Phone size={12} className="text-[#067DF5]" />
               <span>+51 935 245 236</span>
             </a>
             <a
               href="https://t.me/zentrix_soporte"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-sky-400 text-slate-300 transition-colors flex items-center gap-1"
+              className="hover:text-[#1CCEFB] text-[#D0D0D5] transition-colors flex items-center gap-1"
             >
-              <Send size={12} className="text-sky-400" />
+              <Send size={12} className="text-[#067DF5]" />
               <span>@zentrix_soporte</span>
             </a>
-            <a href="/ayuda" className="text-blue-400 hover:text-white underline ml-1 font-medium">
+            <a href="/ayuda" className="text-[#067DF5] hover:text-[#1CCEFB] underline ml-1 font-medium">
               Ayuda & FAQ
             </a>
           </div>
@@ -1258,7 +1258,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
       </div>
 
       {/* ================= MAIN HEADER (NAVBAR) ================= */}
-      <header className="sticky top-0 z-40 bg-[#000000]/95 backdrop-blur-md border-b border-slate-800 text-white shadow-xl">
+      <header className="sticky top-0 z-40 bg-[#000000]/95 backdrop-blur-md border-b border-[#232830] text-white shadow-xl shadow-black/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-20 gap-3">
             <button className="icon-button mobile-only lg:hidden mr-1" aria-label="Abrir menú" onClick={() => setMenuOpen(true)}>
@@ -1278,13 +1278,13 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                 <button
                   type="button"
                   onClick={() => setExploreOpen((prev) => !prev)}
-                  className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-200 hover:text-white px-3 py-2 rounded-lg hover:bg-slate-800/80 transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#D0D0D5] hover:text-white px-3 py-2 rounded-lg hover:bg-[#232830] border border-transparent hover:border-[#3D434D] transition-colors cursor-pointer"
                   aria-expanded={exploreOpen}
                   aria-haspopup="true"
                 >
-                  <LayoutGrid size={16} className="text-blue-400" />
+                  <LayoutGrid size={16} className="text-[#067DF5]" />
                   <span className="hidden sm:inline">Explorar</span>
-                  <ChevronDown size={14} className={`text-slate-400 transition-transform duration-150 ${exploreOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown size={14} className={`text-[#9AA1AA] transition-transform duration-150 ${exploreOpen ? 'rotate-180' : ''}`} />
                 </button>
 
                 {/* Dropdown Menu */}
@@ -1352,12 +1352,12 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
               {/* Cart Button with Shake & Yellow Badge */}
               <button
                 onClick={() => setCartOpen(true)}
-                className="relative flex items-center gap-2 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white font-semibold text-xs sm:text-sm px-3.5 sm:px-4 py-2.5 rounded-xl shadow-lg shadow-blue-900/40 hover:shadow-[0_0_20px_rgba(37,99,235,0.5)] transition-all active:scale-95 cursor-pointer"
+                className="relative flex items-center gap-2 bg-[#0248DB] hover:bg-[#067DF5] text-white font-semibold text-xs sm:text-sm px-3.5 sm:px-4 py-2.5 rounded-xl shadow-lg shadow-[#0248DB]/30 hover:shadow-[0_0_20px_rgba(6,125,245,0.5)] transition-all active:scale-95 cursor-pointer"
                 aria-label={'Abrir carrito, ' + count + ' productos'}
               >
                 <ShoppingCart size={18} />
                 <span className="hidden md:inline font-bold">Carrito</span>
-                <span className="bg-amber-400 text-slate-950 font-extrabold text-[11px] size-5 rounded-full flex items-center justify-center shadow">
+                <span className="bg-[#EF0A15] text-white font-extrabold text-[11px] size-5 rounded-full flex items-center justify-center shadow">
                   {count}
                 </span>
               </button>
@@ -1381,9 +1381,9 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                 placeholder="Buscar cuentas, software, licencias, cursos..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                className="w-full bg-white text-slate-900 placeholder-slate-400 text-xs sm:text-sm rounded-xl pl-9 pr-4 py-2 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-white"
+                className="w-full bg-[#040B24] text-white placeholder-[#5B626C] text-xs sm:text-sm rounded-xl pl-9 pr-4 py-2 border border-[#232830] focus:outline-none focus:ring-2 focus:ring-[#067DF5]"
               />
-              <Search size={15} className="text-slate-400 absolute left-3 top-2.5" />
+              <Search size={15} className="text-[#9AA1AA] absolute left-3 top-2.5" />
             </form>
           </div>
         </div>
@@ -1392,41 +1392,41 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
       <main id="contenido">
         {/* ================= HERO SECTION (MATCHING USER SCREENSHOT) ================= */}
         {view === 'home' && (
-          <section className="relative bg-black text-white overflow-hidden py-14 sm:py-20 lg:py-24 border-b border-slate-800">
+          <section className="relative bg-black text-white overflow-hidden py-14 sm:py-20 lg:py-24 border-b border-[#232830]">
             <MatrixBackground />
 
             {/* Glowing radial ambient lights & subtle vignette overlay */}
-            <div className="absolute inset-0 bg-gradient-to-b from-[#0B0F19]/80 via-black/40 to-[#0B0F19]/90 pointer-events-none z-0" />
-            <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[750px] h-[350px] bg-emerald-600/15 blur-[120px] rounded-full pointer-events-none z-0" />
-            <div className="absolute bottom-0 right-10 w-[420px] h-[260px] bg-cyan-400/15 blur-[100px] rounded-full pointer-events-none z-0" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#040B24]/80 via-black/40 to-[#040B24]/90 pointer-events-none z-0" />
+            <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[750px] h-[350px] bg-[#0248DB]/15 blur-[120px] rounded-full pointer-events-none z-0" />
+            <div className="absolute bottom-0 right-10 w-[420px] h-[260px] bg-[#1CCEFB]/15 blur-[100px] rounded-full pointer-events-none z-0" />
 
             <div className="relative z-10 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center text-center">
               {/* Category Pill Tag at Top */}
-              <div className="inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-xs sm:text-sm font-semibold text-blue-200 mb-6 shadow-inner mx-auto">
-                <span className="size-2 rounded-full bg-cyan-400 animate-ping" />
-                <span className="text-white">Catálogo Actualizado 2026</span>
-                <span className="text-slate-500">|</span>
-                <span className="text-amber-300 font-bold">Entrega Instantánea</span>
+              <div className="inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-[#040B24]/90 border border-[#232830] backdrop-blur-md text-xs sm:text-sm font-semibold text-[#D0D0D5] mb-6 shadow-inner mx-auto">
+                <span className="size-2 rounded-full bg-[#EF0A15] animate-ping" />
+                <span className="text-[#F6F6F7]">Catálogo Actualizado 2026</span>
+                <span className="text-[#5B626C]">|</span>
+                <span className="text-[#1CCEFB] font-bold">Entrega Instantánea</span>
               </div>
 
               {/* Main Techno Display Title (Centered Orbitron Font) */}
               <h1 className="text-3xl sm:text-5xl lg:text-6xl font-display font-black tracking-tight leading-[1.18] text-center w-full max-w-4xl mx-auto mb-6 text-white">
-                <span className="block text-center">Productos Digitales</span>
+                <span className="block text-center text-[#F6F6F7]">Productos Digitales</span>
                 <span className="block text-center mt-1 sm:mt-2">
                   Autorizados con{' '}
-                  <span className="bg-gradient-to-r from-blue-400 via-sky-300 to-cyan-400 bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-[#067DF5] via-[#1CCEFB] to-[#F6F6F7] bg-clip-text text-transparent">
                     Garantía
                   </span>
                 </span>
                 <span className="block text-center mt-1 sm:mt-2">
-                  <span className="bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-400 bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-[#1CCEFB] via-[#067DF5] to-[#EF0A15] bg-clip-text text-transparent">
                     Inmediata
                   </span>
                 </span>
               </h1>
 
               {/* Subtitle */}
-              <p className="text-sm sm:text-base lg:text-lg text-slate-300 max-w-2xl w-full mx-auto mb-8 font-normal leading-relaxed text-center">
+              <p className="text-sm sm:text-base lg:text-lg text-[#B6BDC4] max-w-2xl w-full mx-auto mb-8 font-normal leading-relaxed text-center">
                 Streaming premium, licencias de software original, cursos de formación, herramientas de inteligencia artificial y combos al mejor precio verificado.
               </p>
 

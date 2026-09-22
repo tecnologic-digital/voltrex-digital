@@ -3,38 +3,66 @@
 @import "../vendor/shadcn-tailwind-4.13.0.css";
 
 :root, .dark {
+  /* Paleta precisa VOLTREX Logo + Web */
+  --vx-black: #000000;
+  --vx-black-blue: #040B24;
+  --vx-graphite: #232830;
+  --vx-steel-dark: #3D434D;
+  --vx-steel: #5B626C;
+  --vx-gray-mid: #7A818B;
+  --vx-silver-mid: #9AA1AA;
+  --vx-silver-light: #B6BDC4;
+  --vx-silver-bright: #D0D0D5;
+  --vx-metal-light: #E1E4E8;
+  --vx-white-metal: #F6F6F7;
+  --vx-white: #FFFFFF;
+  --vx-red-darkest: #250102;
+  --vx-red-wine: #490203;
+  --vx-red-dark: #780205;
+  --vx-crimson-dark: #A20308;
+  --vx-red-intense: #CA060D;
+  --vx-red-neon: #EF0A15;
+  --vx-red-luminous: #EF2E33;
+  --vx-red-glow: #F37A83;
+  --vx-blue-night: #021343;
+  --vx-blue-deep: #021E67;
+  --vx-blue-electric-dark: #032E9A;
+  --vx-blue-electric: #0248DB;
+  --vx-blue-neon: #067DF5;
+  --vx-cyan-reflect: #1CCEFB;
+
   --background: #000000;
-  --foreground: #F8FAFC;
-  --card: #090D16;
-  --card-foreground: #F8FAFC;
-  --popover: #0F172A;
-  --popover-foreground: #F8FAFC;
-  --primary: #FFFFFF;
-  --primary-foreground: #000000;
-  --secondary: #1E293B;
-  --secondary-foreground: #F8FAFC;
-  --muted: #1E293B;
-  --muted-foreground: #94A3B8;
-  --accent: #1E293B;
+  --foreground: #F6F6F7;
+  --card: #040B24;
+  --card-foreground: #F6F6F7;
+  --popover: #040B24;
+  --popover-foreground: #F6F6F7;
+  --primary: #0248DB;
+  --primary-foreground: #FFFFFF;
+  --secondary: #232830;
+  --secondary-foreground: #D0D0D5;
+  --muted: #040B24;
+  --muted-foreground: #9AA1AA;
+  --accent: #232830;
   --accent-foreground: #FFFFFF;
-  --destructive: #EF4444;
-  --border: #1E293B;
-  --input: #1E293B;
-  --ring: #FFFFFF;
+  --destructive: #EF0A15;
+  --border: #232830;
+  --input: #232830;
+  --ring: #067DF5;
   --radius: 0.75rem;
   --sidebar: #000000;
-  --sidebar-foreground: #F8FAFC;
-  --sidebar-primary: #FFFFFF;
-  --sidebar-primary-foreground: #000000;
-  --sidebar-accent: #1E293B;
+  --sidebar-foreground: #F6F6F7;
+  --sidebar-primary: #0248DB;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #232830;
   --sidebar-accent-foreground: #FFFFFF;
-  --sidebar-border: #1E293B;
-  --sidebar-ring: #FFFFFF;
-  --chart-1: #FFFFFF;
-  --chart-2: #E2E8F0;
-  --chart-3: #94A3B8;
-  --chart-4: #64748B;
-  --chart-5: #334155;
+  --sidebar-border: #232830;
+  --sidebar-ring: #067DF5;
+  --chart-1: #067DF5;
+  --chart-2: #EF0A15;
+  --chart-3: #1CCEFB;
+  --chart-4: #9AA1AA;
+  --chart-5: #3D434D;
   color-scheme: dark;
 }
 
@@ -128,9 +156,9 @@ body {
 
 /* Custom scrollbars */
 ::-webkit-scrollbar { width: 7px; height: 7px; }
-::-webkit-scrollbar-track { background: #0B0F19; }
-::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 9999px; }
-::-webkit-scrollbar-thumb:hover { background: #334155; }
+::-webkit-scrollbar-track { background: #000000; }
+::-webkit-scrollbar-thumb { background: #232830; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #3D434D; }
 .scrollbar-none::-webkit-scrollbar { display: none; }
 .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -811,36 +839,36 @@ em { font-style: normal; color: #FFFFFF; text-shadow: 0 0 20px rgba(255, 255, 25
 .error-box .button { margin-top: 20px; }
 
 /* How Section */
-.how-section { padding-top: 48px; padding-bottom: 50px; border-top: 1px solid #1E293B; margin-top: 24px; }
-.section-top > .muted-text { font-size: 13px; }
+.how-section { padding-top: 48px; padding-bottom: 50px; border-top: 1px solid #232830; margin-top: 24px; }
+.section-top > .muted-text { font-size: 13px; color: #9AA1AA; }
 .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 36px; }
 .steps-grid article {
   position: relative;
-  border-left: 2px solid #FFFFFF;
-  background: rgba(15, 23, 42, 0.5);
+  border-left: 2px solid #067DF5;
+  background: rgba(4, 11, 36, 0.75);
   border-radius: 0 12px 12px 0;
   padding: 18px 24px;
-  border-top: 1px solid #1E293B;
-  border-right: 1px solid #1E293B;
-  border-bottom: 1px solid #1E293B;
+  border-top: 1px solid #232830;
+  border-right: 1px solid #232830;
+  border-bottom: 1px solid #232830;
 }
 .steps-grid article > span {
   font-size: 14px;
   font-weight: 800;
   font-family: 'Orbitron', sans-serif;
-  color: #FFFFFF;
+  color: #1CCEFB;
   display: block;
   margin-bottom: 12px;
 }
-.steps-grid h3 { font-size: 17px; line-height: 1.4; color: #FFFFFF; }
-.steps-grid p { font-size: 13px; color: #94A3B8; line-height: 1.8; margin-top: 8px; max-width: 320px; }
+.steps-grid h3 { font-size: 17px; line-height: 1.4; color: #F6F6F7; }
+.steps-grid p { font-size: 13px; color: #9AA1AA; line-height: 1.8; margin-top: 8px; max-width: 320px; }
 
 /* FAQ Section */
-.faq-section { display: grid; grid-template-columns: 1fr 1.4fr; gap: 70px; border-top: 1px solid #1E293B; padding-top: 50px; padding-bottom: 55px; }
+.faq-section { display: grid; grid-template-columns: 1fr 1.4fr; gap: 70px; border-top: 1px solid #232830; padding-top: 50px; padding-bottom: 55px; }
 .faq-section h2 { margin: 10px 0 18px; color: #FFFFFF; }
-.faq-section p:not(.eyebrow) { font-size: 14px; color: #94A3B8; line-height: 1.8; margin-bottom: 20px; }
-.faq-section [data-slot=accordion-trigger] { font-size: 14px; font-weight: 600; padding: 18px 0; line-height: 1.6; color: #F8FAFC; border-bottom: 1px solid #1E293B; }
-.faq-section [data-slot=accordion-content] { font-size: 14px; line-height: 1.8; color: #94A3B8; }
+.faq-section p:not(.eyebrow) { font-size: 14px; color: #9AA1AA; line-height: 1.8; margin-bottom: 20px; }
+.faq-section [data-slot=accordion-trigger] { font-size: 14px; font-weight: 600; padding: 18px 0; line-height: 1.6; color: #F6F6F7; border-bottom: 1px solid #232830; }
+.faq-section [data-slot=accordion-content] { font-size: 14px; line-height: 1.8; color: #9AA1AA; }
 
 /* Newsletter */
 .newsletter {
@@ -848,53 +876,53 @@ em { font-style: normal; color: #FFFFFF; text-shadow: 0 0 20px rgba(255, 255, 25
   justify-content: space-between;
   align-items: center;
   gap: 35px;
-  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
-  border: 1px solid #334155;
-  color: #F8FAFC;
+  background: linear-gradient(135deg, #040B24 0%, #000000 100%);
+  border: 1px solid #232830;
+  color: #F6F6F7;
   border-radius: 16px;
   margin-top: 20px;
   margin-bottom: 66px;
   padding: 38px 44px;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
 }
-.newsletter .eyebrow { font-size: 10px; letter-spacing: 0.18em; color: #FFFFFF; }
+.newsletter .eyebrow { font-size: 10px; letter-spacing: 0.18em; color: #1CCEFB; }
 .newsletter h2 { font-size: 24px; max-width: 420px; margin: 8px 0; color: #FFFFFF; }
-.newsletter p { font-size: 13px; color: #94A3B8; }
+.newsletter p { font-size: 13px; color: #9AA1AA; }
 .newsletter form { width: 380px; max-width: 100%; }
 .newsletter form > div {
   display: flex;
-  background: #0B0F19;
-  border: 1px solid #334155;
+  background: #000000;
+  border: 1px solid #232830;
   border-radius: 8px;
   overflow: hidden;
   margin-bottom: 12px;
 }
 .newsletter input { background: none; color: #FFFFFF; border: 0; padding: 13px 15px; width: 100%; font-size: 13px; }
-.newsletter input::placeholder { color: #64748B; }
-.newsletter button { padding: 0 16px; background: #FFFFFF; color: #000000; font-weight: 700; border: none; }
-.newsletter button:hover { background: #E2E8F0; }
-.newsletter .check-label { color: #94A3B8; font-size: 11px !important; }
-.newsletter [data-slot=checkbox] { border-color: #475569; background: transparent; }
+.newsletter input::placeholder { color: #5B626C; }
+.newsletter button { padding: 0 16px; background: #0248DB; color: #FFFFFF; font-weight: 700; border: none; }
+.newsletter button:hover { background: #067DF5; }
+.newsletter .check-label { color: #9AA1AA; font-size: 11px !important; }
+.newsletter [data-slot=checkbox] { border-color: #3D434D; background: transparent; }
 .newsletter-success { display: flex; gap: 12px; align-items: center; font-size: 16px !important; color: #FFFFFF; }
 
 /* Footer */
-.site-footer { background: #080C14; border-top: 1px solid #1E293B; }
+.site-footer { background: #000000; border-top: 1px solid #232830; }
 .footer-main { padding-top: 48px; padding-bottom: 44px; display: grid; grid-template-columns: 2.1fr 1fr 1.1fr 1fr; gap: 35px; }
 .footer-main > .brand { align-self: start; }
-.footer-main p { font-size: 13px; color: #94A3B8; margin: 18px 0 20px; }
-.footer-main h3 { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: #F8FAFC; margin-bottom: 18px; }
-.footer-main > div:not(:first-child) > a { display: block; font-size: 13px; color: #94A3B8; margin: 11px 0; }
-.footer-main a:hover { color: #FFFFFF; }
-.footer-location { display: flex; align-items: center; gap: 8px; color: #64748B; font-size: 12px; }
+.footer-main p { font-size: 13px; color: #9AA1AA; margin: 18px 0 20px; }
+.footer-main h3 { font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: #F6F6F7; margin-bottom: 18px; }
+.footer-main > div:not(:first-child) > a { display: block; font-size: 13px; color: #9AA1AA; margin: 11px 0; }
+.footer-main a:hover { color: #1CCEFB; }
+.footer-location { display: flex; align-items: center; gap: 8px; color: #7A818B; font-size: 12px; }
 .footer-bottom {
-  border-top: 1px solid #1E293B;
+  border-top: 1px solid #232830;
   padding-top: 22px;
   padding-bottom: 26px;
   display: flex;
   justify-content: space-between;
   gap: 20px;
   font-size: 11px;
-  color: #64748B;
+  color: #7A818B;
 }
 .footer-bottom span:last-child { display: flex; gap: 8px; align-items: center; }
 
@@ -3242,12 +3270,12 @@ em { font-style: normal; color: #FFFFFF; text-shadow: 0 0 20px rgba(255, 255, 25
    Galaxy Button Effect (From Uiverse.io by zaby_4213)
    ========================================================================== */
 .galaxy-btn {
-  /* Scoped Variables */
-  --btn-bg: #0c0c14;
-  --btn-text: #ffffff;
-  --btn-primary: #8553f4; /* Purple */
-  --btn-secondary: #3b82f6; /* Blue */
-  --btn-accent: #f43f5e; /* Pink */
+  /* Scoped Variables con Paleta VOLTREX */
+  --btn-bg: #040B24; /* Negro azulado */
+  --btn-text: #B6BDC4; /* Plata clara para unselected */
+  --btn-primary: #EF0A15; /* Rojo neón principal */
+  --btn-secondary: #0248DB; /* Azul eléctrico */
+  --btn-accent: #1CCEFB; /* Cian de reflejo */
   --btn-font-size: 13px;
 
   /* Layout & Sizing */
@@ -3258,17 +3286,17 @@ em { font-style: normal; color: #FFFFFF; text-shadow: 0 0 20px rgba(255, 255, 25
   font-size: var(--btn-font-size);
   padding: 0.6em 1.2em;
   border-radius: 0.75em;
-  border: none;
+  border: 1px solid #232830;
   background: var(--btn-bg);
   position: relative;
   cursor: pointer;
   overflow: hidden;
   z-index: 1;
-  transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94), border-color 0.2s;
   white-space: nowrap;
 
   /* Shadow */
-  box-shadow: 0 0.4em 1.2em -0.4em rgba(133, 83, 244, 0.3);
+  box-shadow: 0 0.4em 1.2em -0.4em rgba(2, 72, 219, 0.25);
 }
 
 /* Accessible Focus State */
@@ -3350,7 +3378,8 @@ em { font-style: normal; color: #FFFFFF; text-shadow: 0 0 20px rgba(255, 255, 25
 
 /* Active State */
 .galaxy-btn.active {
-  box-shadow: 0 0.5em 1.5em -0.2em rgba(59, 130, 246, 0.6), 0 0 15px rgba(133, 83, 244, 0.45);
+  --btn-text: #FFFFFF;
+  box-shadow: 0 0.5em 1.5em -0.2em rgba(2, 72, 219, 0.6), 0 0 15px rgba(28, 206, 251, 0.45);
 }
 
 /* --- Internal Star Animation --- */
