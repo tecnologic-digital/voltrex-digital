@@ -1,5 +1,5 @@
 'use client';
-import {Sparkles,Monitor,GraduationCap,Play,Palette,ShieldCheck,Gamepad2,Rocket,Code2,Layers3,Music2,Zap,ArrowRight,Share2,Cloud,Gift,Package,HelpCircle,PackageSearch} from 'lucide-react';
+import {Sparkles,Monitor,GraduationCap,Play,Palette,ShieldCheck,Gamepad2,Rocket,Code2,Layers3,Music2,Zap,ArrowRight,Share2,Cloud,Gift,Package,HelpCircle,PackageSearch,Key,Tv,Cpu,Globe,Headphones,Film,BookOpen} from 'lucide-react';
 import {Select,SelectContent,SelectItem,SelectTrigger,SelectValue} from '@/components/ui/select';
 import {Empty,EmptyHeader,EmptyTitle,EmptyDescription} from '@/components/ui/empty';
 import type {Product} from '@/lib/types';
@@ -24,6 +24,14 @@ export const icons = {
   share: Share2,
   layers: Layers3,
   music: Music2,
+  zap: Zap,
+  key: Key,
+  tv: Tv,
+  cpu: Cpu,
+  globe: Globe,
+  headphones: Headphones,
+  film: Film,
+  'book-open': BookOpen,
   'help-circle': HelpCircle,
   'package-search': PackageSearch,
 };

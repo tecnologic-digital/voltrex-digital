@@ -1,6 +1,6 @@
 'use client';
-import {useEffect,useState} from 'react';
-import {LayoutDashboard,Package,Tags,TicketPercent,ShoppingBag,SlidersHorizontal,ShieldCheck,FileClock,Users,LogOut,ArrowUpRight,Plus,Search,Pencil,Archive,RotateCcw,Download,LockKeyhole,Loader2,ImagePlus,X,Trash2,Save,CheckCircle2,Wallet,Eye,RefreshCw,UploadCloud,Link as LinkIcon,Tag,Play,Store,BadgeCheck,Phone,Send,Check} from 'lucide-react';
+import {useEffect,useState,useMemo} from 'react';
+import {LayoutDashboard,Package,Tags,TicketPercent,ShoppingBag,SlidersHorizontal,ShieldCheck,FileClock,Users,LogOut,ArrowUpRight,Plus,Search,Pencil,Archive,RotateCcw,Download,LockKeyhole,Loader2,ImagePlus,X,Trash2,Save,CheckCircle2,Wallet,Eye,RefreshCw,UploadCloud,Link as LinkIcon,Tag,Play,Store,BadgeCheck,Phone,Send,Check,ArrowUp,ArrowDown,Layers3,AlertTriangle,Sparkles} from 'lucide-react';
 import {SidebarProvider,Sidebar,SidebarHeader,SidebarContent,SidebarFooter,SidebarMenu,SidebarMenuItem,SidebarMenuButton,SidebarTrigger} from '@/components/ui/sidebar';
 import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import {AlertDialog,AlertDialogContent,AlertDialogHeader,AlertDialogTitle,AlertDialogDescription,AlertDialogFooter,AlertDialogCancel,AlertDialogAction} from '@/components/ui/alert-dialog';
@@ -11,7 +11,7 @@ import {Toaster} from '@/components/ui/sonner';
 import {Skeleton} from '@/components/ui/skeleton';
 import {toast} from 'sonner';
 import {Logo,Icon,Picker,EmptyState,api,icons} from './common';
-import type {AdminData,Product,Settings,Coupon,Order} from '@/lib/types';
+import type {AdminData,Product,Settings,Coupon,Order,Category} from '@/lib/types';
 
 export interface Provider {
   id: string;
@@ -89,7 +89,8 @@ return <SidebarProvider className="admin-root"><Toaster richColors position="bot
 {section==='productos'&&<><div className="admin-toolbar"><div className="input-icon"><Search/><input className="admin-search" value={query} onChange={e=>setQuery(e.target.value)} aria-label="Buscar en productos" placeholder="Buscar por nombre o SKU"/></div><div className="flex items-center gap-2.5 flex-wrap"><Picker value={status} onChange={setStatus} label="Estado" options={[{value:'all',label:'Todos los estados'},{value:'published',label:'Publicados'},{value:'draft',label:'Borradores'},{value:'archived',label:'Archivados'}]}/>{data.products.length>0&&<button type="button" className="px-3.5 py-2.5 bg-red-950/40 hover:bg-red-900/60 text-red-400 hover:text-red-300 border border-red-800/60 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm cursor-pointer" onClick={()=>setConfirmClearCatalog(true)} title="Eliminar catálogo completo"><Trash2 size={15}/><span>Eliminar Catálogo</span></button>}<button className="button primary" onClick={newProduct}><Plus size={17}/> Nuevo producto</button></div></div><section className="admin-panel">{ps.length?<Table className="admin-table"><TableHeader><TableRow><TableHead>Producto</TableHead><TableHead>Precio</TableHead><TableHead>Stock</TableHead><TableHead>Estado</TableHead><TableHead>Acciones</TableHead></TableRow></TableHeader><TableBody>{ps.map(p=><TableRow key={p.id}><TableCell><div className="table-product"><span className="mini-art" style={{color:p.color}}><Icon name={p.icon} size={22}/></span><div><b>{p.name}</b><small>{p.id}{p.demo?' · EJEMPLO':''}</small></div></div></TableCell><TableCell>{sol(p.price)}</TableCell><TableCell>{p.stock}</TableCell><TableCell><span className={'status-tag '+p.status}>{statuses[p.status]}</span></TableCell><TableCell><div className="table-actions"><button className="icon-button" onClick={()=>setEditing(p)} aria-label={'Editar '+p.name} title="Editar detalles"><Pencil size={16}/></button><button className="icon-button" onClick={()=>setArchive(p)} aria-label={(p.status==='archived'?'Restaurar ':'Archivar ')+p.name} title={p.status==='archived'?'Restaurar producto':'Archivar producto'}>{p.status==='archived'?<RotateCcw size={16}/>:<Archive size={16}/>}</button>{p.status==='published'&&<a href={'/producto/'+p.slug} className="icon-button" aria-label={'Ver '+p.name} title="Ver en tienda" target="_blank" rel="noopener noreferrer"><ArrowUpRight size={16}/></a>}<button className="icon-button text-red-400 hover:text-red-300 hover:bg-red-950/60" onClick={()=>setDeletingProduct(p)} aria-label={'Eliminar '+p.name} title="Eliminar producto definitivamente"><Trash2 size={16}/></button></div></TableCell></TableRow>)}</TableBody></Table>:<EmptyState title="No hay productos" text="Crea un producto o cambia los filtros."/>}</section><button className="button secondary" onClick={exportCatalog}><Download size={16}/> Exportar catálogo JSON</button></>}
 {section==='proveedores'&&<ProvidersPanel providers={providers} onNew={()=>{setEditingProvider(null);setProviderModalOpen(true);}} onEdit={(p)=>{setEditingProvider(p);setProviderModalOpen(true);}} onDelete={(p)=>setDeletingProvider(p)}/>}
 {section==='pedidos'&&<><div className="admin-toolbar"><div className="input-icon"><Search/><input className="admin-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar pedido o cliente" aria-label="Buscar pedidos"/></div><Picker value={status} onChange={setStatus} label="Estado del pedido" options={[{value:'all',label:'Todos los estados'},...['new','pending','completed','cancelled'].map(value=>({value,label:statuses[value]}))]}/></div><section className="admin-panel"><OrdersTable orders={os}/></section></>}
-{['categorias','apariencia','configuracion'].includes(section)&&<SettingsEditor key={section} section={section} initial={data.settings} onSaved={refresh}/>}
+{section==='categorias'&&<CategoriesPanel settings={data.settings} products={data.products} onSaved={refresh}/>}
+{['apariencia','configuracion'].includes(section)&&<SettingsEditor key={section} section={section} initial={data.settings} onSaved={refresh}/>}
 {section==='promociones'&&<CouponsEditor initial={data.coupons} onSaved={refresh}/>}
 {section==='seguridad'&&<SecurityPanel security={data.security} onSaved={refresh}/>}
 {section==='suscriptores'&&<section className="admin-panel"><h2>Novedades por correo</h2><p>Personas que dieron su consentimiento. Esta web recoge suscripciones; el envío de campañas se gestiona aparte.</p>{data.subscribers.length?<Table className="admin-table"><TableHeader><TableRow><TableHead>Correo</TableHead><TableHead>Alta</TableHead><TableHead>Gestionar</TableHead></TableRow></TableHeader><TableBody>{data.subscribers.map(x=><TableRow key={x.email}><TableCell>{x.email}</TableCell><TableCell>{new Date(x.created_at).toLocaleDateString('es-PE')}</TableCell><TableCell><Unsubscribe email={x.email} onSaved={refresh}/></TableCell></TableRow>)}</TableBody></Table>:<EmptyState title="Aún no hay suscriptores" text="Las suscripciones del formulario de novedades aparecerán aquí."/>}</section>}
@@ -1153,8 +1154,674 @@ function ProviderEditorModal({
   );
 }
 
+const AVAILABLE_ICONS: Array<{ key: string; label: string }> = [
+  { key: 'sparkles', label: 'IA / Novedad' },
+  { key: 'play', label: 'Streaming' },
+  { key: 'graduation-cap', label: 'Educación' },
+  { key: 'code', label: 'Software' },
+  { key: 'shield-check', label: 'VPN / Seg.' },
+  { key: 'gamepad-2', label: 'Gaming' },
+  { key: 'palette', label: 'Diseño' },
+  { key: 'monitor', label: 'Hardware' },
+  { key: 'cloud', label: 'Cloud / Storage' },
+  { key: 'gift', label: 'Gift Cards' },
+  { key: 'package', label: 'Combos' },
+  { key: 'share-2', label: 'Redes / Social' },
+  { key: 'layers', label: 'Colecciones' },
+  { key: 'music', label: 'Música' },
+  { key: 'zap', label: 'Instantáneo' },
+  { key: 'key', label: 'Licencias' },
+  { key: 'tv', label: 'Televisión' },
+  { key: 'cpu', label: 'Hardware / CPU' },
+  { key: 'globe', label: 'Global / Web' },
+  { key: 'headphones', label: 'Audio / Soporte' },
+  { key: 'film', label: 'Películas' },
+  { key: 'book-open', label: 'Lectura / Libros' },
+  { key: 'package-search', label: 'Catálogo' },
+  { key: 'rocket', label: 'Impulso' },
+];
+
+function CategoryEditorModal({
+  category,
+  existingCategories,
+  products,
+  onClose,
+  onSave,
+}: {
+  category: Category | null;
+  existingCategories: Category[];
+  products: Product[];
+  onClose: () => void;
+  onSave: (cat: Category) => void;
+}) {
+  const isEdit = !!category;
+  const [name, setName] = useState(category?.name || '');
+  const [id, setId] = useState(category?.id || '');
+  const [icon, setIcon] = useState(category?.icon || 'sparkles');
+  const [autoSlug, setAutoSlug] = useState(!category);
+
+  function slugify(text: string) {
+    return text
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+
+  function handleNameChange(val: string) {
+    setName(val);
+    if (autoSlug) {
+      setId(slugify(val));
+    }
+  }
+
+  function handleIdChange(val: string) {
+    setAutoSlug(false);
+    setId(slugify(val));
+  }
+
+  const assignedProductsCount = useMemo(() => {
+    if (!category) return 0;
+    return products.filter(p => p.category === category.id && p.status !== 'archived').length;
+  }, [category, products]);
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const cleanName = name.trim();
+    const cleanId = id.trim();
+
+    if (!cleanName) {
+      toast.error('El nombre de la categoría es obligatorio.');
+      return;
+    }
+
+    if (!cleanId || !/^[a-z0-9-]+$/.test(cleanId)) {
+      toast.error('El ID debe contener solo letras minúsculas, números y guiones.');
+      return;
+    }
+
+    const duplicate = existingCategories.some(
+      c => c.id === cleanId && (!isEdit || c.id !== category.id)
+    );
+    if (duplicate) {
+      toast.error(`Ya existe una categoría con el ID "${cleanId}". Elige otro.`);
+      return;
+    }
+
+    onSave({
+      id: cleanId,
+      name: cleanName,
+      icon: icon || 'sparkles',
+    });
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="overflow-hidden">
+      <div className="cat-modal-header">
+        <div className="cat-modal-header-left">
+          <div className="cat-modal-icon">
+            <Tags size={20} />
+          </div>
+          <div className="cat-modal-title-wrap">
+            <div className="flex items-center gap-2">
+              <h3>{isEdit ? 'Modificar Categoría' : 'Agregar Nueva Categoría'}</h3>
+              <span className={`cat-modal-badge ${isEdit ? 'edit' : ''}`}>
+                {isEdit ? 'Modo Edición' : 'Nueva'}
+              </span>
+            </div>
+            <p className="cat-modal-subtitle">
+              Configura el nombre, identificador y el ícono que verán los clientes
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="size-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+          aria-label="Cerrar modal"
+        >
+          <X size={15} />
+        </button>
+      </div>
+
+      <div className="cat-modal-body">
+        {/* Real-time galaxy button preview */}
+        <div className="cat-preview-box">
+          <span className="cat-preview-label">
+            <Sparkles size={12} className="text-cyan-400" />
+            Vista previa interactiva del botón en la tienda
+          </span>
+          <div className="flex items-center justify-center py-2">
+            <div className="galaxy-btn active">
+              <span className="galaxy-btn__content">
+                <Icon name={icon} size={14} className="galaxy-btn__icon text-cyan-300" />
+                <span className="galaxy-btn__text">{name.trim() || 'Nombre de categoría'}</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full font-extrabold bg-white/20 text-white border border-white/30">
+                  {isEdit ? assignedProductsCount : 0}
+                </span>
+              </span>
+              <span className="galaxy-btn__glow"></span>
+              <span className="galaxy-btn__stars"></span>
+            </div>
+          </div>
+        </div>
+
+        {/* Name input */}
+        <div>
+          <label className="block text-xs font-bold text-slate-300 mb-1">
+            Nombre de la categoría <span className="text-rose-400">*</span>
+          </label>
+          <input
+            type="text"
+            required
+            maxLength={60}
+            placeholder="Ej: Inteligencia Artificial, Streaming, Software..."
+            value={name}
+            onChange={e => handleNameChange(e.target.value)}
+            className="w-full bg-slate-900 border border-slate-800 focus:border-blue-500 text-sm font-bold text-white rounded-xl p-2.5 outline-none transition-all"
+          />
+        </div>
+
+        {/* Slug / ID input */}
+        <div>
+          <div className="flex items-center justify-between mb-1">
+            <label className="block text-xs font-bold text-slate-300">
+              Identificador (ID / Slug URL) <span className="text-rose-400">*</span>
+            </label>
+            <span className="text-[10px] text-slate-400 font-mono">Solo minúsculas y guiones</span>
+          </div>
+          <input
+            type="text"
+            required
+            maxLength={40}
+            disabled={isEdit && assignedProductsCount > 0}
+            placeholder="ej: inteligencia-artificial"
+            value={id}
+            onChange={e => handleIdChange(e.target.value)}
+            className={`w-full bg-slate-900 border text-xs font-mono rounded-xl p-2.5 outline-none transition-all ${
+              isEdit && assignedProductsCount > 0
+                ? 'border-slate-800 text-slate-500 cursor-not-allowed bg-slate-950'
+                : 'border-slate-800 focus:border-blue-500 text-cyan-400'
+            }`}
+          />
+          {isEdit && assignedProductsCount > 0 && (
+            <p className="text-[11px] text-amber-400 mt-1 flex items-center gap-1">
+              <AlertTriangle size={12} />
+              El ID no se puede editar mientras tenga {assignedProductsCount} productos activos asociados.
+            </p>
+          )}
+        </div>
+
+        {/* Icon picker */}
+        <div>
+          <label className="block text-xs font-bold text-slate-300 mb-1.5">
+            Seleccionar Ícono para la Tienda
+          </label>
+          <div className="cat-icon-picker-grid">
+            {AVAILABLE_ICONS.map(item => {
+              const isSelected = icon === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setIcon(item.key)}
+                  className={`cat-icon-option ${isSelected ? 'selected' : ''}`}
+                  title={item.label}
+                >
+                  <Icon name={item.key} size={18} />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <div className="prov-modal-footer">
+        <button
+          type="button"
+          onClick={onClose}
+          className="px-4 py-2.5 rounded-xl border border-slate-800 text-slate-300 hover:bg-slate-900 text-xs font-bold transition-all"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-lg shadow-blue-600/30 flex items-center gap-2 transition-all"
+        >
+          <Check size={16} />
+          <span>{isEdit ? 'Guardar Cambios' : 'Crear Categoría'}</span>
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function CategoriesPanel({
+  settings,
+  products,
+  onSaved,
+}: {
+  settings: Settings;
+  products: Product[];
+  onSaved: () => void;
+}) {
+  const [categories, setCategories] = useState<Category[]>(settings.categories || []);
+  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [deletingCategory, setDeletingCategory] = useState<Category | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [activePreview, setActivePreview] = useState<string>('all');
+  const [search, setSearch] = useState('');
+
+  useEffect(() => {
+    setCategories(settings.categories || []);
+  }, [settings.categories]);
+
+  const counts = useMemo(() => {
+    const map: Record<string, { total: number; published: number; draft: number; archived: number }> = {};
+    for (const c of categories) {
+      map[c.id] = { total: 0, published: 0, draft: 0, archived: 0 };
+    }
+    for (const p of products) {
+      if (!map[p.category]) {
+        map[p.category] = { total: 0, published: 0, draft: 0, archived: 0 };
+      }
+      map[p.category].total++;
+      if (p.status === 'published') map[p.category].published++;
+      else if (p.status === 'draft') map[p.category].draft++;
+      else if (p.status === 'archived') map[p.category].archived++;
+    }
+    return map;
+  }, [categories, products]);
+
+  const totalPublishedProducts = useMemo(() => {
+    return products.filter(p => p.status === 'published').length;
+  }, [products]);
+
+  async function persistCategories(updated: Category[], successMsg: string) {
+    setBusy(true);
+    try {
+      await api('admin/settings', { ...settings, categories: updated });
+      setCategories(updated);
+      toast.success(successMsg);
+      onSaved();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleMove(index: number, direction: 'up' | 'down') {
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= categories.length) return;
+    const next = [...categories];
+    const [moved] = next.splice(index, 1);
+    next.splice(targetIndex, 0, moved);
+    await persistCategories(next, `Categoría "${moved.name}" reordenada.`);
+  }
+
+  async function handleSaveCategory(saved: Category) {
+    const isEdit = !!editingCategory;
+    let next: Category[];
+    if (isEdit) {
+      next = categories.map(c => (c.id === editingCategory.id ? saved : c));
+    } else {
+      next = [...categories, saved];
+    }
+    await persistCategories(
+      next,
+      isEdit ? `Categoría "${saved.name}" actualizada.` : `Categoría "${saved.name}" creada con éxito.`
+    );
+    setIsModalOpen(false);
+    setEditingCategory(null);
+  }
+
+  async function confirmDelete() {
+    if (!deletingCategory) return;
+    const activeProductsInCat = products.filter(
+      p => p.category === deletingCategory.id && p.status !== 'archived'
+    ).length;
+
+    if (activeProductsInCat > 0) {
+      toast.error(
+        `No se puede eliminar "${deletingCategory.name}": tiene ${activeProductsInCat} producto(s) activo(s). Reasígnalos primero.`
+      );
+      setDeletingCategory(null);
+      return;
+    }
+
+    if (categories.length <= 1) {
+      toast.error('El catálogo debe tener al menos una categoría.');
+      setDeletingCategory(null);
+      return;
+    }
+
+    const next = categories.filter(c => c.id !== deletingCategory.id);
+    await persistCategories(next, `Categoría "${deletingCategory.name}" eliminada.`);
+    setDeletingCategory(null);
+  }
+
+  const filtered = categories.filter(
+    c => c.name.toLowerCase().includes(search.toLowerCase()) || c.id.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <div className="categories-section-wrapper">
+      {/* Top Banner */}
+      <div className="categories-top-banner">
+        <div className="categories-top-title-wrap">
+          <div className="categories-top-icon">
+            <Tags size={22} />
+          </div>
+          <div className="categories-top-titles">
+            <h2>Categorías del Catálogo & Navegación</h2>
+            <p>Gestiona, reordena, edita y agrega las categorías visibles en la tienda</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="categories-btn-new"
+          onClick={() => {
+            setEditingCategory(null);
+            setIsModalOpen(true);
+          }}
+        >
+          <Plus size={16} />
+          <span>+ Nueva Categoría</span>
+        </button>
+      </div>
+
+      {/* Live Storefront Category Bar Preview */}
+      <div className="categories-preview-card">
+        <div className="categories-preview-header">
+          <div className="categories-preview-title">
+            <Layers3 size={18} className="text-blue-400" />
+            <h3>Barra Superior de Categorías</h3>
+            <span className="categories-preview-badge">Vista Previa en Vivo</span>
+          </div>
+          <p className="categories-preview-help">
+            Así ven y filtran tus clientes las categorías en la pantalla principal:
+          </p>
+        </div>
+
+        <div className="categories-preview-bar no-scrollbar">
+          <button
+            type="button"
+            onClick={() => setActivePreview('all')}
+            className={`galaxy-btn shrink-0 ${activePreview === 'all' ? 'active' : ''}`}
+            title="Ver todos los productos"
+          >
+            <span className="galaxy-btn__content">
+              <Layers3 className={`galaxy-btn__icon ${activePreview === 'all' ? 'text-cyan-300' : 'text-blue-400'}`} />
+              <span className="galaxy-btn__text">Todas las categorías</span>
+              <span
+                className={`text-[10px] px-1.5 py-0.5 rounded-full font-extrabold ${
+                  activePreview === 'all'
+                    ? 'bg-white/20 text-white border border-white/30'
+                    : 'bg-slate-800 text-slate-400'
+                }`}
+              >
+                {totalPublishedProducts}
+              </span>
+            </span>
+            <span className="galaxy-btn__glow"></span>
+            <span className="galaxy-btn__stars"></span>
+          </button>
+
+          {categories.map((cat) => {
+            const isSelected = activePreview === cat.id;
+            const count = counts[cat.id]?.published || 0;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setActivePreview(cat.id)}
+                className={`galaxy-btn shrink-0 ${isSelected ? 'active' : ''}`}
+                title={`Categoría: ${cat.name} (${count} productos)`}
+              >
+                <span className="galaxy-btn__content">
+                  <Icon
+                    name={cat.icon}
+                    size={14}
+                    className={`galaxy-btn__icon ${isSelected ? 'text-cyan-300' : 'text-blue-400'}`}
+                  />
+                  <span className="galaxy-btn__text">{cat.name}</span>
+                  <span
+                    className={`text-[10px] px-1.5 py-0.5 rounded-full font-extrabold ${
+                      isSelected
+                        ? 'bg-white/20 text-white border border-white/30'
+                        : 'bg-slate-800 text-slate-400'
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </span>
+                <span className="galaxy-btn__glow"></span>
+                <span className="galaxy-btn__stars"></span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Search and stats */}
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div className="input-icon max-w-sm w-full">
+          <Search />
+          <input
+            className="admin-search"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="Buscar categoría por nombre o ID..."
+            aria-label="Buscar categoría"
+          />
+        </div>
+
+        <div className="flex items-center gap-2 text-xs text-slate-400">
+          <span className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 font-semibold text-slate-300">
+            {categories.length} categorías activas
+          </span>
+          <span className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 font-semibold text-slate-300">
+            {products.length} productos totales
+          </span>
+        </div>
+      </div>
+
+      {/* Categories Cards Grid */}
+      {filtered.length === 0 ? (
+        <EmptyState
+          title="No se encontraron categorías"
+          text="Intenta con otro término o crea una nueva categoría con el botón superior."
+        />
+      ) : (
+        <div className="categories-grid">
+          {filtered.map((cat) => {
+            const catCounts = counts[cat.id] || { total: 0, published: 0, draft: 0, archived: 0 };
+            const originalIndex = categories.findIndex(c => c.id === cat.id);
+            const isFirst = originalIndex === 0;
+            const isLast = originalIndex === categories.length - 1;
+            const hasActiveProducts = catCounts.published > 0 || catCounts.draft > 0;
+
+            return (
+              <div key={cat.id} className="category-admin-card">
+                <div className="category-card-top">
+                  <div className="category-card-main">
+                    <div className="category-card-icon-box">
+                      <Icon name={cat.icon} size={20} />
+                    </div>
+                    <div className="category-card-info">
+                      <h4 title={cat.name}>{cat.name}</h4>
+                      <p className="category-card-slug" title={`ID: ${cat.id}`}>
+                        #{cat.id}
+                      </p>
+                    </div>
+                  </div>
+
+                  <span className="category-order-pill" title={`Posición #${originalIndex + 1}`}>
+                    #{originalIndex + 1}
+                  </span>
+                </div>
+
+                <div className="category-card-middle">
+                  <div className="category-count-badge">
+                    <Package size={13} className={hasActiveProducts ? 'text-blue-400' : 'text-slate-500'} />
+                    <span className={hasActiveProducts ? 'text-slate-200' : 'text-slate-400'}>
+                      <b>{catCounts.published}</b> publicados
+                    </span>
+                  </div>
+
+                  <div className="text-[11px] font-mono text-slate-400">
+                    {catCounts.draft > 0 && <span className="text-amber-400 mr-2">{catCounts.draft} borradores</span>}
+                    <span className={hasActiveProducts ? 'text-emerald-400 font-bold' : 'text-slate-500'}>
+                      {hasActiveProducts ? `${catCounts.total} total` : 'Sin productos'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="category-card-bottom">
+                  <div className="category-reorder-group" title="Cambiar orden de visualización en la tienda">
+                    <button
+                      type="button"
+                      disabled={isFirst || busy}
+                      onClick={() => handleMove(originalIndex, 'up')}
+                      className="category-btn-reorder"
+                      aria-label={`Mover ${cat.name} hacia arriba`}
+                      title="Mover hacia arriba"
+                    >
+                      <ArrowUp size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isLast || busy}
+                      onClick={() => handleMove(originalIndex, 'down')}
+                      className="category-btn-reorder"
+                      aria-label={`Mover ${cat.name} hacia abajo`}
+                      title="Mover hacia abajo"
+                    >
+                      <ArrowDown size={14} />
+                    </button>
+                  </div>
+
+                  <div className="category-actions-group">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingCategory(cat);
+                        setIsModalOpen(true);
+                      }}
+                      className="category-btn-edit"
+                      title="Modificar nombre, ID o ícono"
+                    >
+                      <Pencil size={13} />
+                      <span>Modificar</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeletingCategory(cat)}
+                      className="category-btn-delete"
+                      title={
+                        hasActiveProducts
+                          ? 'Esta categoría contiene productos asignados'
+                          : 'Eliminar categoría'
+                      }
+                      aria-label={`Eliminar categoría ${cat.name}`}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Category Editor Modal */}
+      <Dialog open={isModalOpen} onOpenChange={v => { if (!v) { setIsModalOpen(false); setEditingCategory(null); } }}>
+        <DialogContent className="admin-category-dialog" showCloseButton={false}>
+          <DialogTitle className="sr-only">
+            {editingCategory ? 'Modificar Categoría' : 'Nueva Categoría'}
+          </DialogTitle>
+          <DialogDescription className="sr-only">
+            Configura el nombre, identificador y el ícono de la categoría.
+          </DialogDescription>
+          <CategoryEditorModal
+            category={editingCategory}
+            existingCategories={categories}
+            products={products}
+            onClose={() => {
+              setIsModalOpen(false);
+              setEditingCategory(null);
+            }}
+            onSave={handleSaveCategory}
+          />
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Category Alert / Warning Dialog */}
+      <AlertDialog open={!!deletingCategory} onOpenChange={v => { if (!v) setDeletingCategory(null); }}>
+        <AlertDialogContent className="admin-alert">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              {deletingCategory && (counts[deletingCategory.id]?.published > 0 || counts[deletingCategory.id]?.draft > 0) ? (
+                <>
+                  <AlertTriangle className="text-amber-400 shrink-0" size={20} />
+                  <span>No se puede eliminar esta categoría todavía</span>
+                </>
+              ) : (
+                <>
+                  <Trash2 className="text-red-400 shrink-0" size={20} />
+                  <span>¿Eliminar la categoría "{deletingCategory?.name}"?</span>
+                </>
+              )}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {deletingCategory && (counts[deletingCategory.id]?.published > 0 || counts[deletingCategory.id]?.draft > 0) ? (
+                <>
+                  La categoría <b>"{deletingCategory.name}"</b> tiene{' '}
+                  <span className="text-amber-300 font-bold">
+                    {(counts[deletingCategory.id]?.published || 0) + (counts[deletingCategory.id]?.draft || 0)} producto(s) activo(s)
+                  </span>{' '}
+                  asignado(s). Para garantizar la integridad de la tienda, debes reasignar estos productos a otra categoría o archivarlos antes de eliminarla.
+                </>
+              ) : (
+                <>
+                  Esta acción eliminará la categoría <b>"{deletingCategory?.name}"</b> (#{deletingCategory?.id}) de la barra de navegación de la tienda.
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              {deletingCategory && (counts[deletingCategory.id]?.published > 0 || counts[deletingCategory.id]?.draft > 0)
+                ? 'Entendido'
+                : 'Cancelar'}
+            </AlertDialogCancel>
+            {deletingCategory && (counts[deletingCategory.id]?.published === 0 && counts[deletingCategory.id]?.draft === 0) && (
+              <AlertDialogAction
+                disabled={busy}
+                className="bg-red-600 hover:bg-red-700 text-white font-bold"
+                onClick={e => {
+                  e.preventDefault();
+                  confirmDelete();
+                }}
+              >
+                {busy ? <Loader2 size={16} className="spin" /> : 'Eliminar Categoría'}
+              </AlertDialogAction>
+            )}
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
+
 function SettingsEditor({initial,section,onSaved}:{initial:Settings;section:string;onSaved:()=>void}){const [s,setS]=useState(initial),[busy,setBusy]=useState(false),[err,setErr]=useState('');const set=<K extends keyof Settings>(key:K,value:Settings[K])=>setS(s=>({...s,[key]:value}));function field(key:keyof Settings,label:string,type='text'){return <label>{label}<input type={type} step={type==='number'?'.0001':undefined} value={String(s[key])} onChange={e=>set(key,(type==='number'?Number(e.target.value):e.target.value) as never)}/></label>}
-return <form className="settings-form" onSubmit={async e=>{e.preventDefault();setBusy(true);setErr('');try{await api('admin/settings',s);toast.success('Cambios guardados en la tienda');onSaved();}catch(e){setErr((e as Error).message);}finally{setBusy(false);}}}>{section==='categorias'&&<section className="admin-panel"><h2>Categorías del catálogo</h2><p>Cambia sus nombres o agrega nuevas categorías. Reasigna sus productos antes de eliminar una.</p>{s.categories.map((c,i)=><div className="category-edit" key={i}><input aria-label={'ID categoría '+(i+1)} value={c.id} onChange={e=>set('categories',s.categories.map((x,j)=>i===j?{...x,id:e.target.value}:x))}/><input aria-label={'Nombre categoría '+(i+1)} value={c.name} onChange={e=>set('categories',s.categories.map((x,j)=>i===j?{...x,name:e.target.value}:x))}/><Picker value={c.icon} onChange={v=>set('categories',s.categories.map((x,j)=>i===j?{...x,icon:v}:x))} label="Ícono de categoría" options={Object.keys(icons).map(value=>({value,label:value}))}/><button type="button" className="icon-button" aria-label={'Quitar categoría '+c.name} onClick={()=>set('categories',s.categories.filter((_,j)=>j!==i))}><X size={16}/></button></div>)}<button type="button" className="button secondary" onClick={()=>set('categories',[...s.categories,{id:'categoria-'+(s.categories.length+1),name:'Nueva categoría',icon:'sparkles'}])}><Plus size={16}/> Agregar categoría</button></section>}
+return <form className="settings-form" onSubmit={async e=>{e.preventDefault();setBusy(true);setErr('');try{await api('admin/settings',s);toast.success('Cambios guardados en la tienda');onSaved();}catch(e){setErr((e as Error).message);}finally{setBusy(false);}}}>
 {section==='apariencia'&&<><section className="admin-panel"><h2>Identidad y encabezado</h2>{field('tagline','Frase de marca')}{field('announcement','Mensaje de la franja superior')}</section><section className="admin-panel"><h2>Presentaciones del inicio</h2>{s.banners.map((b,i)=><article className="banner-editor" key={i}><h3>Presentación {i+1}</h3>{(['eyebrow','title','accent','description','button'] as const).map((key)=><label key={key}>{{eyebrow:'Texto superior',title:'Primera línea del título',accent:'Segunda línea destacada',description:'Descripción',button:'Texto del botón'}[key]}<input value={b[key]} onChange={e=>set('banners',s.banners.map((x,j)=>i===j?{...x,[key]:e.target.value}:x))}/></label>)}<label>Categoría de destino<Picker value={b.category} onChange={v=>set('banners',s.banners.map((x,j)=>i===j?{...x,category:v}:x))} label="Destino del botón" options={[{value:'all',label:'Todo el catálogo'},...s.categories.map(c=>({value:c.id,label:c.name}))]}/></label></article>)}</section></>}
 {section==='configuracion'&&<><section className="admin-panel"><h2>Datos de tu negocio</h2>{field('businessName','Nombre comercial o razón social')}{field('whatsapp','WhatsApp: código de país + número, sin símbolos')}{field('email','Correo de contacto','email')}{field('country','País')}{field('hours','Horario de atención')}</section><section className="admin-panel"><h2>Moneda y funcionamiento</h2>{field('usdRate','Un dólar equivale a esta cantidad de soles','number')}{field('rateDate','Fecha de actualización del tipo de cambio','date')}<label className="switch-row">Modo demostración<Switch checked={s.demoMode} onCheckedChange={v=>set('demoMode',v)}/></label><p>Al desactivarlo, los productos de ejemplo se ocultan y los pedidos reales pueden continuar por WhatsApp. Se requiere la verificación de dos pasos del CEO.</p><label className="switch-row">Mostrar formulario de novedades<Switch checked={s.newsletterEnabled} onCheckedChange={v=>set('newsletterEnabled',v)}/></label></section><section className="admin-panel"><h2>Información para compradores</h2>{(['privacy','terms','returns'] as const).map(k=><label key={k}>{{privacy:'Privacidad',terms:'Términos y condiciones',returns:'Devoluciones'}[k]}<textarea value={s[k]} rows={7} onChange={e=>set(k,e.target.value)}/></label>)}</section></>}{err&&<p role="alert" className="error-text">{err}</p>}<button className="button primary" disabled={busy}>{busy?<Loader2 className="spin" size={17}/>:<Save size={17}/>} Guardar cambios</button></form>}
 function CouponsEditor({initial,onSaved}:{initial:Coupon[];onSaved:()=>void}){const [cs,setCs]=useState(initial),[busy,setBusy]=useState(false);return <form className="settings-form" onSubmit={async e=>{e.preventDefault();setBusy(true);try{await api('admin/coupons',cs);toast.success('Cupones guardados');onSaved();}catch(e){toast.error((e as Error).message);}finally{setBusy(false);}}}><section className="admin-panel"><h2>Cupones de descuento</h2>{cs.map((c,i)=><article className="banner-editor" key={i}><div className="form-columns"><label>Código<input required value={c.code} onChange={e=>setCs(cs.map((x,j)=>j===i?{...x,code:e.target.value.toUpperCase()}:x))}/></label><label>Descuento (%)<input type="number" required min={1} max={80} value={c.percent} onChange={e=>setCs(cs.map((x,j)=>j===i?{...x,percent:Number(e.target.value)}:x))}/></label><label>Compra mínima (S/)<input type="number" required min={0} step=".01" value={c.minimum} onChange={e=>setCs(cs.map((x,j)=>j===i?{...x,minimum:Number(e.target.value)}:x))}/></label><label>Vencimiento<input type="date" required value={c.expires} onChange={e=>setCs(cs.map((x,j)=>j===i?{...x,expires:e.target.value}:x))}/></label></div><label className="switch-row">Cupón activo<Switch checked={c.active} onCheckedChange={v=>setCs(cs.map((x,j)=>j===i?{...x,active:v}:x))}/></label></article>)}<button className="button secondary" type="button" onClick={()=>setCs([...cs,{code:'NUEVO'+(cs.length+1),percent:10,minimum:0,active:false,expires:'2027-12-31'}])}><Plus size={17}/> Nuevo cupón</button></section><button className="button primary" disabled={busy}><Save size={17}/> Guardar cupones</button></form>}
