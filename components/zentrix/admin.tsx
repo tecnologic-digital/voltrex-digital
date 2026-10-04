@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState,useMemo} from 'react';
-import {LayoutDashboard,Package,Tags,TicketPercent,ShoppingBag,SlidersHorizontal,ShieldCheck,FileClock,Users,LogOut,ArrowUpRight,Plus,Search,Pencil,Archive,RotateCcw,Download,LockKeyhole,Loader2,ImagePlus,X,Trash2,Save,CheckCircle2,Wallet,Eye,RefreshCw,UploadCloud,Link as LinkIcon,Tag,Play,Store,BadgeCheck,Phone,Send,Check,ArrowUp,ArrowDown,Layers3,AlertTriangle,Sparkles} from 'lucide-react';
+import {LayoutDashboard,Package,Tags,TicketPercent,ShoppingBag,ShoppingCart,SlidersHorizontal,ShieldCheck,FileClock,Users,LogOut,ArrowUpRight,Plus,Search,Pencil,Archive,RotateCcw,RotateCw,Download,LockKeyhole,Loader2,ImagePlus,X,Trash2,Save,CheckCircle2,Wallet,Eye,RefreshCw,UploadCloud,Link as LinkIcon,Tag,Play,Store,BadgeCheck,Phone,Send,Check,ArrowUp,ArrowDown,Layers3,AlertTriangle,Sparkles,Heart,Bot,FileText} from 'lucide-react';
 import {SidebarProvider,Sidebar,SidebarHeader,SidebarContent,SidebarFooter,SidebarMenu,SidebarMenuItem,SidebarMenuButton,SidebarTrigger} from '@/components/ui/sidebar';
 import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import {AlertDialog,AlertDialogContent,AlertDialogHeader,AlertDialogTitle,AlertDialogDescription,AlertDialogFooter,AlertDialogCancel,AlertDialogAction} from '@/components/ui/alert-dialog';
@@ -11,6 +11,7 @@ import {Toaster} from '@/components/ui/sonner';
 import {Skeleton} from '@/components/ui/skeleton';
 import {toast} from 'sonner';
 import {Logo,Icon,Picker,EmptyState,api,icons} from './common';
+import {displayPrice, whatsappLink} from '@/lib/commerce';
 import type {AdminData,Product,Settings,Coupon,Order,Category} from '@/lib/types';
 
 export interface Provider {
@@ -42,6 +43,8 @@ const statuses:Record<string,string>={published:'Publicado',draft:'Borrador',arc
 const sol=(n:number)=>'S/ '+n.toFixed(2);
 export default function Admin({section=''}:{section?:string}){
 const [data,setData]=useState<AdminData|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[query,setQuery]=useState(''),[status,setStatus]=useState('all'),[editing,setEditing]=useState<Product|null>(null),[archive,setArchive]=useState<Product|null>(null),[selected,setSelected]=useState<Order|null>(null),[busy,setBusy]=useState(false);
+const [viewingDetailsProduct, setViewingDetailsProduct] = useState<Product | null>(null);
+const [detailsModalTab, setDetailsModalTab] = useState<'detalles' | 'requisitos' | 'terminos'>('detalles');
 const [providers,setProviders]=useState<Provider[]>(INITIAL_PROVIDERS);
 const [providerModalOpen,setProviderModalOpen]=useState(false);
 const [editingProvider,setEditingProvider]=useState<Provider|null>(null);
@@ -82,7 +85,7 @@ if(loading)return <div className="wrap" style={{paddingTop:80}}><Skeleton classN
 if(!data)return <div className="login-form-wrap" style={{minHeight:'100vh'}}><div className="login-form"><LockKeyhole/><h2>Acceso exclusivo CEO</h2><p>{error||'Inicia sesión para administrar la tienda.'}</p><a className="button primary full" href="/admin/login">Ir al inicio de sesión</a><a className="text-link" href="/">Volver a la tienda</a></div></div>;
 const title=navigation.find(n=>n.id===section)?.name||'Panel CEO',ps=data.products.filter(p=>(status==='all'||p.status===status)&&`${p.name} ${p.id}`.toLowerCase().includes(query.toLowerCase())),os=data.orders.filter(o=>(status==='all'||o.status===status)&&`${o.id} ${o.name}`.toLowerCase().includes(query.toLowerCase()));
 const sold=data.orders.filter(o=>o.status==='completed'&&!o.demo),newOrders=data.orders.filter(o=>o.status==='new'&&!o.demo);
-function newProduct(){setEditing({id:'',slug:'',name:'',category:data!.settings.categories[0].id,subtitle:'',description:'',price:1,originalPrice:0,stock:0,duration:'',region:'Perú',delivery:'Entrega digital a coordinar',warranty:'',features:[],gallery:[],icon:'sparkles',color:'#b3e6d2',badge:'',featured:false,demo:false,status:'draft',authorized:false,updatedAt:new Date().toISOString()});}
+function newProduct(){setEditing({id:'',slug:'',name:'',category:data!.settings.categories[0]?.id||'api-claude',subtitle:'',description:'',price:1,originalPrice:0,stock:10,duration:'30 días',region:'Global',delivery:'Entrega digital a coordinar',warranty:'Garantía completa del periodo',features:['Acceso completo autorizado','Garantía de reposición','Soporte prioritario'],gallery:[],icon:'sparkles',color:'#b3e6d2',badge:'NUEVO, INSTANT',featured:false,demo:false,status:'published',authorized:true,updatedAt:new Date().toISOString()});}
 async function saveArchive(){if(!archive)return;setBusy(true);try{await api('admin/products',{...archive,status:archive.status==='archived'?'draft':'archived'});setArchive(null);await refresh();toast.success('Estado del producto actualizado.');}catch(e){toast.error((e as Error).message);}finally{setBusy(false);}}
 async function deleteSingleProduct(){if(!deletingProduct)return;setBusy(true);try{await api('admin/products',{id:deletingProduct.id},'DELETE');setDeletingProduct(null);await refresh();toast.success('Producto eliminado del catálogo.');}catch(e){toast.error((e as Error).message);}finally{setBusy(false);}}
 async function clearEntireCatalog(){setBusy(true);try{await api('admin/products',{all:true},'DELETE');setConfirmClearCatalog(false);await refresh();toast.success('Catálogo completo eliminado.');}catch(e){toast.error((e as Error).message);}finally{setBusy(false);}}
@@ -95,7 +98,7 @@ function exportCatalog(){const blob=new Blob([JSON.stringify({products:data!.pro
 function OrdersTable({orders,onDelete}:{orders:Order[];onDelete?:(o:Order)=>void}){return orders.length?<Table className="admin-table"><TableHeader><TableRow><TableHead>Referencia / cliente</TableHead><TableHead>Total</TableHead><TableHead>Estado</TableHead><TableHead>Fecha</TableHead><TableHead>Acciones</TableHead></TableRow></TableHeader><TableBody>{orders.map(o=><TableRow key={o.id}><TableCell><b>{o.id.slice(0,15)}…</b><div className="muted-text">{o.name}{o.demo?' · PRUEBA':''}</div></TableCell><TableCell>{sol(o.total)}</TableCell><TableCell><span className={'status-tag '+o.status}>{statuses[o.status]}</span></TableCell><TableCell>{new Date(o.createdAt).toLocaleDateString('es-PE')}</TableCell><TableCell><div className="table-actions"><button className="icon-button" onClick={()=>setSelected(o)} aria-label={'Ver pedido '+o.id} title="Ver detalle"><ArrowUpRight size={17}/></button>{onDelete&&<button className="icon-button text-red-400 hover:text-red-300 hover:bg-red-950/60" onClick={()=>onDelete(o)} aria-label={'Eliminar pedido '+o.id} title="Eliminar pedido"><Trash2 size={16}/></button>}</div></TableCell></TableRow>)}</TableBody></Table>:<EmptyState title="Todavía no hay solicitudes" text="Los pedidos que preparen los visitantes aparecerán aquí."/>}
 return <SidebarProvider className="admin-root"><Toaster richColors position="bottom-right"/><Sidebar className="admin-sidebar"><SidebarHeader className="admin-logo"><Logo/><p className="ceo-label">CONTROL CENTER · CEO</p></SidebarHeader><SidebarContent className="p-3"><SidebarMenu>{navigation.map(n=><SidebarMenuItem key={n.id}><SidebarMenuButton asChild isActive={section===n.id}><a href={'/admin'+(n.id?'/'+n.id:'')}><n.icon/><span>{n.name}</span></a></SidebarMenuButton></SidebarMenuItem>)}</SidebarMenu></SidebarContent><SidebarFooter className="p-4"><SidebarMenuButton onClick={async()=>{try{await api('auth/logout',{});location.href='/admin/login';}catch(e){toast.error((e as Error).message);}}}><LogOut/><span>Cerrar sesión</span></SidebarMenuButton></SidebarFooter></Sidebar><main className="admin-main"><header className="admin-top"><SidebarTrigger/><div><h1>{title}</h1><p>VOLTREX DIGITAL / Administración</p></div><div className="flex items-center gap-3">{section==='auditoria'&&<button type="button" className="px-3.5 py-2 bg-red-950/40 hover:bg-red-900/60 text-red-400 hover:text-red-300 border border-red-800/60 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm cursor-pointer" onClick={()=>{if(!data.audit.length){toast.info('No hay actividad registrada para eliminar.');return;}setConfirmClearAudit(true);}} title="Eliminar historial de actividad"><Trash2 size={15}/><span>Eliminar Actividad</span></button>}<a className="text-link" href="/" target="_blank" rel="noopener noreferrer">Ver tienda <ArrowUpRight size={17}/></a></div></header>{error&&<div className="security-note" role="alert">{error}</div>}{data.security.mustChange&&section!=='seguridad'&&<div className="security-note">Tu primera acción: <a href="/admin/seguridad" className="text-link">cambia la contraseña temporal <ArrowUpRight size={14}/></a> para habilitar la administración.</div>}
 {section===''&&<><div className="admin-intro"><p className="eyebrow">TODO BAJO TU CONTROL</p><h2>Bienvenido a tu centro de operaciones.</h2><p>Tu catálogo, tus pedidos y tu próxima gran idea.</p></div><div className="stats-grid">{[[String(data.products.filter(p=>p.status==='published').length),'Productos publicados','Incluye ejemplos visibles',Package],[String(newOrders.length),'Solicitudes nuevas','Sin contar pruebas',ShoppingBag],[String(sold.length),'Ventas confirmadas','Confirmadas por el CEO',CheckCircle2],[sol(sold.reduce((n,o)=>n+o.total,0)),'Total confirmado','Sobre los últimos 300 pedidos',Wallet]].map(([value,label,sub,C],i)=>{const I=C as typeof Package;return <article className="stat-box" key={i}><p>{label as string}<I/></p><strong>{value as string}</strong><small>{sub as string}</small></article>})}</div>{data.settings.demoMode&&<div className="security-note">La tienda está en modo demostración. Completa la configuración, activa la verificación en dos pasos y publica tus productos autorizados antes de habilitar pedidos reales.</div>}<section className="admin-panel"><div className="section-top"><h2>Últimas solicitudes</h2><a href="/admin/pedidos" className="text-link">Ver todas <ArrowUpRight size={16}/></a></div><OrdersTable orders={data.orders.slice(0,5)} onDelete={o=>setDeletingOrder(o)}/></section><div className="admin-toolbar"><a className="button primary" href="/admin/productos"><Plus size={17}/> Administrar productos</a><button className="button secondary" onClick={exportCatalog}><Download size={16}/> Exportar catálogo</button></div></>}
-{section==='productos'&&<><div className="admin-toolbar"><div className="input-icon"><Search/><input className="admin-search" value={query} onChange={e=>setQuery(e.target.value)} aria-label="Buscar en productos" placeholder="Buscar por nombre o SKU"/></div><div className="flex items-center gap-2.5 flex-wrap"><Picker value={status} onChange={setStatus} label="Estado" options={[{value:'all',label:'Todos los estados'},{value:'published',label:'Publicados'},{value:'draft',label:'Borradores'},{value:'archived',label:'Archivados'}]}/>{data.products.length>0&&<button type="button" className="px-3.5 py-2.5 bg-red-950/40 hover:bg-red-900/60 text-red-400 hover:text-red-300 border border-red-800/60 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm cursor-pointer" onClick={()=>setConfirmClearCatalog(true)} title="Eliminar catálogo completo"><Trash2 size={15}/><span>Eliminar Catálogo</span></button>}<button className="button primary" onClick={newProduct}><Plus size={17}/> Nuevo producto</button></div></div><section className="admin-panel">{ps.length?<Table className="admin-table"><TableHeader><TableRow><TableHead>Producto</TableHead><TableHead>Precio</TableHead><TableHead>Stock</TableHead><TableHead>Estado</TableHead><TableHead>Acciones</TableHead></TableRow></TableHeader><TableBody>{ps.map(p=><TableRow key={p.id}><TableCell><div className="table-product"><span className="mini-art" style={{color:p.color}}><Icon name={p.icon} size={22}/></span><div><b>{p.name}</b><small>{p.id}{p.demo?' · EJEMPLO':''}</small></div></div></TableCell><TableCell>{sol(p.price)}</TableCell><TableCell>{p.stock}</TableCell><TableCell><span className={'status-tag '+p.status}>{statuses[p.status]}</span></TableCell><TableCell><div className="table-actions"><button className="icon-button" onClick={()=>setEditing(p)} aria-label={'Editar '+p.name} title="Editar detalles"><Pencil size={16}/></button><button className="icon-button" onClick={()=>setArchive(p)} aria-label={(p.status==='archived'?'Restaurar ':'Archivar ')+p.name} title={p.status==='archived'?'Restaurar producto':'Archivar producto'}>{p.status==='archived'?<RotateCcw size={16}/>:<Archive size={16}/>}</button>{p.status==='published'&&<a href={'/producto/'+p.slug} className="icon-button" aria-label={'Ver '+p.name} title="Ver en tienda" target="_blank" rel="noopener noreferrer"><ArrowUpRight size={16}/></a>}<button className="icon-button text-red-400 hover:text-red-300 hover:bg-red-950/60" onClick={()=>setDeletingProduct(p)} aria-label={'Eliminar '+p.name} title="Eliminar producto definitivamente"><Trash2 size={16}/></button></div></TableCell></TableRow>)}</TableBody></Table>:<EmptyState title="No hay productos" text="Crea un producto o cambia los filtros."/>}</section><button className="button secondary" onClick={exportCatalog}><Download size={16}/> Exportar catálogo JSON</button></>}
+{section==='productos'&&<><div className="admin-toolbar"><div className="input-icon"><Search/><input className="admin-search" value={query} onChange={e=>setQuery(e.target.value)} aria-label="Buscar en productos" placeholder="Buscar por nombre o SKU"/></div><div className="flex items-center gap-2.5 flex-wrap"><Picker value={status} onChange={setStatus} label="Estado" options={[{value:'all',label:'Todos los estados'},{value:'published',label:'Publicados'},{value:'draft',label:'Borradores'},{value:'archived',label:'Archivados'}]}/>{data.products.length>0&&<button type="button" className="px-3.5 py-2.5 bg-red-950/40 hover:bg-red-900/60 text-red-400 hover:text-red-300 border border-red-800/60 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm cursor-pointer" onClick={()=>setConfirmClearCatalog(true)} title="Eliminar catálogo completo"><Trash2 size={15}/><span>Eliminar Catálogo</span></button>}<button className="button primary" onClick={newProduct}><Plus size={17}/> Nuevo producto</button></div></div><section className="admin-panel">{ps.length?<Table className="admin-table"><TableHeader><TableRow><TableHead>Producto</TableHead><TableHead>Precio</TableHead><TableHead>Stock</TableHead><TableHead>Estado</TableHead><TableHead>Acciones</TableHead></TableRow></TableHeader><TableBody>{ps.map(p=><TableRow key={p.id}><TableCell><div className="table-product"><span className="mini-art" style={{color:p.color}}><Icon name={p.icon} size={22}/></span><div><b>{p.name}</b><small>{p.id}{p.demo?' · EJEMPLO':''}</small></div></div></TableCell><TableCell>{sol(p.price)}</TableCell><TableCell>{p.stock}</TableCell><TableCell><span className={'status-tag '+p.status}>{statuses[p.status]}</span></TableCell><TableCell><div className="table-actions"><button className="icon-button text-purple-400 hover:text-purple-300 hover:bg-purple-950/60" onClick={()=>{setViewingDetailsProduct(p);setDetailsModalTab('detalles');}} aria-label={'Ver detalle de '+p.name} title="Ver detalle y pop-up"><Eye size={16}/></button><button className="icon-button" onClick={()=>setEditing(p)} aria-label={'Editar '+p.name} title="Editar detalles"><Pencil size={16}/></button><button className="icon-button" onClick={()=>setArchive(p)} aria-label={(p.status==='archived'?'Restaurar ':'Archivar ')+p.name} title={p.status==='archived'?'Restaurar producto':'Archivar producto'}>{p.status==='archived'?<RotateCcw size={16}/>:<Archive size={16}/>}</button>{p.status==='published'&&<a href={'/producto/'+p.slug} className="icon-button" aria-label={'Ver '+p.name} title="Ver en tienda" target="_blank" rel="noopener noreferrer"><ArrowUpRight size={16}/></a>}<button className="icon-button text-red-400 hover:text-red-300 hover:bg-red-950/60" onClick={()=>setDeletingProduct(p)} aria-label={'Eliminar '+p.name} title="Eliminar producto definitivamente"><Trash2 size={16}/></button></div></TableCell></TableRow>)}</TableBody></Table>:<EmptyState title="No hay productos" text="Crea un producto o cambia los filtros."/>}</section><button className="button secondary" onClick={exportCatalog}><Download size={16}/> Exportar catálogo JSON</button></>}
 {section==='proveedores'&&<ProvidersPanel providers={providers} onNew={()=>{setEditingProvider(null);setProviderModalOpen(true);}} onEdit={(p)=>{setEditingProvider(p);setProviderModalOpen(true);}} onDelete={(p)=>setDeletingProvider(p)} onClearAll={()=>setConfirmClearProviders(true)} onReset={resetProviders}/>}
 {section==='pedidos'&&<><div className="admin-toolbar"><div className="input-icon"><Search/><input className="admin-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar pedido o cliente" aria-label="Buscar pedidos"/></div><div className="flex items-center gap-2.5 flex-wrap"><button type="button" className="px-3.5 py-2.5 bg-red-950/40 hover:bg-red-900/60 text-red-400 hover:text-red-300 border border-red-800/60 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm cursor-pointer" onClick={()=>{if(!data.orders.length){toast.info('No hay pedidos registrados para eliminar.');return;}setConfirmClearOrders(true);}} title="Eliminar todas las solicitudes"><Trash2 size={15}/><span>Eliminar Pedidos</span></button><Picker value={status} onChange={setStatus} label="Estado del pedido" options={[{value:'all',label:'Todos los estados'},...['new','pending','completed','cancelled'].map(value=>({value,label:statuses[value]}))]}/></div></div><section className="admin-panel"><OrdersTable orders={os} onDelete={o=>setDeletingOrder(o)}/></section></>}
 {section==='categorias'&&<CategoriesPanel settings={data.settings} products={data.products} onSaved={refresh}/>}
@@ -115,7 +118,244 @@ return <SidebarProvider className="admin-root"><Toaster richColors position="bot
 <AlertDialog open={!!deletingOrder} onOpenChange={v=>{if(!v)setDeletingOrder(null);}}><AlertDialogContent className="admin-alert"><AlertDialogHeader><AlertDialogTitle>¿Eliminar pedido definitivamente?</AlertDialogTitle><AlertDialogDescription>¿Estás seguro de eliminar el pedido "{deletingOrder?.id}" de {deletingOrder?.name}? Esta acción no se puede deshacer.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><AlertDialogAction disabled={busy} className="bg-red-600 hover:bg-red-700 text-white font-bold" onClick={e=>{e.preventDefault();deleteSingleOrder();}}>Eliminar</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
 <AlertDialog open={confirmClearAudit} onOpenChange={setConfirmClearAudit}><AlertDialogContent className="admin-alert"><AlertDialogHeader><AlertDialogTitle>⚠️ ¿Eliminar registro de actividad?</AlertDialogTitle><AlertDialogDescription>¿Estás seguro de vaciar el historial de auditoría ({data.audit.length} registros)? Esta acción no se puede deshacer.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><AlertDialogAction disabled={busy} className="bg-red-600 hover:bg-red-700 text-white font-bold" onClick={e=>{e.preventDefault();clearAllAudit();}}>Sí, eliminar actividad</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
 <AlertDialog open={!!archive} onOpenChange={v=>{if(!v)setArchive(null);}}><AlertDialogContent className="admin-alert"><AlertDialogHeader><AlertDialogTitle>{archive?.status==='archived'?'¿Restaurar como borrador?':'¿Archivar este producto?'}</AlertDialogTitle><AlertDialogDescription>{archive?.name}. {archive?.status==='archived'?'Podrás revisarlo antes de volver a publicarlo.':'Dejará de aparecer en la tienda. Podrás restaurarlo desde Archivados.'}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><AlertDialogAction disabled={busy} onClick={e=>{e.preventDefault();saveArchive();}}>{archive?.status==='archived'?'Restaurar':'Archivar'}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
-<Dialog open={!!selected} onOpenChange={v=>{if(!v)setSelected(null);}}><DialogContent className="admin-dialog"><DialogHeader><DialogTitle>Detalle de solicitud</DialogTitle><DialogDescription>{selected?.id}</DialogDescription></DialogHeader>{selected&&<OrderDetail order={selected} onSaved={async()=>{setSelected(null);await refresh();}}/>}</DialogContent></Dialog></SidebarProvider>;
+<Dialog open={!!selected} onOpenChange={v=>{if(!v)setSelected(null);}}><DialogContent className="admin-dialog"><DialogHeader><DialogTitle>Detalle de solicitud</DialogTitle><DialogDescription>{selected?.id}</DialogDescription></DialogHeader>{selected&&<OrderDetail order={selected} onSaved={async()=>{setSelected(null);await refresh();}}/>}</DialogContent></Dialog>
+<Dialog open={!!viewingDetailsProduct} onOpenChange={v=>{if(!v)setViewingDetailsProduct(null);}}><DialogContent className="p-0 border-0 bg-transparent max-w-lg shadow-none flex items-center justify-center overflow-visible" showCloseButton={false}><DialogTitle className="sr-only">Detalle del Producto</DialogTitle><DialogDescription className="sr-only">Información registrada en detalles, requisitos y términos</DialogDescription>{viewingDetailsProduct&&<AdminProductDetailsModal product={viewingDetailsProduct} settings={data.settings} initialTab={detailsModalTab} onClose={()=>setViewingDetailsProduct(null)} onEdit={()=>{const prod=viewingDetailsProduct;setViewingDetailsProduct(null);setEditing(prod);}} onNew={()=>{setViewingDetailsProduct(null);newProduct();}}/>}</DialogContent></Dialog>
+</SidebarProvider>;
+}
+
+function AdminProductDetailsModal({
+  product,
+  settings,
+  initialTab = 'detalles',
+  onClose,
+  onEdit,
+  onNew,
+}: {
+  product: Product;
+  settings: Settings;
+  initialTab?: 'detalles' | 'requisitos' | 'terminos';
+  onClose: () => void;
+  onEdit: () => void;
+  onNew: () => void;
+}) {
+  const [tab, setTab] = useState<'detalles' | 'requisitos' | 'terminos'>(initialTab);
+  const [currency, setCurrency] = useState<'USD' | 'PEN'>('USD');
+
+  const detailLines = (product.features && product.features.length > 0)
+    ? product.features.filter(Boolean)
+    : (product.description ? [product.description] : ['Acceso completo autorizado', 'Garantía de reposición', 'Soporte prioritario']);
+
+  const deliveryLines = product.delivery
+    ? product.delivery.split('\n').filter(Boolean)
+    : ['Entrega digital rápida a coordinar por WhatsApp.', 'Verificar datos proporcionados antes de la activación.'];
+
+  const warrantyLines = product.warranty
+    ? product.warranty.split('\n').filter(Boolean)
+    : ['Garantía completa durante el periodo contratado.', 'Soporte prioritario para solución de incidencias.'];
+
+  const waNumber = (settings.whatsapp || '51935245236').replace(/[^0-9]/g, '');
+  const waUrl = whatsappLink(waNumber, `Hola VOLTREX DIGITAL, deseo comprar ${product.name} (${displayPrice(product.price, currency, settings)}).`) || '#';
+
+  return (
+    <div className="relative w-full max-w-lg rounded-2xl bg-[#0c101c] border border-slate-700/90 shadow-[0_25px_60px_rgba(0,0,0,0.95)] p-5 sm:p-6 text-left animate-in zoom-in-95 duration-200 overflow-hidden select-none">
+      {/* Top Header Row */}
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <span className="text-purple-400 font-extrabold text-[11px] tracking-widest uppercase">
+            {tab === 'detalles'
+              ? 'DETALLES'
+              : tab === 'requisitos'
+              ? 'REQUISITOS'
+              : 'TERMINOS Y CONDICIONES'}
+          </span>
+          <h3 className="text-base sm:text-lg font-black text-white font-display mt-1 leading-snug uppercase">
+            {product.name}
+          </h3>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="size-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+          aria-label="Cerrar modal"
+        >
+          <X size={16} />
+        </button>
+      </div>
+
+      {/* Subtitle / Explanatory label */}
+      <p className="text-xs text-slate-400 mt-2 mb-3 leading-relaxed">
+        {tab === 'detalles'
+          ? 'Información registrada en Detalles Adicionales para este producto.'
+          : tab === 'requisitos'
+          ? 'Información registrada en Requerimientos para este producto.'
+          : 'Información registrada en Términos y Condiciones para este producto.'}
+      </p>
+
+      {/* 3 Interactive Tabs */}
+      <div className="flex items-center gap-1.5 p-1 bg-slate-900/90 border border-slate-800 rounded-xl mb-3.5">
+        <button
+          type="button"
+          onClick={() => setTab('detalles')}
+          className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            tab === 'detalles'
+              ? 'bg-purple-600 text-white shadow-md shadow-purple-900/40'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          <Search size={13} />
+          <span>Detalles</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('requisitos')}
+          className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            tab === 'requisitos'
+              ? 'bg-rose-600 text-white shadow-md shadow-rose-900/40'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          <Bot size={13} />
+          <span>Requisitos</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('terminos')}
+          className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            tab === 'terminos'
+              ? 'bg-indigo-600 text-white shadow-md shadow-indigo-900/40'
+              : 'text-slate-400 hover:text-slate-200'
+          }`}
+        >
+          <FileText size={13} />
+          <span>Términos</span>
+        </button>
+      </div>
+
+      {/* Content Box */}
+      <div className="bg-[#131929] border border-slate-800/90 rounded-xl p-4 sm:p-5 max-h-[240px] overflow-y-auto space-y-2.5">
+        {tab === 'detalles' && (
+          <div className="space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+            {detailLines.map((line, idx) => (
+              <div key={idx} className="flex items-start gap-2.5">
+                <span className="leading-relaxed">{line}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {tab === 'requisitos' && (
+          <div className="space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+            {deliveryLines.map((line, idx) => (
+              <div key={idx} className="flex items-start gap-2.5">
+                <span className="leading-relaxed">{line}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {tab === 'terminos' && (
+          <div className="space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+            {warrantyLines.map((line, idx) => (
+              <div key={idx} className="flex items-start gap-2.5">
+                <span className="leading-relaxed">{line}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Footer with Price and Quick Purchase Buttons */}
+      <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-3">
+        <div className="flex items-baseline gap-1.5">
+          <span className="text-xl font-black text-purple-400 font-display">
+            {displayPrice(product.price, currency, settings)}
+          </span>
+          <span className="text-[11px] text-slate-400 font-medium">
+            / {product.duration ? product.duration.split(' ')[0] : '30'}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={Number(product.stock) <= 0}
+            onClick={() => {
+              toast.success(`Producto "${product.name}" probado para añadir al carrito (${displayPrice(product.price, currency, settings)})`);
+            }}
+            className="py-2 px-3 rounded-xl border-2 border-indigo-500/70 bg-indigo-950/50 hover:bg-indigo-900/70 active:scale-95 text-indigo-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-indigo-950/40 cursor-pointer disabled:opacity-50"
+          >
+            <ShoppingCart size={13} className="text-indigo-300 shrink-0" />
+            <span>{Number(product.stock) > 0 ? 'Añadir' : 'Agotado'}</span>
+          </button>
+
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="py-2 px-3 rounded-xl border-2 border-purple-500/70 bg-purple-950/50 hover:bg-purple-900/70 active:scale-95 text-purple-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-purple-950/40 cursor-pointer text-center"
+          >
+            <span>WhatsApp</span>
+          </a>
+        </div>
+      </div>
+
+      {/* Admin Action Bar (Editar, Nuevo/Agregar, Moneda) */}
+      <div className="mt-3 pt-3 border-t border-slate-800/70 flex items-center justify-between gap-2 flex-wrap">
+        <div className="flex items-center gap-1 bg-slate-900/90 border border-slate-800 rounded-lg p-1 text-[11px] font-bold">
+          <button
+            type="button"
+            onClick={() => setCurrency('USD')}
+            className={`px-2 py-0.5 rounded transition-all cursor-pointer ${
+              currency === 'USD' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            USD ($)
+          </button>
+          <button
+            type="button"
+            onClick={() => setCurrency('PEN')}
+            className={`px-2 py-0.5 rounded transition-all cursor-pointer ${
+              currency === 'PEN' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            PEN (S/)
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onEdit}
+            className="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+            title="Editar este producto en el panel"
+          >
+            <Pencil size={13} />
+            <span>Editar</span>
+          </button>
+          <button
+            type="button"
+            onClick={onNew}
+            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
+            title="Crear un nuevo producto en el catálogo"
+          >
+            <Plus size={13} />
+            <span>+ Agregar</span>
+          </button>
+          {product.status === 'published' && (
+            <a
+              href={'/producto/' + product.slug}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded-xl text-xs font-bold flex items-center justify-center transition-all"
+              title="Ver en la tienda en vivo"
+            >
+              <ArrowUpRight size={14} />
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }
 function Login(){const [username,setUsername]=useState(''),[password,setPassword]=useState(''),[otp,setOtp]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');return <main className="login-page"><section className="login-art"><img src="/images/zentrix-hero.png" alt=""/><Logo/><div><p className="eyebrow">VOLTREX CONTROL CENTER</p><h1>Tu visión.<br/><em>Tu control.</em></h1><p>Todo lo que necesitas para administrar tu universo digital, en un solo lugar.</p></div></section><div className="login-form-wrap"><form className="login-form" onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');try{const r=await api<{mustChange:boolean}>('auth/login',{username,password,otp});location.href=r.mustChange?'/admin/seguridad':'/admin';}catch(e){setError((e as Error).message);}finally{setBusy(false);}}}><LockKeyhole/><p className="eyebrow">ACCESO PRIVADO</p><h2>Bienvenido, CEO.</h2><p>Inicia sesión para administrar VOLTREX DIGITAL.</p><label>Usuario CEO<input required autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} placeholder="Tu usuario" maxLength={100}/></label><label>Contraseña<input required autoComplete="current-password" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Tu contraseña" maxLength={200}/></label><label>Código de dos pasos, si está activado<input inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,''))} placeholder="000000" maxLength={6}/></label>{error&&<p className="error-text" role="alert">{error}</p>}<button className="button primary full" disabled={busy}>{busy?<Loader2 className="spin" size={19}/>:<LockKeyhole size={17}/>} Entrar al panel</button><a href="/" className="text-link">Volver a la tienda <ArrowUpRight size={16}/></a></form></div></main>}
 function ProductEditor({product,settings,providers,onClose,onSaved}:{product:Product;settings:Settings;providers?:Provider[];onClose:()=>void;onSaved:()=>void}){
@@ -211,8 +451,32 @@ function ProductEditor({product,settings,providers,onClose,onSaved}:{product:Pro
     }
   };
 
-  const currentCategoryName = settings.categories.find(c => c.id === p.category)?.name || 'Streaming y entretenimiento';
+  const [previewCurrency, setPreviewCurrency] = useState<'USD' | 'PEN'>('USD');
+  const [previewView, setPreviewView] = useState<'card' | 'modal'>('card');
+  const [modalTab, setModalTab] = useState<'detalles' | 'requisitos' | 'terminos'>('detalles');
+  const [isFav, setIsFav] = useState(false);
+
+  const currentCategoryName = settings.categories.find(c => c.id === p.category)?.name || p.category || 'Streaming y entretenimiento';
   const coverImage = p.gallery[0] || '';
+  const catShort = (currentCategoryName.slice(0, 2) || 'ZX').toUpperCase();
+
+  const regNum = Number(regularPrice) || 0;
+  const offNum = offerPrice.trim() !== '' ? Number(offerPrice) : 0;
+  const hasDiscount = offNum > 0 && offNum < regNum;
+  const effectivePrice = hasDiscount ? offNum : regNum;
+  const effectiveOriginalPrice = hasDiscount ? regNum : 0;
+
+  const money = (val: number) => displayPrice(val, previewCurrency, settings);
+  const renewablePrice = money(hasDiscount ? effectiveOriginalPrice : Number((effectivePrice * 1.15).toFixed(2)));
+
+  const featuresList = (p.features || []).map(f => f.trim()).filter(Boolean);
+  const deliveryLines = (deliveryText || p.delivery || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const deliveryFirstLine = deliveryLines[0] || 'Entrega digital a coordinar';
+  const warrantyLines = (warrantyText || p.warranty || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const warrantyFirstLine = warrantyLines[0] || 'Garantía completa del periodo';
+
+  const hasOffer = hasDiscount || (p.badge || '').toLowerCase().includes('promo') || (p.badge || '').toLowerCase().includes('oferta') || (p.badge || '').toLowerCase().includes('off');
+  const badgeText = p.badge ? p.badge.toUpperCase() : (hasOffer ? 'OFERTA' : 'DISPONIBLE');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -264,11 +528,21 @@ function ProductEditor({product,settings,providers,onClose,onSaved}:{product:Pro
         updatedAt: new Date().toISOString()
       };
 
+      if (!p.name.trim()) {
+        const msg = 'Ingresa un nombre para el producto o servicio.';
+        setError(msg);
+        toast.error(msg);
+        setBusy(false);
+        return;
+      }
+
       await api('admin/products', payload);
-      toast.success('Producto publicado en catálogo');
+      toast.success(p.status === 'published' ? 'Producto publicado en catálogo' : 'Borrador guardado');
       onSaved();
     } catch (err) {
-      setError((err as Error).message);
+      const msg = (err as Error).message || 'No se pudo guardar el producto.';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setBusy(false);
     }
@@ -311,27 +585,42 @@ function ProductEditor({product,settings,providers,onClose,onSaved}:{product:Pro
         <div className="apm-body-grid">
           {/* LEFT COLUMN */}
           <div className="apm-left-col">
-            {/* Nombre del Producto */}
-            <div className="apm-field-group">
-              <label className="apm-label">
-                Nombre del Producto / Curso / Servicio <span className="req">*</span>
-              </label>
-              <input
-                type="text"
-                className="apm-input"
-                required
-                placeholder="Ej. Disney+ Estándar — 30 días"
-                value={p.name}
-                onChange={e => {
-                  const val = e.target.value;
-                  const autoSlug = val.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-                  setP(prev => ({
-                    ...prev,
-                    name: val,
-                    slug: isNew ? autoSlug : prev.slug
-                  }));
-                }}
-              />
+            {/* Nombre del Producto & Subtítulo */}
+            <div className="apm-row-2">
+              <div className="apm-field-group">
+                <label className="apm-label">
+                  Nombre del Producto / Servicio <span className="req">*</span>
+                </label>
+                <input
+                  type="text"
+                  className="apm-input"
+                  required
+                  placeholder="Ej. Disney+ Estándar — 30 días"
+                  value={p.name}
+                  onChange={e => {
+                    const val = e.target.value;
+                    const autoSlug = val.toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+                    setP(prev => ({
+                      ...prev,
+                      name: val,
+                      slug: isNew ? autoSlug : prev.slug
+                    }));
+                  }}
+                />
+              </div>
+
+              <div className="apm-field-group">
+                <label className="apm-label">
+                  Subtítulo Destacado (Texto púrpura)
+                </label>
+                <input
+                  type="text"
+                  className="apm-input"
+                  placeholder="Ej. Cuenta completa y garantizada"
+                  value={p.subtitle || ''}
+                  onChange={e => set('subtitle', e.target.value)}
+                />
+              </div>
             </div>
 
             {/* Categoría & Proveedor */}
@@ -430,7 +719,12 @@ function ProductEditor({product,settings,providers,onClose,onSaved}:{product:Pro
             {/* ¿Qué incluye? & Instrucciones de Entrega */}
             <div className="apm-row-2">
               <div className="apm-field-group">
-                <label className="apm-label">Detalles Adicionales / ¿Qué incluye? (1 por línea)</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="apm-label mb-0">Detalles Adicionales / ¿Qué incluye? (1 por línea)</label>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-950/80 border border-purple-500/40 text-purple-300">
+                    🔍 Tab: Detalles
+                  </span>
+                </div>
                 <textarea
                   className="apm-textarea"
                   rows={4}
@@ -441,7 +735,12 @@ function ProductEditor({product,settings,providers,onClose,onSaved}:{product:Pro
               </div>
 
               <div className="apm-field-group">
-                <label className="apm-label">Requerimientos / Instrucciones de Entrega (1 por línea)</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="apm-label mb-0">Requerimientos / Instrucciones de Entrega (1 por línea)</label>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-950/80 border border-rose-500/40 text-rose-300">
+                    🤖 Tab: Requisitos
+                  </span>
+                </div>
                 <textarea
                   className="apm-textarea"
                   rows={4}
@@ -505,6 +804,37 @@ function ProductEditor({product,settings,providers,onClose,onSaved}:{product:Pro
                     onClick={() => applyCoverUrl(preset.url)}
                   >
                     {preset.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="apm-suggested-label" style={{ marginTop: 14 }}>
+                ÍCONO DEL PRODUCTO (SI NO TIENE IMAGEN):
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                {[
+                  { id: 'sparkles', label: 'Brillo' },
+                  { id: 'play', label: 'Play' },
+                  { id: 'gamepad-2', label: 'Gaming' },
+                  { id: 'zap', label: 'Rayo' },
+                  { id: 'shield-check', label: 'Seguridad' },
+                  { id: 'package', label: 'Pack' },
+                  { id: 'code', label: 'Código' },
+                  { id: 'graduation-cap', label: 'Curso' },
+                  { id: 'rocket', label: 'Rocket' },
+                ].map(ic => (
+                  <button
+                    key={ic.id}
+                    type="button"
+                    onClick={() => set('icon', ic.id)}
+                    className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                      (p.icon || 'sparkles') === ic.id
+                        ? 'bg-blue-600 border-blue-400 text-white shadow-sm'
+                        : 'bg-slate-900/90 border-slate-700/80 text-slate-300 hover:text-white hover:bg-slate-800'
+                    }`}
+                  >
+                    <Icon name={ic.id} size={13} />
+                    <span>{ic.label}</span>
                   </button>
                 ))}
               </div>
@@ -647,7 +977,12 @@ function ProductEditor({product,settings,providers,onClose,onSaved}:{product:Pro
               {/* Garantía & Canal de Soporte */}
               <div className="apm-row-2">
                 <div className="apm-field-group">
-                  <label className="apm-label">Términos y Condiciones / Garantía Oficial (1 por línea)</label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="apm-label mb-0">Términos y Condiciones / Garantía Oficial (1 por línea)</label>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-950/80 border border-indigo-500/40 text-indigo-300">
+                      📄 Tab: Términos
+                    </span>
+                  </div>
                   <textarea
                     rows={4}
                     className="apm-textarea"
@@ -684,79 +1019,474 @@ function ProductEditor({product,settings,providers,onClose,onSaved}:{product:Pro
               </div>
             </div>
 
-            {/* Card 2: VISTA PREVIA EN VIVO (CATÁLOGO) */}
+            {/* Card 2: VISTA PREVIA EN VIVO (CATÁLOGO & MODAL DETALLES) */}
             <div className="apm-preview-box">
               <div className="apm-preview-header">
                 <div className="apm-preview-title">
                   <Eye size={14} className="text-blue-400" />
-                  <span>VISTA PREVIA EN VIVO (CATÁLOGO)</span>
+                  <span>VISTA PREVIA EN VIVO</span>
                 </div>
-                <span className="apm-preview-pill">Actualización en tiempo real</span>
+                <div className="flex items-center gap-2 flex-wrap justify-end">
+                  {/* Selector de Modo: Tarjeta vs Modal Detalles */}
+                  <div className="flex items-center bg-slate-900 border border-slate-700/80 rounded-lg p-0.5 text-[10px] font-bold">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewView('card')}
+                      className={`px-2.5 py-0.5 rounded transition-all cursor-pointer flex items-center gap-1 ${
+                        previewView === 'card'
+                          ? 'bg-amber-500 text-slate-950 shadow-xs'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                      title="Vista Tarjeta del Catálogo"
+                    >
+                      <span>🎴 Tarjeta</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewView('modal')}
+                      className={`px-2.5 py-0.5 rounded transition-all cursor-pointer flex items-center gap-1 ${
+                        previewView === 'modal'
+                          ? 'bg-purple-600 text-white shadow-xs'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                      title="Vista Modal Pop-up de Detalles"
+                    >
+                      <span>📋 Modal Detalles</span>
+                    </button>
+                  </div>
+
+                  {/* Moneda: USD vs PEN */}
+                  <div className="flex items-center bg-slate-900 border border-slate-700/80 rounded-lg p-0.5 text-[10px] font-bold">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewCurrency('USD')}
+                      className={`px-1.5 py-0.5 rounded transition-all cursor-pointer ${
+                        previewCurrency === 'USD'
+                          ? 'bg-blue-600 text-white shadow-xs'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                      title="Ver vista previa en Dólares (USD)"
+                    >
+                      USD ($)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewCurrency('PEN')}
+                      className={`px-1.5 py-0.5 rounded transition-all cursor-pointer ${
+                        previewCurrency === 'PEN'
+                          ? 'bg-blue-600 text-white shadow-xs'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                      title="Ver vista previa en Soles (PEN)"
+                    >
+                      PEN (S/)
+                    </button>
+                  </div>
+
+                  <span className="apm-preview-pill">En vivo</span>
+                </div>
               </div>
 
-              <div className="apm-preview-card">
-                <div className="apm-preview-art">
-                  {coverImage ? (
-                    <img src={coverImage} alt="Vista previa" className="apm-preview-art-img" />
-                  ) : (
-                    <div className="apm-preview-play-icon">
-                      <Play size={24} className="ml-1 fill-white/80" />
-                    </div>
-                  )}
-
-                  {/* Top Left: Categoría */}
-                  <div className="apm-preview-top-left">
-                    {currentCategoryName.toUpperCase()}
-                  </div>
-
-                  {/* Top Right: Badges */}
-                  <div className="apm-preview-top-right">
-                    {activeBadges.map(tag => {
-                      const lower = tag.toLowerCase();
-                      let cls = 'apm-tag-generic';
-                      if (lower.includes('nuevo')) cls = 'apm-tag-nuevo';
-                      else if (lower.includes('instant')) cls = 'apm-tag-instant';
-                      else if (lower.includes('oferta')) cls = 'apm-tag-oferta';
-                      else if (lower.includes('promo')) cls = 'apm-tag-promo';
-                      else if (lower.includes('mayorista')) cls = 'apm-tag-mayorista';
-
-                      return (
-                        <span key={tag} className={`apm-preview-tag-badge ${cls}`}>
-                          {tag}
+              {previewView === 'card' ? (
+                /* Exact Storefront Product Card (Fiel al Marketplace) */
+                <article className="relative w-full rounded-[26px] bg-[#0b0f19] border border-amber-500/35 hover:border-amber-400/90 p-3.5 flex flex-col justify-between shadow-[0_8px_30px_rgb(0,0,0,0.6)] hover:shadow-[0_0_25px_rgba(245,158,11,0.25)] transition-all duration-300 group overflow-hidden select-none animate-in fade-in duration-200">
+                  <div>
+                    {/* Top Badges Bar: Category Glowing Pill + Stock Count Pill */}
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-950/40 border border-amber-400/80 text-amber-300 font-extrabold text-[11px] tracking-wider uppercase shadow-[0_0_12px_rgba(251,191,36,0.3)]">
+                        <span className="size-4 rounded-full bg-amber-400 text-slate-950 font-black flex items-center justify-center text-[9px]">
+                          {catShort}
                         </span>
-                      );
-                    })}
-                  </div>
+                        <span className="truncate max-w-[130px]">{currentCategoryName}</span>
+                      </div>
 
-                  {/* Bottom Right: Stock */}
-                  <div className="apm-preview-stock">
-                    <span className="apm-stock-dot"></span>
-                    <span>Stock: {p.stock}</span>
-                  </div>
-                </div>
-
-                {/* Bottom Info Bar */}
-                <div className="apm-preview-info">
-                  <h4 className="apm-preview-name">
-                    {p.name || 'Nombre del Producto / Servicio'}
-                  </h4>
-                  <div className="apm-preview-meta">
-                    <CheckCircle2 size={13} className="text-blue-500" />
-                    <span>{provider}</span>
-                    <span>•</span>
-                    <span>⭐ 5.0 ({salesCount} ventas)</span>
-                  </div>
-                  <div className="apm-preview-price-row">
-                    <div className="apm-preview-price">
-                      ${offerPrice.trim() && Number(offerPrice) > 0 ? Number(offerPrice).toFixed(2) : Number(regularPrice).toFixed(2)}
-                      <small>USD</small>
+                      {Number(p.stock) > 0 ? (
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 font-bold text-[11px] shrink-0 shadow-[0_0_8px_rgba(16,185,129,0.25)]">
+                          <span className="relative flex size-2 shrink-0">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span className="relative inline-flex rounded-full size-2 bg-emerald-400"></span>
+                          </span>
+                          <span>{p.stock} disponibles</span>
+                        </div>
+                      ) : (
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-950/40 border border-rose-500/40 text-rose-300 font-bold text-[11px] shrink-0 shadow-[0_0_8px_rgba(244,63,94,0.25)]">
+                          <span className="relative flex size-2 shrink-0">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-75"></span>
+                            <span className="relative inline-flex rounded-full size-2 bg-rose-500"></span>
+                          </span>
+                          <span>Sin stock</span>
+                        </div>
+                      )}
                     </div>
-                    <button type="button" className="apm-preview-cat-btn">
-                      Vista Catálogo
+
+                    {/* Product Image Container with Top OFERTA Ribbon & Seller Badge */}
+                    <div className="relative w-full h-44 rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 flex items-center justify-center group/img">
+                      {/* Top Red Marquee Ribbon (Moving to the Right) */}
+                      <div className="absolute top-0 inset-x-0 overflow-hidden bg-gradient-to-r from-red-600 via-rose-600 to-red-600 text-white py-0.5 shadow-md z-20 select-none pointer-events-none">
+                        <div className="animate-marquee-right flex items-center whitespace-nowrap">
+                          {Array.from({ length: 16 }).map((_, i) => (
+                            <span key={i} className="inline-flex items-center gap-1.5 text-[10px] font-black tracking-widest uppercase px-3 shrink-0">
+                              <span>🔥</span>
+                              <span>{badgeText}</span>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Favorite Button on Image (top-right) */}
+                      <button
+                        type="button"
+                        onClick={() => setIsFav(!isFav)}
+                        className={`absolute top-2.5 right-2.5 size-7 rounded-full border flex items-center justify-center transition-all shadow-md z-30 cursor-pointer ${
+                          isFav
+                            ? 'bg-rose-950/80 border-rose-500/80 text-rose-400'
+                            : 'bg-slate-950/80 border-white/20 text-slate-300 hover:text-white hover:bg-slate-900'
+                        }`}
+                        title={isFav ? 'Quitar de favoritos (Vista previa)' : 'Agregar a favoritos (Vista previa)'}
+                        aria-label={'Favorito ' + (p.name || 'producto')}
+                      >
+                        <Heart size={12} fill={isFav ? 'currentColor' : 'none'} />
+                      </button>
+
+                      {/* Product Image / Art */}
+                      <div className="w-full h-full flex items-center justify-center">
+                        {coverImage ? (
+                          <div className="relative w-full h-full flex items-center justify-center bg-gradient-to-b from-slate-900 to-slate-950">
+                            <img
+                              src={coverImage}
+                              alt={p.name || 'Portada'}
+                              loading="lazy"
+                              className="w-full h-full object-contain p-3 pt-6 group-hover:scale-105 transition-transform duration-300"
+                              onError={(e) => {
+                                (e.currentTarget as HTMLElement).style.display = 'none';
+                              }}
+                            />
+                          </div>
+                        ) : (
+                          <div className="w-full h-full flex flex-col items-center justify-center p-3 pt-6 bg-gradient-to-tr from-slate-950 via-slate-900 to-slate-800 text-center">
+                            <span className="size-14 rounded-2xl bg-white/10 border border-white/20 text-white flex items-center justify-center mb-1 shadow-inner">
+                              <Icon name={p.icon || 'sparkles'} size={32} />
+                            </span>
+                            <span className="text-xs font-bold text-white line-clamp-1">{p.name || 'Producto'}</span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Seller / Verified Avatar Badge (bottom-right) */}
+                      <div className="absolute bottom-2 right-2 size-8 rounded-full bg-slate-950/95 border border-white/20 p-0.5 shadow-lg flex items-center justify-center overflow-hidden z-20" title="Vendedor Verificado">
+                        <div className="size-full rounded-full bg-gradient-to-tr from-purple-600 to-blue-500 flex items-center justify-center text-[10px] font-black text-white">
+                          ZX
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Category Title Below Image */}
+                    <div className="flex items-center justify-center gap-1.5 mt-3">
+                      <span className="size-4 rounded-full bg-amber-400 text-slate-950 font-black flex items-center justify-center text-[9px]">
+                        {catShort}
+                      </span>
+                      <span className="text-xs font-black tracking-wider uppercase text-slate-400">
+                        {currentCategoryName}
+                      </span>
+                    </div>
+
+                    {/* Product Title */}
+                    <div
+                      onClick={() => { setModalTab('detalles'); setPreviewView('modal'); }}
+                      className="block text-center font-bold text-white text-sm sm:text-base leading-snug mt-1 line-clamp-2 hover:text-amber-300 transition-colors cursor-pointer"
+                      title="Clic para ver Pop-up de detalles"
+                    >
+                      {p.name || 'Nombre del Producto / Servicio'}
+                    </div>
+
+                    {/* Highlight Subtitle */}
+                    <div className="text-center text-xs font-extrabold text-purple-400 mt-1">
+                      {p.subtitle || 'Cuenta completa y garantizada'}
+                    </div>
+
+                    {/* Description Snippet / Features */}
+                    <p className="text-[11px] text-slate-400 text-center line-clamp-2 mt-1.5 leading-relaxed px-1">
+                      {featuresList.length
+                        ? featuresList.slice(0, 5).join(' • ')
+                        : (p.description || 'Acceso completo autorizado • Garantía de reposición • Soporte prioritario')}
+                    </p>
+
+                    {/* Specs Badges Row 1 */}
+                    <div className="flex flex-wrap items-center justify-center gap-1.5 mt-3">
+                      <span className="px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700/80 text-slate-300 text-[10px] font-semibold">
+                        {p.duration || '30 días'}
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-amber-950/40 border border-amber-400/80 text-amber-300 text-[10px] font-bold shadow-[0_0_8px_rgba(251,191,36,0.2)]">
+                        {warrantyFirstLine.includes('Garantía') ? warrantyFirstLine : (warrantyFirstLine ? `Garantía ${warrantyFirstLine}` : 'Garantía 30 días')}
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700/80 text-slate-300 text-[10px] font-semibold">
+                        {p.region || 'Global'}
+                      </span>
+                    </div>
+
+                    {/* Specs Badges Row 2 */}
+                    <div className="flex items-center justify-center gap-1.5 mt-2">
+                      <span className="px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700/80 text-slate-300 text-[10px] font-medium flex items-center gap-1">
+                        <span className="text-cyan-400 text-[11px]">📱</span> Todos los dispositivos
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-purple-950/40 border border-purple-500/40 text-purple-300 text-[10px] font-medium flex items-center gap-1">
+                        <span className="text-purple-400 text-[11px]">⏱️</span> {deliveryFirstLine || 'Entrega digital a coordinar'}
+                      </span>
+                    </div>
+
+                    {/* Green "RENOVABLE" Banner */}
+                    <div className="mt-3 w-full py-2 px-3 rounded-xl border border-emerald-500/50 bg-emerald-950/30 text-emerald-400 font-black text-xs flex items-center justify-center gap-1.5 shadow-[0_0_15px_rgba(16,185,129,0.15)] font-mono tracking-wide">
+                      <RotateCw size={13} className="text-emerald-400 shrink-0" />
+                      <span>RENOVABLE: {renewablePrice}</span>
+                    </div>
+                  </div>
+
+                  {/* Bottom Section: Price Row + Quick Actions + Dual Action Buttons */}
+                  <div className="mt-4 pt-3 border-t border-slate-800/80">
+                    {/* Price & Quick Action Icons */}
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      {/* Price Display */}
+                      <div className="flex items-baseline gap-1.5">
+                        {hasDiscount && (
+                          <del className="text-xs text-slate-500 line-through font-bold">
+                            {money(effectiveOriginalPrice)}
+                          </del>
+                        )}
+                        <span className="text-lg sm:text-xl font-black text-purple-400 font-display">
+                          {money(effectivePrice)}
+                        </span>
+                        <span className="text-[11px] text-slate-400 font-medium">
+                          / {p.duration ? p.duration.split(' ')[0] : '30'}
+                        </span>
+                      </div>
+
+                      {/* Quick Action Icons (Detalles, Requisitos, Términos) */}
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {/* Botón 1: 🔍 Detalles -> Abre modal en pestaña detalles */}
+                        <button
+                          type="button"
+                          onClick={() => { setModalTab('detalles'); setPreviewView('modal'); }}
+                          className="size-8 rounded-lg border bg-slate-800/90 hover:bg-slate-700/90 border-slate-700 text-cyan-300 hover:text-white flex items-center justify-center transition-all shadow-sm active:scale-95 cursor-pointer"
+                          title="Abrir Pop-up de Detalles"
+                          aria-label="Ver Detalles"
+                        >
+                          <Search size={14} />
+                        </button>
+
+                        {/* Botón 2: 🤖 Requisitos -> Abre modal en pestaña requisitos */}
+                        <button
+                          type="button"
+                          onClick={() => { setModalTab('requisitos'); setPreviewView('modal'); }}
+                          className="size-8 rounded-lg border bg-slate-800/90 hover:bg-slate-700/90 border-slate-700 text-rose-400 hover:text-rose-300 flex items-center justify-center transition-all shadow-sm active:scale-95 cursor-pointer"
+                          title="Abrir Pop-up de Requerimientos"
+                          aria-label="Ver Requerimientos"
+                        >
+                          <Bot size={14} />
+                        </button>
+
+                        {/* Botón 3: 📄 Términos -> Abre modal en pestaña términos */}
+                        <button
+                          type="button"
+                          onClick={() => { setModalTab('terminos'); setPreviewView('modal'); }}
+                          className="size-8 rounded-lg border bg-slate-800/90 hover:bg-slate-700/90 border-slate-700 text-slate-200 hover:text-white flex items-center justify-center transition-all shadow-sm active:scale-95 cursor-pointer"
+                          title="Abrir Pop-up de Términos y Condiciones"
+                          aria-label="Ver Términos y Condiciones"
+                        >
+                          <FileText size={14} />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Dual Action Buttons (Add to Cart & WhatsApp) */}
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={Number(p.stock) <= 0}
+                        onClick={() => { setModalTab('detalles'); setPreviewView('modal'); }}
+                        className="flex-1 py-2.5 px-3 rounded-xl border-2 border-indigo-500/70 bg-indigo-950/40 hover:bg-indigo-900/60 active:scale-95 text-indigo-200 font-extrabold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-indigo-950/40 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer tracking-wide"
+                      >
+                        <ShoppingCart size={14} className="text-indigo-300 shrink-0" />
+                        <span className="truncate">{Number(p.stock) > 0 ? 'Añadir al carrito' : 'Agotado'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="flex-1 py-2.5 px-3 rounded-xl border-2 border-purple-500/70 bg-purple-950/40 hover:bg-purple-900/60 active:scale-95 text-purple-200 font-extrabold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-purple-950/40 cursor-pointer tracking-wide text-center"
+                      >
+                        <span className="truncate">WhatsApp</span>
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ) : (
+                /* Exact Storefront Product Details Modal (Fiel a la Captura 2) */
+                <div className="relative w-full rounded-2xl bg-[#0c101c] border border-slate-700/90 shadow-[0_25px_60px_rgba(0,0,0,0.95)] p-5 sm:p-6 text-left overflow-hidden select-none animate-in fade-in zoom-in-95 duration-200">
+                  {/* Top Header Row */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <span className="text-purple-400 font-extrabold text-[11px] tracking-widest uppercase">
+                        {modalTab === 'detalles'
+                          ? 'DETALLES'
+                          : modalTab === 'requisitos'
+                          ? 'REQUISITOS'
+                          : 'TERMINOS Y CONDICIONES'}
+                      </span>
+                      <h3 className="text-base sm:text-lg font-black text-white font-display mt-1 leading-snug uppercase">
+                        {p.name || 'Nombre del Producto'}
+                      </h3>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewView('card')}
+                      className="size-8 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                      aria-label="Cerrar modal y ver tarjeta"
+                      title="Volver a vista de tarjeta"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+
+                  {/* Subtitle / Explanatory label */}
+                  <p className="text-xs text-slate-400 mt-2 mb-3 leading-relaxed">
+                    {modalTab === 'detalles'
+                      ? 'Información registrada en Detalles Adicionales para este producto.'
+                      : modalTab === 'requisitos'
+                      ? 'Información registrada en Requerimientos para este producto.'
+                      : 'Información registrada en Términos y Condiciones para este producto.'}
+                  </p>
+
+                  {/* 3 Interactive Tabs */}
+                  <div className="flex items-center gap-1.5 p-1 bg-slate-900/90 border border-slate-800 rounded-xl mb-3.5">
+                    <button
+                      type="button"
+                      onClick={() => setModalTab('detalles')}
+                      className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                        modalTab === 'detalles'
+                          ? 'bg-purple-600 text-white shadow-md shadow-purple-900/40'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      <Search size={13} />
+                      <span>Detalles</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setModalTab('requisitos')}
+                      className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                        modalTab === 'requisitos'
+                          ? 'bg-rose-600 text-white shadow-md shadow-rose-900/40'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      <Bot size={13} />
+                      <span>Requisitos</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setModalTab('terminos')}
+                      className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                        modalTab === 'terminos'
+                          ? 'bg-indigo-600 text-white shadow-md shadow-indigo-900/40'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      <FileText size={13} />
+                      <span>Términos</span>
+                    </button>
+                  </div>
+
+                  {/* Content Box */}
+                  <div className="bg-[#131929] border border-slate-800/90 rounded-xl p-4 sm:p-5 max-h-[220px] overflow-y-auto space-y-2.5">
+                    {modalTab === 'detalles' && (
+                      <div className="space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                        {featuresList.length > 0 ? (
+                          featuresList.map((line, idx) => (
+                            <div key={idx} className="flex items-start gap-2.5">
+                              <span className="leading-relaxed">{line}</span>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="text-slate-500 italic text-xs">
+                            {p.description || 'No hay detalles adicionales registrados.'}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {modalTab === 'requisitos' && (
+                      <div className="space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                        {deliveryLines.length > 0 ? (
+                          deliveryLines.map((line, idx) => (
+                            <div key={idx} className="flex items-start gap-2.5">
+                              <span className="leading-relaxed">{line}</span>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="text-slate-500 italic text-xs">
+                            Entrega digital a coordinar por WhatsApp.
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {modalTab === 'terminos' && (
+                      <div className="space-y-2.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                        {warrantyLines.length > 0 ? (
+                          warrantyLines.map((line, idx) => (
+                            <div key={idx} className="flex items-start gap-2.5">
+                              <span className="leading-relaxed">{line}</span>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="text-slate-500 italic text-xs">
+                            Garantía completa del periodo.
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Footer with Price and Quick Purchase Buttons */}
+                  <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-3">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-xl font-black text-purple-400 font-display">
+                        {money(effectivePrice)}
+                      </span>
+                      <span className="text-[11px] text-slate-400 font-medium">
+                        / {p.duration ? p.duration.split(' ')[0] : '30'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={Number(p.stock) <= 0}
+                        className="py-2 px-3 rounded-xl border-2 border-indigo-500/70 bg-indigo-950/50 hover:bg-indigo-900/70 active:scale-95 text-indigo-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-indigo-950/40 cursor-pointer disabled:opacity-50"
+                      >
+                        <ShoppingCart size={13} className="text-indigo-300 shrink-0" />
+                        <span>{Number(p.stock) > 0 ? 'Añadir' : 'Agotado'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className="py-2 px-3 rounded-xl border-2 border-purple-500/70 bg-purple-950/50 hover:bg-purple-900/70 active:scale-95 text-purple-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-purple-950/40 cursor-pointer text-center"
+                      >
+                        <span>WhatsApp</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Bottom link to return to card view */}
+                  <div className="mt-3 pt-2 text-center">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewView('card')}
+                      className="text-[11px] text-slate-400 hover:text-amber-300 transition-colors flex items-center justify-center gap-1 mx-auto cursor-pointer"
+                    >
+                      <span>← Volver a vista de tarjeta</span>
                     </button>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </div>
@@ -779,7 +1509,7 @@ function ProductEditor({product,settings,providers,onClose,onSaved}:{product:Pro
           disabled={busy || uploading}
         >
           {busy ? <Loader2 size={16} className="spin" /> : <Check size={16} />}
-          <span>Publicar en Catálogo</span>
+          <span>{p.status === 'published' ? 'Publicar en Catálogo' : 'Guardar como Borrador'}</span>
         </button>
       </div>
     </form>

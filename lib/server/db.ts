@@ -4,6 +4,7 @@ import type {Product,Settings,Coupon,Order} from '../types';
 export const runtime=()=>env as unknown as {DB:D1Database;BUCKET:R2Bucket;CEO_USERNAME?:string;CEO_PASSWORD_HASH?:string};
 export const db=()=>runtime().DB;
 export async function initialize(){
+await db().prepare('CREATE TABLE IF NOT EXISTS media (key TEXT PRIMARY KEY, content_type TEXT NOT NULL, data TEXT NOT NULL, created_at TEXT NOT NULL)').run();
 const exists=await db().prepare('SELECT id,payload FROM configuration WHERE id=?').bind('settings').first<{id:string;payload:string}>();
 if(!exists){await db().batch([
 db().prepare('INSERT OR IGNORE INTO configuration (id,payload) VALUES (?,?)').bind('settings',JSON.stringify(defaultSettings)),

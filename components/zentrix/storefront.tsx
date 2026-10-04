@@ -1425,11 +1425,6 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
                 </span>
               </h1>
 
-              {/* Subtitle */}
-              <p className="text-sm sm:text-base lg:text-lg text-[#B6BDC4] max-w-2xl w-full mx-auto mb-8 font-normal leading-relaxed text-center">
-                Streaming premium, licencias de software original, cursos de formación, herramientas de inteligencia artificial y combos al mejor precio verificado.
-              </p>
-
               {/* Animated Centered Search Box (Uiverse #poda by Lakshay-art) */}
               <div id="poda-wrapper" className="my-2">
                 <div className="poda-grid" aria-hidden="true" />
