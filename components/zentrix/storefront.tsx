@@ -1001,12 +1001,6 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
               <span className="text-purple-400 text-[11px]">⚡</span> Entrega Inmediata
             </span>
           </div>
-
-          {/* Green "RENOVABLE" Banner */}
-          <div className="mt-3 w-full py-2 px-3 rounded-xl border border-emerald-500/50 bg-emerald-950/30 text-emerald-400 font-black text-xs flex items-center justify-center gap-1.5 shadow-[0_0_15px_rgba(16,185,129,0.15)] font-mono tracking-wide">
-            <RotateCw size={13} className="text-emerald-400 shrink-0" />
-            <span>RENOVABLE: {renewablePrice}</span>
-          </div>
         </div>
 
         {/* Bottom Section: Price Row + Quick Actions + Dual Action Buttons */}
