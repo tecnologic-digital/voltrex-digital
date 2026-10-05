@@ -390,6 +390,7 @@ function ProductEditor({product,settings,providers,onClose,onSaved}:{product:Pro
   );
   const [supportChannel, setSupportChannel] = useState('Soporte 24/7 WhatsApp');
   const [imageUrlInput, setImageUrlInput] = useState(p.gallery[0] || '');
+  const [formDetailTab, setFormDetailTab] = useState<'detalles' | 'requisitos' | 'terminos'>('detalles');
 
   const set = <K extends keyof Product>(key: K, value: Product[K]) =>
     setP(prev => ({ ...prev, [key]: value }));
@@ -716,41 +717,200 @@ function ProductEditor({product,settings,providers,onClose,onSaved}:{product:Pro
               />
             </div>
 
-            {/* ¿Qué incluye? & Instrucciones de Entrega */}
-            <div className="apm-row-2">
-              <div className="apm-field-group">
-                <div className="flex items-center justify-between mb-1">
-                  <label className="apm-label mb-0">Detalles Adicionales / ¿Qué incluye? (1 por línea)</label>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-950/80 border border-purple-500/40 text-purple-300">
-                    🔍 Tab: Detalles
+            {/* ================= PANEL DE LOS 3 DETALLES (PESTAÑAS IDÉNTICAS AL MODAL) ================= */}
+            {/* ================= PANEL DE LOS 3 DETALLES (IDÉNTICO AL MODAL DE LA IMAGEN) ================= */}
+            <div className="apm-panel-card apm-3tabs-editor border-purple-500/30 bg-[#0c101c]/90">
+              {/* Encabezado idéntico al Pop-up Modal (Imagen 1) */}
+              <div className="flex items-start justify-between gap-3 mb-1.5">
+                <div>
+                  <span className="text-purple-400 font-extrabold text-[11px] tracking-widest uppercase">
+                    {formDetailTab === 'detalles'
+                      ? 'DETALLES'
+                      : formDetailTab === 'requisitos'
+                      ? 'REQUISITOS'
+                      : 'TÉRMINOS Y CONDICIONES'}
                   </span>
+                  <h4 className="text-sm font-black text-white font-display uppercase mt-0.5">
+                    {p.name || '.11'}
+                  </h4>
                 </div>
-                <textarea
-                  className="apm-textarea"
-                  rows={4}
-                  placeholder={'📱💻 Puedes ingresar desde Celular, Tablet o PC (solo 1 dispositivo).\n🌍 Servicio disponible y funcional en cualquier país.\nAcceso completo garantizado'}
-                  value={p.features.join('\n')}
-                  onChange={e => set('features', e.target.value.split('\n'))}
-                />
+                <span className="text-[10px] text-purple-300 font-bold px-2 py-0.5 rounded-md bg-purple-950/60 border border-purple-500/40">
+                  Pop-up Modal
+                </span>
               </div>
 
-              <div className="apm-field-group">
-                <div className="flex items-center justify-between mb-1">
-                  <label className="apm-label mb-0">Requerimientos / Instrucciones de Entrega (1 por línea)</label>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-950/80 border border-rose-500/40 text-rose-300">
-                    🤖 Tab: Requisitos
-                  </span>
+              {/* Subtítulo idéntico a la Imagen 1 */}
+              <p className="text-xs text-slate-400 mb-3 leading-relaxed">
+                {formDetailTab === 'detalles'
+                  ? 'Información registrada en Detalles Adicionales para este producto.'
+                  : formDetailTab === 'requisitos'
+                  ? 'Información registrada en Requerimientos para este producto.'
+                  : 'Información registrada en Términos y Condiciones para este producto.'}
+              </p>
+
+              {/* 3 Tabs exactamente iguales a la Captura 1 */}
+              <div className="flex items-center gap-1.5 p-1 bg-slate-900/90 border border-slate-800 rounded-xl mb-3.5">
+                <button
+                  type="button"
+                  onClick={() => setFormDetailTab('detalles')}
+                  className={`flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                    formDetailTab === 'detalles'
+                      ? 'bg-purple-600 text-white shadow-md shadow-purple-900/40'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <Search size={13} />
+                  <span>Detalles</span>
+                  {p.features && p.features.filter(Boolean).length > 0 && (
+                    <span className="ml-1 px-1.5 py-0.2 rounded-full text-[9px] bg-purple-950/80 border border-purple-400/40 text-purple-200">
+                      {p.features.filter(Boolean).length}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setFormDetailTab('requisitos')}
+                  className={`flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                    formDetailTab === 'requisitos'
+                      ? 'bg-purple-600 text-white shadow-md shadow-purple-900/40'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <Bot size={13} />
+                  <span>Requisitos</span>
+                  {deliveryText.trim().length > 0 && (
+                    <span className="ml-1 px-1.5 py-0.2 rounded-full text-[9px] bg-purple-950/80 border border-purple-400/40 text-purple-200">
+                      {deliveryText.split('\n').filter(Boolean).length}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setFormDetailTab('terminos')}
+                  className={`flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                    formDetailTab === 'terminos'
+                      ? 'bg-purple-600 text-white shadow-md shadow-purple-900/40'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <FileText size={13} />
+                  <span>Términos</span>
+                  {warrantyText.trim().length > 0 && (
+                    <span className="ml-1 px-1.5 py-0.2 rounded-full text-[9px] bg-purple-950/80 border border-purple-400/40 text-purple-200">
+                      {warrantyText.split('\n').filter(Boolean).length}
+                    </span>
+                  )}
+                </button>
+              </div>
+
+              {/* Editor de contenido según pestaña activa */}
+              {formDetailTab === 'detalles' && (
+                <div className="space-y-2 animate-in fade-in-50 duration-150">
+                  <div className="flex items-center justify-between">
+                    <label className="apm-label text-purple-300 font-semibold mb-0">
+                      Detalles y Beneficios (1 por línea)
+                    </label>
+                    <span className="text-[10px] text-slate-400">Cada línea es un elemento en el modal</span>
+                  </div>
+                  <textarea
+                    className="apm-textarea font-mono text-xs"
+                    rows={4}
+                    placeholder={'Acceso completo autorizado\nGarantía de reposición\nSoporte prioritario'}
+                    value={p.features.join('\n')}
+                    onChange={e => set('features', e.target.value.split('\n'))}
+                  />
+
+                  {/* Vista Previa en Vivo de las líneas del Modal */}
+                  <div className="p-3 rounded-xl bg-[#131929] border border-slate-800/90 space-y-1.5 text-xs text-slate-200">
+                    <span className="text-[10px] font-bold text-purple-300/80 uppercase tracking-wider block mb-1">
+                      Vista en Pop-up Modal:
+                    </span>
+                    {(p.features.filter(Boolean).length ? p.features.filter(Boolean) : ['Acceso completo autorizado', 'Garantía de reposición', 'Soporte prioritario']).map((item, idx) => (
+                      <div key={idx} className="flex items-center gap-2">
+                        <span className="size-1.5 rounded-full bg-purple-400 shrink-0" />
+                        <span>{item}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <textarea
-                  className="apm-textarea"
-                  rows={4}
-                  placeholder={'✅ Ninguno\nO ingresa requisitos como:\nVerificar los datos proporcionados antes de la activación'}
-                  value={deliveryText}
-                  onChange={e => {
-                    setDeliveryText(e.target.value);
-                    set('delivery', e.target.value);
-                  }}
-                />
+              )}
+
+              {formDetailTab === 'requisitos' && (
+                <div className="space-y-2 animate-in fade-in-50 duration-150">
+                  <div className="flex items-center justify-between">
+                    <label className="apm-label text-purple-300 font-semibold mb-0">
+                      Requisitos e instrucciones de entrega (1 por línea)
+                    </label>
+                    <span className="text-[10px] text-slate-400">Instrucciones previas a la entrega</span>
+                  </div>
+                  <textarea
+                    className="apm-textarea font-mono text-xs"
+                    rows={4}
+                    placeholder={'Ninguno\nVerificar datos proporcionados antes de la activación\nEntrega coordinada por WhatsApp'}
+                    value={deliveryText}
+                    onChange={e => {
+                      setDeliveryText(e.target.value);
+                      set('delivery', e.target.value);
+                    }}
+                  />
+
+                  {/* Vista Previa en Vivo de las líneas del Modal */}
+                  <div className="p-3 rounded-xl bg-[#131929] border border-slate-800/90 space-y-1.5 text-xs text-slate-200">
+                    <span className="text-[10px] font-bold text-rose-300/80 uppercase tracking-wider block mb-1">
+                      Vista en Pop-up Modal:
+                    </span>
+                    {(deliveryText.split('\n').filter(Boolean).length ? deliveryText.split('\n').filter(Boolean) : ['Ninguno', 'Verificar datos proporcionados antes de la activación']).map((item, idx) => (
+                      <div key={idx} className="flex items-center gap-2">
+                        <span className="text-emerald-400 text-xs shrink-0">✅</span>
+                        <span>{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {formDetailTab === 'terminos' && (
+                <div className="space-y-2 animate-in fade-in-50 duration-150">
+                  <div className="flex items-center justify-between">
+                    <label className="apm-label text-purple-300 font-semibold mb-0">
+                      Términos de servicio y condiciones (1 por línea)
+                    </label>
+                    <span className="text-[10px] text-slate-400">Condiciones y políticas del producto</span>
+                  </div>
+                  <textarea
+                    className="apm-textarea font-mono text-xs"
+                    rows={4}
+                    placeholder={'Acceso válido únicamente para 1 dispositivo.\nProhibido cambiar el plan o modificar la cuenta.\nGarantía completa del periodo.'}
+                    value={warrantyText}
+                    onChange={e => {
+                      setWarrantyText(e.target.value);
+                      set('warranty', e.target.value);
+                    }}
+                  />
+
+                  {/* Vista Previa en Vivo de las líneas del Modal */}
+                  <div className="p-3 rounded-xl bg-[#131929] border border-slate-800/90 space-y-1.5 text-xs text-slate-200">
+                    <span className="text-[10px] font-bold text-indigo-300/80 uppercase tracking-wider block mb-1">
+                      Vista en Pop-up Modal:
+                    </span>
+                    {(warrantyText.split('\n').filter(Boolean).length ? warrantyText.split('\n').filter(Boolean) : ['Acceso válido únicamente para 1 dispositivo.', 'Prohibido cambiar el plan o modificar la cuenta.', 'Garantía completa del periodo.']).map((item, idx) => (
+                      <div key={idx} className="flex items-start gap-2">
+                        <span className="size-1.5 rounded-full bg-indigo-400 shrink-0 mt-1.5" />
+                        <span>{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Nota de diseño importante */}
+              <div className="mt-3 p-2.5 rounded-xl bg-purple-950/30 border border-purple-500/30 flex items-start gap-2 text-[11px] text-purple-200/90 leading-relaxed">
+                <span className="text-sm shrink-0">🛡️</span>
+                <span>
+                  <strong>Aviso Importante:</strong> Estos 3 detalles (Detalles, Requisitos y Términos) se visualizan <strong>únicamente</strong> dentro del Pop-up Modal al presionar 🔍, 🤖 o 📄 y <strong>NO</strong> se mostrarán en las insignias de la tarjeta del catálogo.
+                </span>
               </div>
             </div>
 
@@ -974,36 +1134,16 @@ function ProductEditor({product,settings,providers,onClose,onSaved}:{product:Pro
                 </div>
               </div>
 
-              {/* Garantía & Canal de Soporte */}
-              <div className="apm-row-2">
-                <div className="apm-field-group">
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="apm-label mb-0">Términos y Condiciones / Garantía Oficial (1 por línea)</label>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-950/80 border border-indigo-500/40 text-indigo-300">
-                      📄 Tab: Términos
-                    </span>
-                  </div>
-                  <textarea
-                    rows={4}
-                    className="apm-textarea"
-                    placeholder={'🔒 Acceso válido únicamente para 1 dispositivo.\n🚫 Prohibido cambiar el plan o modificar la cuenta.\n⚠️ No ingresar solo a "probar el servicio".\n👤 El perfil es PRIVADO, con PIN asignado.'}
-                    value={warrantyText}
-                    onChange={e => {
-                      setWarrantyText(e.target.value);
-                      set('warranty', e.target.value);
-                    }}
-                  />
-                </div>
-                <div className="apm-field-group">
-                  <label className="apm-label">Canal de Soporte</label>
-                  <input
-                    type="text"
-                    className="apm-input"
-                    placeholder="Soporte 24/7 WhatsApp"
-                    value={supportChannel}
-                    onChange={e => setSupportChannel(e.target.value)}
-                  />
-                </div>
+              {/* Canal de Soporte */}
+              <div className="apm-field-group">
+                <label className="apm-label">Canal de Soporte Directo</label>
+                <input
+                  type="text"
+                  className="apm-input"
+                  placeholder="Soporte 24/7 WhatsApp"
+                  value={supportChannel}
+                  onChange={e => setSupportChannel(e.target.value)}
+                />
               </div>
 
               {/* Visibilidad Inmediata Switch */}
@@ -1204,20 +1344,18 @@ function ProductEditor({product,settings,providers,onClose,onSaved}:{product:Pro
                       {p.subtitle || 'Cuenta completa y garantizada'}
                     </div>
 
-                    {/* Description Snippet / Features */}
+                    {/* Description Snippet (Limpia, sin volcar los 3 detalles del modal) */}
                     <p className="text-[11px] text-slate-400 text-center line-clamp-2 mt-1.5 leading-relaxed px-1">
-                      {featuresList.length
-                        ? featuresList.slice(0, 5).join(' • ')
-                        : (p.description || 'Acceso completo autorizado • Garantía de reposición • Soporte prioritario')}
+                      {p.description || 'Producto digital con activación rápida y soporte garantizado.'}
                     </p>
 
-                    {/* Specs Badges Row 1 */}
+                    {/* Specs Badges Row 1 (Insignias fijas y limpias, sin texto de los 3 detalles) */}
                     <div className="flex flex-wrap items-center justify-center gap-1.5 mt-3">
                       <span className="px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700/80 text-slate-300 text-[10px] font-semibold">
                         {p.duration || '30 días'}
                       </span>
                       <span className="px-2.5 py-0.5 rounded-full bg-amber-950/40 border border-amber-400/80 text-amber-300 text-[10px] font-bold shadow-[0_0_8px_rgba(251,191,36,0.2)]">
-                        {warrantyFirstLine.includes('Garantía') ? warrantyFirstLine : (warrantyFirstLine ? `Garantía ${warrantyFirstLine}` : 'Garantía 30 días')}
+                        🛡️ Garantía Oficial
                       </span>
                       <span className="px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700/80 text-slate-300 text-[10px] font-semibold">
                         {p.region || 'Global'}
@@ -1230,7 +1368,7 @@ function ProductEditor({product,settings,providers,onClose,onSaved}:{product:Pro
                         <span className="text-cyan-400 text-[11px]">📱</span> Todos los dispositivos
                       </span>
                       <span className="px-2.5 py-0.5 rounded-full bg-purple-950/40 border border-purple-500/40 text-purple-300 text-[10px] font-medium flex items-center gap-1">
-                        <span className="text-purple-400 text-[11px]">⏱️</span> {deliveryFirstLine || 'Entrega digital a coordinar'}
+                        <span className="text-purple-400 text-[11px]">⚡</span> Entrega Inmediata
                       </span>
                     </div>
 

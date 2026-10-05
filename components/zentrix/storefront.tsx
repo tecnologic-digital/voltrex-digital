@@ -974,21 +974,21 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
             {p.subtitle || 'Cuenta completa y garantizada'}
           </div>
 
-          {/* Description Snippet */}
+          {/* Description Snippet (Limpia, sin volcar los 3 detalles del modal) */}
           <p className="text-[11px] text-slate-400 text-center line-clamp-2 mt-1.5 leading-relaxed px-1">
-            {p.features && p.features.length ? p.features.slice(0, 5).join(' • ') : p.description}
+            {p.description || 'Producto digital con activación rápida y soporte garantizado.'}
           </p>
 
-          {/* Specs Badges Row 1 */}
+          {/* Specs Badges Row 1 (Insignias fijas y limpias, sin texto de los 3 detalles) */}
           <div className="flex flex-wrap items-center justify-center gap-1.5 mt-3">
             <span className="px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700/80 text-slate-300 text-[10px] font-semibold">
-              {p.duration || '1 mes'}
+              {p.duration || '30 días'}
             </span>
             <span className="px-2.5 py-0.5 rounded-full bg-amber-950/40 border border-amber-400/80 text-amber-300 text-[10px] font-bold shadow-[0_0_8px_rgba(251,191,36,0.2)]">
-              {p.warranty?.includes('Garantía') ? p.warranty : 'Garantía 30 días'}
+              🛡️ Garantía Oficial
             </span>
             <span className="px-2.5 py-0.5 rounded-full bg-slate-800/90 border border-slate-700/80 text-slate-300 text-[10px] font-semibold">
-              {p.region || '1 pantalla'}
+              {p.region || 'Global'}
             </span>
           </div>
 
@@ -998,7 +998,7 @@ export default function Storefront({view, slug}: {view: View; slug?: string}) {
               <span className="text-cyan-400 text-[11px]">📱</span> Todos los dispositivos
             </span>
             <span className="px-2.5 py-0.5 rounded-full bg-purple-950/40 border border-purple-500/40 text-purple-300 text-[10px] font-medium flex items-center gap-1">
-              <span className="text-purple-400 text-[11px]">⏱️</span> {p.delivery?.replace('Plazo a confirmar por WhatsApp', 'Entrega ~15 min') || 'Entrega ~15 min'}
+              <span className="text-purple-400 text-[11px]">⚡</span> Entrega Inmediata
             </span>
           </div>
 
