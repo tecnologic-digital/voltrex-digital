@@ -55,6 +55,7 @@ const [confirmClearProviders,setConfirmClearProviders]=useState(false);
 const [confirmClearOrders,setConfirmClearOrders]=useState(false);
 const [deletingOrder,setDeletingOrder]=useState<Order|null>(null);
 const [confirmClearAudit,setConfirmClearAudit]=useState(false);
+const [importing,setImporting]=useState(false);
 
 useEffect(()=>{
   try{
@@ -94,7 +95,6 @@ async function clearAllOrders(){setBusy(true);try{await api('admin/orders',{all:
 async function clearAllAudit(){setBusy(true);try{await api('admin/audit',{},'DELETE');setConfirmClearAudit(false);await refresh();toast.success('Historial de actividad eliminado.');}catch(e){toast.error((e as Error).message);}finally{setBusy(false);}}
 function clearAllProviders(){saveProvidersList([]);toast.success('Proveedores eliminados.');setConfirmClearProviders(false);}
 function resetProviders(){saveProvidersList(INITIAL_PROVIDERS);toast.success('Proveedores restablecidos a la lista inicial.');}
-const [importing,setImporting]=useState(false);
 function exportCatalog(){const blob=new Blob([JSON.stringify({products:data!.products,settings:data!.settings,coupons:data!.coupons},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='voltrex-catalogo-backup.json';a.click();URL.revokeObjectURL(url);}
 function handleImportCatalog(e:React.ChangeEvent<HTMLInputElement>){
 const file=e.target.files?.[0];
