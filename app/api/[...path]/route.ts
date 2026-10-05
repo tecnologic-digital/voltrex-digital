@@ -43,6 +43,98 @@ if(p.action==='mfa-disable'&&!(await settings()).demoMode)throw new HttpError(40
 if(ceo.must_change&&req.method!=='GET')throw new HttpError(403,'Cambia tu contraseña inicial en Seguridad antes de administrar la tienda.');
 if(path==='admin/products'&&req.method==='POST'){const p=productSchema.parse(await body(req));const s=await settings();if(!s.categories.some(c=>c.id===p.category))throw new HttpError(400,'Selecciona una categoría existente.');p.updatedAt=new Date().toISOString();if(!p.id)p.id='ZX-'+crypto.randomUUID();const existingSlug=await db().prepare('SELECT id FROM products WHERE slug=? AND id<>?').bind(p.slug,p.id).first();if(existingSlug){p.slug=`${p.slug}-${p.id.toLowerCase().replace(/[^a-z0-9]/g,'').slice(-4)}`;}await db().prepare('INSERT INTO products(id,slug,category,status,stock,payload,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET slug=excluded.slug,category=excluded.category,status=excluded.status,stock=excluded.stock,payload=excluded.payload,updated_at=excluded.updated_at').bind(p.id,p.slug,p.category,p.status,p.stock,JSON.stringify(p),p.updatedAt).run();await audit('PRODUCT_SAVED',p.id);return json({ok:true,product:p});}
 if(path==='admin/products'&&req.method==='DELETE'){const p=z.object({id:z.string().optional(),all:z.boolean().optional()}).parse(await body(req));if(p.all){await db().prepare('DELETE FROM products').run();await audit('CATALOG_CLEARED');return json({ok:true});}if(!p.id)throw new HttpError(400,'Falta el identificador del producto a eliminar.');await db().prepare('DELETE FROM products WHERE id=?').bind(p.id).run();await audit('PRODUCT_DELETED',p.id);return json({ok:true});}
+if(path==='admin/catalog/import'&&req.method==='POST'){
+const raw=await body(req);
+let productsToImport:any[]=[];
+let settingsToImport:any=null;
+let couponsToImport:any[]|null=null;
+if(Array.isArray(raw)){productsToImport=raw;}
+else if(raw&&typeof raw==='object'){
+if(Array.isArray(raw.products))productsToImport=raw.products;
+else if(Array.isArray(raw.items))productsToImport=raw.items;
+if(raw.settings&&typeof raw.settings==='object')settingsToImport=raw.settings;
+if(Array.isArray(raw.coupons))couponsToImport=raw.coupons;
+}
+if(!productsToImport.length&&!settingsToImport&&!couponsToImport){
+throw new HttpError(400,'El archivo JSON no contiene productos ni datos de catálogo válidos.');
+}
+let currentSettings=await settings();
+if(settingsToImport&&Array.isArray(settingsToImport.categories)&&settingsToImport.categories.length){
+const existingCatIds=new Set(currentSettings.categories.map((c:any)=>c.id));
+const mergedCats=[...currentSettings.categories];
+for(const cat of settingsToImport.categories){
+if(cat&&cat.id&&!existingCatIds.has(cat.id)){
+mergedCats.push({id:cat.id,name:cat.name||cat.id,description:cat.description||''});
+existingCatIds.add(cat.id);
+}
+}
+currentSettings={...currentSettings,categories:mergedCats};
+await db().prepare('UPDATE configuration SET payload=? WHERE id=?').bind(JSON.stringify(currentSettings),'settings').run();
+}
+const catIds=new Set(currentSettings.categories.map((c:any)=>c.id));
+const fallbackCat=currentSettings.categories[0]?.id||'cuentas-streaming';
+const validProducts:any[]=[];
+for(const rawP of productsToImport){
+if(!rawP||typeof rawP!=='object')continue;
+const name=String(rawP.name||'Producto Importado').trim();
+const id=String(rawP.id||('ZX-'+crypto.randomUUID()));
+let slug=String(rawP.slug||name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,''));
+if(!slug||slug.length<2)slug='prod-'+id.toLowerCase().replace(/[^a-z0-9]/g,'').slice(-6);
+let category=String(rawP.category||fallbackCat);
+if(!catIds.has(category)){
+const newCat={id:category,name:category.replace(/[-_]/g,' ').toUpperCase(),description:'Categoría importada'};
+currentSettings.categories.push(newCat);
+catIds.add(category);
+await db().prepare('UPDATE configuration SET payload=? WHERE id=?').bind(JSON.stringify(currentSettings),'settings').run();
+}
+const price=typeof rawP.price==='number'&&rawP.price>0?rawP.price:(Number(rawP.price)>0?Number(rawP.price):1);
+const originalPrice=typeof rawP.originalPrice==='number'&&rawP.originalPrice>=0?rawP.originalPrice:(Number(rawP.originalPrice)>=0?Number(rawP.originalPrice):0);
+const stock=typeof rawP.stock==='number'?Math.max(0,Math.floor(rawP.stock)):(Number(rawP.stock)>=0?Math.floor(Number(rawP.stock)):10);
+const status=['published','draft','archived'].includes(rawP.status)?rawP.status:'published';
+const updatedAt=rawP.updatedAt||new Date().toISOString();
+const normalizedP={
+...rawP,
+id,
+slug,
+name,
+category,
+subtitle:String(rawP.subtitle||''),
+description:String(rawP.description||''),
+price,
+originalPrice,
+stock,
+duration:String(rawP.duration||'30 días'),
+region:String(rawP.region||'Global'),
+delivery:String(rawP.delivery||'Entrega digital a coordinar'),
+warranty:String(rawP.warranty||'Garantía oficial'),
+features:Array.isArray(rawP.features)?rawP.features.map(String):['Acceso completo autorizado','Garantía de reposición','Soporte prioritario'],
+gallery:Array.isArray(rawP.gallery)?rawP.gallery.map(String):[],
+icon:String(rawP.icon||'sparkles'),
+color:typeof rawP.color==='string'&&/^#[0-9a-fA-F]{6}$/.test(rawP.color)?rawP.color:'#b3e6d2',
+badge:String(rawP.badge||''),
+featured:Boolean(rawP.featured),
+demo:Boolean(rawP.demo),
+authorized:true,
+status,
+updatedAt
+};
+validProducts.push(normalizedP);
+}
+const BATCH_SIZE=50;
+for(let i=0;i<validProducts.length;i+=BATCH_SIZE){
+const chunk=validProducts.slice(i,i+BATCH_SIZE);
+const stmts=chunk.map(p=>
+db().prepare('INSERT INTO products(id,slug,category,status,stock,payload,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET slug=excluded.slug,category=excluded.category,status=excluded.status,stock=excluded.stock,payload=excluded.payload,updated_at=excluded.updated_at')
+.bind(p.id,p.slug,p.category,p.status,p.stock,JSON.stringify(p),p.updatedAt)
+);
+await db().batch(stmts);
+}
+if(couponsToImport&&Array.isArray(couponsToImport)){
+await db().prepare('UPDATE configuration SET payload=? WHERE id=?').bind(JSON.stringify(couponsToImport),'coupons').run();
+}
+await audit('CATALOG_IMPORTED',`${validProducts.length} productos importados`);
+return json({ok:true,count:validProducts.length});
+}
 if(path==='admin/categories'&&req.method==='POST'){const p=z.object({categories:categoriesSchema}).parse(await body(req));const s=await settings();const ps=await allProducts(true);if(ps.some(v=>v.status!=='archived'&&!p.categories.some(c=>c.id===v.category)))throw new HttpError(400,'Reasigna los productos antes de eliminar su categoría.');await db().prepare('UPDATE configuration SET payload=? WHERE id=?').bind(JSON.stringify({...s,categories:p.categories}),'settings').run();await audit('CATEGORIES_UPDATED');return json({ok:true,categories:p.categories});}
 if(path==='admin/settings'&&req.method==='POST'){const p=settingsSchema.parse(await body(req));if(!p.demoMode&&!ceo.totp)throw new HttpError(400,'Activa la verificación de dos pasos antes de abrir pedidos reales.');const ps=await allProducts(true);if(ps.some(v=>v.status!=='archived'&&!p.categories.some(c=>c.id===v.category)))throw new HttpError(400,'Reasigna los productos antes de eliminar su categoría.');await db().prepare('UPDATE configuration SET payload=? WHERE id=?').bind(JSON.stringify(p),'settings').run();await audit('SETTINGS_UPDATED');return json({ok:true});}
 if(path==='admin/coupons'&&req.method==='POST'){const p=couponSchema.parse(await body(req));await db().prepare('UPDATE configuration SET payload=? WHERE id=?').bind(JSON.stringify(p),'coupons').run();await audit('COUPONS_UPDATED');return json({ok:true});}
