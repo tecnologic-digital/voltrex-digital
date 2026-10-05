@@ -717,10 +717,9 @@ function ProductEditor({product,settings,providers,onClose,onSaved}:{product:Pro
               />
             </div>
 
-            {/* ================= PANEL DE LOS 3 DETALLES (PESTAÑAS IDÉNTICAS AL MODAL) ================= */}
             {/* ================= PANEL DE LOS 3 DETALLES (IDÉNTICO AL MODAL DE LA IMAGEN) ================= */}
             <div className="apm-panel-card apm-3tabs-editor border-purple-500/30 bg-[#0c101c]/90">
-              {/* Encabezado idéntico al Pop-up Modal (Imagen 1) */}
+              {/* Encabezado del Pop-up Modal */}
               <div className="flex items-start justify-between gap-3 mb-1.5">
                 <div>
                   <span className="text-purple-400 font-extrabold text-[11px] tracking-widest uppercase">
@@ -730,9 +729,6 @@ function ProductEditor({product,settings,providers,onClose,onSaved}:{product:Pro
                       ? 'REQUISITOS'
                       : 'TÉRMINOS Y CONDICIONES'}
                   </span>
-                  <h4 className="text-sm font-black text-white font-display uppercase mt-0.5">
-                    {p.name || '.11'}
-                  </h4>
                 </div>
                 <span className="text-[10px] text-purple-300 font-bold px-2 py-0.5 rounded-md bg-purple-950/60 border border-purple-500/40">
                   Pop-up Modal
